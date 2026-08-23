@@ -14,6 +14,13 @@ local ScanIntervalTicks = 10
 local UnfoldSpeed = 15
 local UVSpeed = 5
 
+local function SetLogicOutput( interactable, active )
+	-- Native engines consume the Boolean logic state, while sequence
+	-- controllers also sample the numeric power channel. Keep both in sync.
+	interactable.active = active
+	interactable:setPower( active and 1 or 0 )
+end
+
 local function HasRaidInRange( shape )
 	if not g_raidManager or not g_raidManager.sv or not g_raidManager.sv.saved then
 		return false
@@ -46,7 +53,7 @@ end
 
 function RaidDetector.server_onCreate( self )
 	self.sv = { scanTicks = 0, active = false }
-	self.interactable.active = false
+	SetLogicOutput( self.interactable, false )
 	self:sv_updateOutput()
 end
 
@@ -62,7 +69,7 @@ function RaidDetector.sv_updateOutput( self )
 	local active = HasRaidInRange( self.shape )
 	if active ~= self.sv.active then
 		self.sv.active = active
-		self.interactable.active = active
+		SetLogicOutput( self.interactable, active )
 	end
 end
 

@@ -6,6 +6,12 @@ local FertilizerUuid = sm.uuid.new( "ac0b5b0a-14e1-4b31-8944-0a351fbfcc67" )
 local SaveIntervalTicks = 40
 local MatureRecheckTicks = 400
 local FertilizedGrowthMultiplier = 2.5
+local MatureVisualMultipliers = {
+	small = 2.0,
+	medium = 3.0,
+	pine = 3.0,
+	large = 4.0
+}
 local LooseLootHarvestables = {
 	["97fe0cf2-0591-4e98-9beb-9186f4fd83c8"] = true,
 	["d1d56712-a3f0-4af8-bb53-7ad6cb37d34b"] = true,
@@ -18,6 +24,7 @@ local LooseLootHarvestables = {
 local GrowthFriendlyHarvestables = {
 	["26427da8-4848-4f18-9786-2f75db6fd772"] = true,
 	["99a01345-f1e6-404e-b669-7e6d805bae3a"] = true,
+	["1b792ffe-fe93-4cb8-bcee-2bd0390db8cb"] = true,
 	["e5e3d28f-bdff-4862-92b9-7fc9ce688643"] = true,
 	["c4ea19d3-2469-4059-9f13-3ddb4f7e0b79"] = true,
 	["711c3e72-7ba1-4424-ae70-c13d23afe818"] = true,
@@ -40,7 +47,12 @@ ScrapLabTreeSaplingSessionId = ScrapLabTreeSaplingSessionId or tostring( {} )
 ScrapLabChemicalFertilizableHarvestables = ScrapLabChemicalFertilizableHarvestables or {}
 ScrapLabChemicalFertilizableHarvestables["26427da8-4848-4f18-9786-2f75db6fd772"] = true
 ScrapLabChemicalFertilizableHarvestables["99a01345-f1e6-404e-b669-7e6d805bae3a"] = true
+ScrapLabChemicalFertilizableHarvestables["1b792ffe-fe93-4cb8-bcee-2bd0390db8cb"] = true
 ScrapLabChemicalFertilizableHarvestables["e5e3d28f-bdff-4862-92b9-7fc9ce688643"] = true
+
+-- Developer Commands checks this capability before dispatching /growalltree
+-- so an older Tree Saplings runtime is never sent an unknown event.
+ScrapLabTreeSaplingGrowCommandVersion = 1
 
 TreeSaplingHarvestable = class( nil )
 
@@ -136,6 +148,20 @@ function TreeSaplingHarvestable.server_onFixedUpdate( self, timeStep )
 		self.sv.nextMatureCheck = now + MatureRecheckTicks
 		local clear = self:sv_hasGrowthClearance()
 		if clear then self:sv_growTree() else self:sv_sync( true ); self:sv_save() end
+	end
+end
+
+function TreeSaplingHarvestable.sv_e_scrapLabGrowNow( self )
+	if self.sv.converting then return end
+	local now = sm.game.getServerTick()
+	self.sv.saved.progress = self.data.growthTicks
+	self.sv.saved.lastTick = now
+	self.sv.nextMatureCheck = now + MatureRecheckTicks
+	if self:sv_hasGrowthClearance() then
+		self:sv_growTree()
+	else
+		self:sv_sync( true )
+		self:sv_save()
 	end
 end
 
@@ -256,9 +282,13 @@ function TreeSaplingHarvestable.cl_updateVisualGrowth( self, force )
 	if not self.cl or not self.cl.data then return end
 	local progress = math.max( 0, math.min( 1, self.cl.growthFraction or 0 ) )
 	local eased = progress * progress * ( 3 - 2 * progress )
-	-- Start clearly young but recognizable, then smoothly reach the authored
-	-- pot size as server-backed progress advances.
-	local visualScale = ( 0.45 + 0.55 * eased ) * self.cl.data.scale
+	-- Preserve each size's existing newly-planted visual, then smoothly grow
+	-- toward a deliberately larger size-specific mature pot. Collision remains
+	-- fixed because only this client ShapeRenderable is scaled.
+	local baseScale = self.cl.data.scale
+	local startingScale = 0.45 * baseScale
+	local matureScale = ( MatureVisualMultipliers[self.cl.data.size] or 1.0 ) * baseScale
+	local visualScale = startingScale + ( matureScale - startingScale ) * eased
 	if force or math.abs( visualScale - self.cl.appliedVisualScale ) >= 0.002 then
 		self.cl.appliedVisualScale = visualScale
 		self.cl.effect:setScale( sm.vec3.one() * 0.25 * visualScale )

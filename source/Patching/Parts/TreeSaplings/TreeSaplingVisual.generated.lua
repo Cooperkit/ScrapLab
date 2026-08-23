@@ -18,6 +18,7 @@ local RenderablesFp = {
 ScrapLabTreeSaplingVisual.colors = {
 	small = sm.color.new( 0x7eed56ff ),
 	medium = sm.color.new( 0xe2db13ff ),
+	pine = sm.color.new( 0x3f8f54ff ),
 	large = sm.color.new( 0xdf7f00ff ),
 }
 

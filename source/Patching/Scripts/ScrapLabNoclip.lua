@@ -1,4 +1,4 @@
--- SCRAPLAB DEVELOPER COMMANDS MODULE v9
+-- SCRAPLAB DEVELOPER COMMANDS MODULE v11
 -- Damped flight plus guarded world-building command prototypes.
 
 local ScrapLabNoclipUp = sm.vec3.new( 0, 0, 1 )
@@ -12,6 +12,12 @@ local ScrapLabNoclipPhysicsResponse = 12.0
 local ScrapLabNoclipMaximumDeltaVelocity = 2.5
 local ScrapLabNoclipGravity = GRAVITY or 10.0
 local ScrapLabTreePlacementRange = 100
+local ScrapLabPlantedTreeSaplings = {
+	["26427da8-4848-4f18-9786-2f75db6fd772"] = true,
+	["99a01345-f1e6-404e-b669-7e6d805bae3a"] = true,
+	["1b792ffe-fe93-4cb8-bcee-2bd0390db8cb"] = true,
+	["e5e3d28f-bdff-4862-92b9-7fc9ce688643"] = true
+}
 
 -- These are the twelve tree harvestables used by the game's own Creative
 -- /place command. Size is a final-tree category, not a growth stage.
@@ -24,7 +30,9 @@ local ScrapLabTreeGroups = {
 	medium = {
 		sm.uuid.new( "91ec04ea-9bf7-4a9d-bb7f-3d0125ff78c7" ),
 		sm.uuid.new( "4d482999-98b7-4023-a149-d47be709b8f7" ),
-		sm.uuid.new( "3db0a60d-8668-4c8a-8dd2-f5ceb294977e" ),
+		sm.uuid.new( "3db0a60d-8668-4c8a-8dd2-f5ceb294977e" )
+	},
+	pine = {
 		sm.uuid.new( "73f968f0-d3a3-4334-86a8-a90203a3a56d" ),
 		sm.uuid.new( "86324c5b-e97a-41f6-aa2c-7c6462f1f2e7" ),
 		sm.uuid.new( "27aa53ea-1e09-4251-a284-437f93850409" )
@@ -37,7 +45,7 @@ local ScrapLabTreeGroups = {
 }
 
 local ScrapLabAllTrees = {}
-for _, size in ipairs( { "small", "medium", "large" } ) do
+for _, size in ipairs( { "small", "medium", "pine", "large" } ) do
 	for _, uuid in ipairs( ScrapLabTreeGroups[size] ) do
 		ScrapLabAllTrees[#ScrapLabAllTrees + 1] = { uuid = uuid, size = size }
 	end
@@ -191,7 +199,8 @@ function SurvivalGame.bindChatCommands( self )
 	ScrapLabOriginalBindChatCommands( self )
 	if sm.isHost or g_survivalDev then
 		sm.game.bindChatCommand( "/fly", {}, "cl_onChatCommand", "Toggle collision-free flight and personal damage protection" )
-		sm.game.bindChatCommand( "/spawntree", { { "string", "size", true, { "random", "small", "medium", "large" } } }, "cl_onChatCommand", "Spawn a random tree on aimed terrain: random, small, medium, or large" )
+		sm.game.bindChatCommand( "/spawntree", { { "string", "size", true, { "random", "small", "medium", "pine", "large" } } }, "cl_onChatCommand", "Spawn a random tree on aimed terrain: random, small, medium, pine, or large" )
+		sm.game.bindChatCommand( "/growalltree", {}, "cl_onChatCommand", "Instantly mature every loaded planted sapling in this world" )
 	end
 end
 
@@ -204,7 +213,7 @@ function SurvivalGame.cl_onChatCommand( self, params )
 		local size = string.lower( params[2] or "random" )
 		if size == "mid" then size = "medium" end
 		if size ~= "random" and ScrapLabTreeGroups[size] == nil then
-			sm.gui.chatMessage( "TREE SPAWN: Use /spawntree random, small, medium, or large" )
+			sm.gui.chatMessage( "TREE SPAWN: Use /spawntree random, small, medium, pine, or large" )
 			return
 		end
 
@@ -218,8 +227,40 @@ function SurvivalGame.cl_onChatCommand( self, params )
 			position = rayCastResult.pointWorld
 		} )
 		return
+	elseif params[1] == "/growalltree" then
+		self.network:sendToServer( "sv_scrapLabGrowAllTrees" )
+		return
 	end
 	ScrapLabOriginalClientChatCommand( self, params )
+end
+
+function SurvivalGame.sv_scrapLabGrowAllTrees( self, _, player )
+	local character = player and player:getCharacter()
+	if not character or not sm.exists( character ) then return end
+	local world = character:getWorld()
+	if not world then return end
+
+	local saplings = {}
+	for _, harvestable in ipairs( sm.harvestable.getAllHarvestables( world ) or {} ) do
+		if sm.exists( harvestable ) and ScrapLabPlantedTreeSaplings[tostring( harvestable.uuid )] then
+			saplings[#saplings + 1] = harvestable
+		end
+	end
+
+	if #saplings == 0 then
+		self.network:sendToClient( player, "client_showMessage", "GROW ALL TREES: No planted saplings are loaded in this world" )
+		return
+	end
+	if ScrapLabTreeSaplingGrowCommandVersion ~= 1 then
+		self.network:sendToClient( player, "client_showMessage", "GROW ALL TREES: Update and enable Tree Saplings first" )
+		return
+	end
+
+	for _, sapling in ipairs( saplings ) do
+		sm.event.sendToHarvestable( sapling, "sv_e_scrapLabGrowNow" )
+	end
+	self.network:sendToClient( player, "client_showMessage",
+		"GROW ALL TREES: Growing " .. #saplings .. " loaded sapling(s); blocked pots will wait for clear space" )
 end
 
 function SurvivalGame.sv_scrapLabSpawnTree( self, params, player )

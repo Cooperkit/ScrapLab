@@ -40,7 +40,7 @@
               "height": 28,
               "onTextEdit": "cl_onTextEdit",
               "onTextEnter": "cl_onTextEnter",
-              "width": 194,
+              "width": 174,
               "x": 12,
               "y": 6
             }
@@ -51,7 +51,7 @@
           "Skin": "SearchBarBackground",
           "Type": "Widget",
           "height": 40,
-          "width": 218,
+          "width": 198,
           "x": 18,
           "y": 14
         },
@@ -67,8 +67,8 @@
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 132,
-          "x": 428,
+          "width": 124,
+          "x": 400,
           "y": 14
         },
         {
@@ -103,24 +103,46 @@
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 176,
-          "x": 244,
+          "width": 168,
+          "x": 224,
           "y": 14
         },
         {
-          "Caption": "CLEAR",
-          "Childs": [],
+          "Caption": "BOTH",
+          "Childs": [
+            {
+              "Caption": "L+W",
+              "Childs": [],
+              "FontName": "SM_Text",
+              "Name": "SourceFilterMark",
+              "NeedKey": false,
+              "NeedMouse": false,
+              "Skin": "TextBox",
+              "TextAlign": "Center",
+              "TextColour": "1 0.72 0.08 1",
+              "TextShadow": true,
+              "Type": "TextBox",
+              "height": 18,
+              "width": 30,
+              "x": 7,
+              "y": 11
+            }
+          ],
           "FontName": "SM_Button",
-          "Name": "ClearSearch",
+          "Name": "SourceFilterButton",
           "NeedKey": true,
           "NeedMouse": true,
           "Skin": "SecondaryButton",
           "TextAlign": "Center",
+          "ToolTip": {
+            "FontName": "SM_Text",
+            "Text": "Show items available through both routes, local pipes, or wireless pipes."
+          },
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 124,
-          "x": 568,
+          "width": 160,
+          "x": 532,
           "y": 14
         },
         {
@@ -216,7 +238,7 @@
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 130,
+          "width": 80,
           "x": 18,
           "y": 400
         },
@@ -233,15 +255,15 @@
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 196,
-          "x": 156,
+          "width": 116,
+          "x": 106,
           "y": 400
         },
         {
           "Caption": "TAKE ALL THAT FITS",
           "Childs": [],
           "Enabled": false,
-          "FontName": "SM_Button",
+          "FontName": "SM_ButtonSmall",
           "Name": "TakeAllButton",
           "NeedKey": true,
           "NeedMouse": true,
@@ -250,8 +272,52 @@
           "Type": "Button",
           "height": 40,
           "onClick": "cl_onControlClick",
-          "width": 332,
-          "x": 360,
+          "width": 154,
+          "x": 230,
+          "y": 400
+        },
+        {
+          "Caption": "TO LOCAL",
+          "Childs": [],
+          "Enabled": false,
+          "FontName": "SM_ButtonSmall",
+          "Name": "MoveToLocalButton",
+          "NeedKey": true,
+          "NeedMouse": true,
+          "Skin": "SecondaryButton",
+          "TextAlign": "Center",
+          "TextColour": "0.35 0.85 1 1",
+          "ToolTip": {
+            "FontName": "SM_Text",
+            "Text": "Move up to one stack into the opposite storage network."
+          },
+          "Type": "Button",
+          "height": 40,
+          "onClick": "cl_onControlClick",
+          "width": 140,
+          "x": 392,
+          "y": 400
+        },
+        {
+          "Caption": "TO WIRELESS",
+          "Childs": [],
+          "Enabled": false,
+          "FontName": "SM_ButtonSmall",
+          "Name": "MoveToWirelessButton",
+          "NeedKey": true,
+          "NeedMouse": true,
+          "Skin": "SecondaryButton",
+          "TextAlign": "Center",
+          "TextColour": "1 0.80 0.25 1",
+          "ToolTip": {
+            "FontName": "SM_Text",
+            "Text": "Move up to one local stack into wireless storage."
+          },
+          "Type": "Button",
+          "height": 40,
+          "onClick": "cl_onControlClick",
+          "width": 152,
+          "x": 540,
           "y": 400
         }
       ],

@@ -160,6 +160,9 @@ namespace RaidRescue
                 case PatchHelperProtocol.DeveloperCommands:
                     return DeveloperCommandsPatchService.SetEnabled(
                         request.Enabled, request.Mode);
+                case PatchHelperProtocol.StackSizeModifier:
+                    return StackSizeModifierPatchService.SetEnabled(
+                        request.Enabled);
                 case PatchHelperProtocol.AllGameplayMods:
                     return GameplayModsBatchCoordinator.SetEnabled(
                         request.Enabled);
@@ -198,6 +201,8 @@ namespace RaidRescue
                     return DualFluidCannonPatchService.GetStatus();
                 case PatchHelperProtocol.DeveloperCommands:
                     return DeveloperCommandsPatchService.GetStatus();
+                case PatchHelperProtocol.StackSizeModifier:
+                    return StackSizeModifierPatchService.GetStatus();
                 default:
                     return Failure("The patch helper rejected an unknown status.");
             }

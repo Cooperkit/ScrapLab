@@ -11,7 +11,14 @@ namespace RaidRescue
     internal static class TreeSaplingsPatchService
     {
         private const string ModKey = "TreeSaplings";
-        private const string DefinitionVersion = "34";
+        private const string DefinitionVersion = "38";
+        private const string LegacyV37ShapesHash = "8D3CBF49C49A34DF9B8958C519CAD4A6A401301C4FB4ADC355EED7DABBEE7650";
+        private const string LegacyV37ToolsHash = "81EF0F86F896D1CFF21029DAC7787B1F9D87BB62DBBCD25AAE7B15E1F42AE9E2";
+        private const string LegacyV37HarvestableSetHash = "C23B7B816B6AB4A4E426C239D45197A9DF035A53373E7A809D2E97A62BC8A8A0";
+        private const string LegacyV37ToolHash = "374A8BFB30D69A41FE9F3799D16C972116956527F40BF3500FDBEB969680139F";
+        private const string LegacyV37GrowthHash = "CD02CCDBF5010FE0E0C0C33371A8542592E7007A5FC3DBFB055064BC85418533";
+        private const string LegacyV37VisualHash = "575263E4E159CD0BD5CE4F48E57BC8F4443DDBCA63856BD1D783C77431D39534";
+        private const string LegacyV36GrowthHash = "38B67F6AB1E176C03D58F6DF4FB05640C0BF85D8D6912F7D095D2140AD2ACF2F";
         private const string LegacyV31HeldFpFbxHash = "746697F56E1D66CF6B6A1D144B36D22FEEBD8D1A9BCA0CBE761DC53F05C040B9";
         private const string LegacyV31HeldFpDaeHash = "DC1EA19FB1EA3DFE8FF04EBEC14EC4D56C0B5A26D5F5B34451A68F69A276BC3F";
         private const string LegacyV31HeldFpRendHash = "CD0CD32572380EA84C4BC869B28E90E41264345EB9D98E8D729AC6D830EF08BF";
@@ -91,8 +98,18 @@ namespace RaidRescue
         internal static readonly string[] ItemUuids = {
             "790d34b8-f006-47e4-9ebc-49a84a68ed16",
             "33511c78-354b-4a60-af6b-778c427c47d5",
+            "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2",
             "c9413781-5a0e-4025-a2cb-bc2090803e50" };
         private static readonly string[] HarvestableUuids = {
+            "26427da8-4848-4f18-9786-2f75db6fd772",
+            "99a01345-f1e6-404e-b669-7e6d805bae3a",
+            "1b792ffe-fe93-4cb8-bcee-2bd0390db8cb",
+            "e5e3d28f-bdff-4862-92b9-7fc9ce688643" };
+        private static readonly string[] LegacyItemUuids = {
+            "790d34b8-f006-47e4-9ebc-49a84a68ed16",
+            "33511c78-354b-4a60-af6b-778c427c47d5",
+            "c9413781-5a0e-4025-a2cb-bc2090803e50" };
+        private static readonly string[] LegacyHarvestableUuids = {
             "26427da8-4848-4f18-9786-2f75db6fd772",
             "99a01345-f1e6-404e-b669-7e6d805bae3a",
             "e5e3d28f-bdff-4862-92b9-7fc9ce688643" };
@@ -147,7 +164,7 @@ namespace RaidRescue
             public byte[] AtlasBytes;
             public List<ScrapLabIconAtlasCoordinator.IconAsset> IconCatalog;
             public ScrapLabIconAtlasCoordinator.CatalogPlan CatalogPlan;
-            public bool AtlasClean, AtlasInstalled, AtlasKnown, OwnedClean, OwnedInstalled, DefinitionUpdateAvailable;
+            public bool AtlasClean, AtlasInstalled, LegacyAtlasInstalled, AtlasKnown, OwnedClean, OwnedInstalled, DefinitionUpdateAvailable;
             public bool AllClean, AllInstalled, AllKnownClean, OrphanedOwnedAssets;
         }
 
@@ -174,7 +191,7 @@ namespace RaidRescue
                             state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "A verified Tree Saplings 50% crown-drop update is ready."
+                            ? "A verified Tree Saplings Pine-family update is ready."
                             : "Tree Saplings items, growth scripts, trades, drops, languages, and icons are intact.");
                 }
                 else if (state.AllClean)
@@ -223,11 +240,11 @@ namespace RaidRescue
                 if (enabled && state.AllInstalled && state.DefinitionUpdateAvailable)
                 {
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(gamePath, backupRoot, state.IconCatalog);
-                    ApplyDefinitionUpdate(BuildDefinitionUpdatePlans(state), result, gamePath, backupRoot, build);
+                    ApplyDefinitionUpdate(state, BuildDefinitionUpdatePlans(state), result, gamePath, backupRoot, build);
                     result.Success = true; result.Installed = true; result.NeedsUpdate = false;
-                    result.Changes.Add("Updated Tree Saplings so native tree crowns have a 50% chance to drop the matching sapling size.");
+                    result.Changes.Add("Updated Tree Saplings with a separate Pine Sapling, exact spruce-crown drops, a matching Hideout trade, and a shared-atlas icon.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Tree Saplings definition 34 was installed and verified.");
+                        !state.AllKnownClean, true, "Tree Saplings definition 38 was installed and verified.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -261,7 +278,7 @@ namespace RaidRescue
                 List<AtomicCustomPartFilePlan> plans = enabled ? BuildInstallPlans(state) : BuildRemovePlans(state);
                 AtomicCustomPartPatchSupport.Apply(ModKey, "Tree Saplings", DefinitionVersion, plans, result, gamePath, backupRoot, build, enabled, state.IconCatalog);
                 result.Success = true; result.Installed = enabled;
-                result.Changes.Add(enabled ? "Installed Small, Medium, and Large Tree Saplings with protected placement, growth, fertilizing, uprooting, native-tree conversion, drops, and Hideout trades." : "Removed every Tree Saplings registration and owned file while leaving fully grown native trees safe.");
+                result.Changes.Add(enabled ? "Installed Small, Medium, Pine, and Large Tree Saplings with protected placement, growth, fertilizing, uprooting, native-tree conversion, drops, and Hideout trades." : "Removed every Tree Saplings registration and owned file while leaving fully grown native trees safe.");
                 if (retired) result.Changes.Add("Retired the Steam-overwritten Tree Saplings receipt before creating a fresh verified uninstall state.");
                 AdaptivePatchSupport.FillResult(result, build,
                     enabled ? (state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled) : (state.AllKnownClean ? PatchCompatibilityState.KnownClean : PatchCompatibilityState.CompatibleUpdate),
@@ -279,22 +296,37 @@ namespace RaidRescue
             s.Texts.Add(ReadText(gamePath, ShapesIndexRelative, "shapesets.json", "FF30F988FCDF775604AA54E1AF3E97CBCC4AE45F7EDCAB7B528694933D7E2511", ShapesSetPath, PatchShapes, UnpatchShapes, false));
             s.Texts.Add(ReadText(gamePath, ToolsIndexRelative, "toolsets.json", "681162D0E66527ADC866545A531B069F5DF631B7DD73360D48A8D87736AD4BA4", ToolsSetPath, PatchTools, UnpatchTools, false));
             s.Texts.Add(ReadText(gamePath, HarvestablesIndexRelative, "harvestablesets.json", "1B229630C5ED4563C8573F53118B00B178356818AB44C3B47BB083EE46A72F4A", HarvestablesSetPath, PatchHarvestableIndex, UnpatchHarvestableIndex, false));
-            s.Texts.Add(ReadText(gamePath, ItemsRelative, "survival_items.lua", "ACDAD2CF9163655F87796D996A58DDE381AC1221B1337AEF049E38066B199789", ItemUuids[0], PatchItems, UnpatchItems, false));
-            s.Texts.Add(ReadText(gamePath, HarvestableIdsRelative, "survival_harvestable.lua", "372DBE3693F305E80A36D044EE4398F35ECD062CAFD603ADCE6287588B2F46E3", HarvestableUuids[0], PatchHarvestableIds, UnpatchHarvestableIds, false));
+            TextState items = ReadText(gamePath, ItemsRelative, "survival_items.lua", "ACDAD2CF9163655F87796D996A58DDE381AC1221B1337AEF049E38066B199789", ItemUuids[0], PatchItems, UnpatchItems, false);
+            items.LegacyInstalled = items.Installed && AdaptivePatchSupport.Count(items.Document.NormalizedText, LegacyV37ItemBlock) == 1;
+            s.Texts.Add(items);
+            TextState harvestableIds = ReadText(gamePath, HarvestableIdsRelative, "survival_harvestable.lua", "372DBE3693F305E80A36D044EE4398F35ECD062CAFD603ADCE6287588B2F46E3", HarvestableUuids[0], PatchHarvestableIds, UnpatchHarvestableIds, false);
+            harvestableIds.LegacyInstalled = harvestableIds.Installed && AdaptivePatchSupport.Count(harvestableIds.Document.NormalizedText, LegacyV37HarvestableBlock) == 1;
+            s.Texts.Add(harvestableIds);
             TextState treeTrunk = ReadText(gamePath, TreeTrunkRelative, "TreeTrunk.lua", "1B8F388A568C30E77A5C5C16D3309CC8085CEC94AA3CE01D0C83305A772A6ED8", "-- SCRAPLAB MOD: Tree Sapling crown drop.", PatchTreeTrunk, UnpatchTreeTrunk, false);
             treeTrunk.LegacyInstalled = treeTrunk.Installed &&
-                (AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, "math.random() <= 0.30") == 1 ||
+                (AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, LegacyV37TreeHelper) == 1 ||
+                 AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, LegacyV35TreeHelper) == 1 ||
+                 AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, "math.random() <= 0.50") == 1 ||
+                 AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, "math.random() <= 0.30") == 1 ||
                  AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, "math.random() <= 0.15") == 1);
             s.Texts.Add(treeTrunk);
-            s.Texts.Add(ReadText(gamePath, TradesRelative, "hideout.json", "69E355B255975BA9AD3F20DB7FD568F1A57AC21D92DF14618C4A558383015068", ItemUuids[0], PatchTrades, UnpatchTrades, false));
-            s.Texts.Add(ReadText(gamePath, TraderRelative, "HideoutTrader.lua", "6C5EB46FB1E7C950E365E98413D5BA24F5642A90BD3B6D5186E884DEE2AEE7E6", "-- SCRAPLAB PART: Tree Saplings trades.", PatchTrader, UnpatchTrader, false));
+            TextState trades = ReadText(gamePath, TradesRelative, "hideout.json", "69E355B255975BA9AD3F20DB7FD568F1A57AC21D92DF14618C4A558383015068", ItemUuids[0], PatchTrades, UnpatchTrades, false);
+            trades.LegacyInstalled = trades.Installed &&
+                (AdaptivePatchSupport.Count(trades.Document.NormalizedText, LegacyV37TradeBlock) == 1 ||
+                 AdaptivePatchSupport.Count(trades.Document.NormalizedText, LegacyTradeBlock) == 1);
+            s.Texts.Add(trades);
+            TextState trader = ReadText(gamePath, TraderRelative, "HideoutTrader.lua", "6C5EB46FB1E7C950E365E98413D5BA24F5642A90BD3B6D5186E884DEE2AEE7E6", "-- SCRAPLAB PART: Tree Saplings trades.", PatchTrader, UnpatchTrader, false);
+            trader.LegacyInstalled = trader.Installed && AdaptivePatchSupport.Count(trader.Document.NormalizedText, LegacyV37TraderBlock) == 1;
+            s.Texts.Add(trader);
             s.Texts.Add(ReadText(gamePath, IconXmlRelative, "IconMapSurvival.xml", "5DA34EF427C912BDF64BD1993834A78DBD86F11DFF16FD63B61F3FA9C1ECDDDB", ItemUuids[0], delegate(string t) { return t; }, delegate(string t) { return t; }, true));
             Dictionary<string, List<LocalizedEntry>> loc = LoadLocalization();
             for (int i = 0; i < Languages.GetLength(0); i++)
             {
                 string language = Languages[i, 0];
-                s.Texts.Add(ReadText(gamePath, Path.Combine("Survival", "Gui", "Language", language, "inventoryDescriptions.json"), language + " inventory descriptions", Languages[i, 1], ItemUuids[0],
-                    delegate(string t) { return PatchLanguage(t, loc[language]); }, delegate(string t) { return UnpatchLanguage(t, loc[language]); }, false));
+                TextState languageState = ReadText(gamePath, Path.Combine("Survival", "Gui", "Language", language, "inventoryDescriptions.json"), language + " inventory descriptions", Languages[i, 1], ItemUuids[0],
+                    delegate(string t) { return PatchLanguage(t, loc[language]); }, delegate(string t) { return UnpatchLanguage(t, loc[language]); }, false);
+                languageState.LegacyInstalled = languageState.Installed && AdaptivePatchSupport.Count(languageState.Document.NormalizedText, LegacyV37LanguageBlock(loc[language])) == 1;
+                s.Texts.Add(languageState);
             }
             TextState xml = FindText(s, IconXmlRelative);
             s.AtlasPath = Path.Combine(gamePath, IconPngRelative); if (!File.Exists(s.AtlasPath)) throw new FileNotFoundException("IconMapSurvival.png was not found.", s.AtlasPath);
@@ -310,6 +342,16 @@ namespace RaidRescue
                 // state even when the managed tile is already present.
                 s.AtlasClean &= !info.EntryPresent;
             }
+            bool legacyAtlas = true;
+            foreach (string uuid in LegacyItemUuids)
+            {
+                byte[] icon = ScrapLabIconAtlasCoordinator.FindCatalogIcon(s.IconCatalog, uuid).Bytes;
+                ScrapLabIconAtlasCoordinator.AtlasInfo info = ScrapLabIconAtlasCoordinator.Inspect(xml.Document.NormalizedText, s.AtlasBytes, icon, uuid);
+                legacyAtlas &= info.EntryPresent && info.IconPresent;
+            }
+            int pineX, pineY;
+            s.LegacyAtlasInstalled = legacyAtlas && !ScrapLabIconAtlasCoordinator.TryGetEntry(xml.Document.NormalizedText, ItemUuids[2], out pineX, out pineY);
+            if (s.LegacyAtlasInstalled) s.AtlasInstalled = true;
             try { s.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, s.AtlasBytes, s.IconCatalog); }
             catch { if (!s.AtlasInstalled) s.AtlasClean = false; }
             ScrapLabIconAtlasCoordinator.SharedAtlasReceipt receipt = ScrapLabIconAtlasCoordinator.LoadReceipt(AdaptivePatchSupport.GetSharedStatePath("ScrapLab-Icon-Pack.json"));
@@ -366,7 +408,7 @@ namespace RaidRescue
             s.OwnedInstalled = coreInstalled && addedAssetsInstalled;
             bool legacyTextInstalled = false;
             foreach (TextState text in s.Texts) legacyTextInstalled |= text.LegacyInstalled;
-            s.DefinitionUpdateAvailable = s.OwnedInstalled && (anyLegacyOwned || legacyTextInstalled);
+            s.DefinitionUpdateAvailable = s.OwnedInstalled && (anyLegacyOwned || legacyTextInstalled || s.LegacyAtlasInstalled);
             bool textsClean = true, textsInstalled = true, known = s.AtlasKnown;
             foreach (TextState text in s.Texts) { if (text.IsIconXml) { textsClean &= s.AtlasClean; textsInstalled &= s.AtlasInstalled; } else { textsClean &= text.Clean; textsInstalled &= text.Installed; } known &= text.Known; }
             s.OrphanedOwnedAssets = textsClean && s.OwnedInstalled;
@@ -423,37 +465,54 @@ namespace RaidRescue
         private static string HarvestableSetEntry { get { return "\t\t{\n\t\t\t\"categories\" : [ \"HVS/Plantables\" ],\n\t\t\t\"name\" : \"" + HarvestablesSetPath + "\"\n\t\t}"; } }
         private static string PatchHarvestableIndex(string t) { int end = t.LastIndexOf("\n\t]", StringComparison.Ordinal); if (end < 0) throw new InvalidDataException("The harvestable set list ending changed."); return t.Substring(0, end) + ",\n" + HarvestableSetEntry + t.Substring(end); }
         private static string UnpatchHarvestableIndex(string t) { return RemoveUnique(t, ",\n" + HarvestableSetEntry); }
-        private static string ItemBlock { get { return "\n\t-- SCRAPLAB PART: Tree Sapling item UUIDs.\n\tobj_scraplab_tree_sapling_small = sm.uuid.new( \"" + ItemUuids[0] + "\" ),\n\tobj_scraplab_tree_sapling_medium = sm.uuid.new( \"" + ItemUuids[1] + "\" ),\n\tobj_scraplab_tree_sapling_large = sm.uuid.new( \"" + ItemUuids[2] + "\" ),"; } }
+        private static string ItemBlock { get { return "\n\t-- SCRAPLAB PART: Tree Sapling item UUIDs.\n\tobj_scraplab_tree_sapling_small = sm.uuid.new( \"" + ItemUuids[0] + "\" ),\n\tobj_scraplab_tree_sapling_medium = sm.uuid.new( \"" + ItemUuids[1] + "\" ),\n\tobj_scraplab_tree_sapling_pine = sm.uuid.new( \"" + ItemUuids[2] + "\" ),\n\tobj_scraplab_tree_sapling_large = sm.uuid.new( \"" + ItemUuids[3] + "\" ),"; } }
+        private static string LegacyV37ItemBlock { get { return "\n\t-- SCRAPLAB PART: Tree Sapling item UUIDs.\n\tobj_scraplab_tree_sapling_small = sm.uuid.new( \"" + LegacyItemUuids[0] + "\" ),\n\tobj_scraplab_tree_sapling_medium = sm.uuid.new( \"" + LegacyItemUuids[1] + "\" ),\n\tobj_scraplab_tree_sapling_large = sm.uuid.new( \"" + LegacyItemUuids[2] + "\" ),"; } }
         private static string PatchItems(string t) { return InsertAfterUnique(t, "\tobj_consumable_soilbag = sm.uuid.new( \"9a3e478c-2224-44fa-887c-239965bd05ad\" ),", ItemBlock); }
-        private static string UnpatchItems(string t) { return RemoveUnique(t, ItemBlock); }
-        private static string HarvestableBlock { get { return "\n-- SCRAPLAB PART: Planted Tree Saplings.\nhvs_scraplab_tree_sapling_small = sm.uuid.new( \"" + HarvestableUuids[0] + "\" )\nhvs_scraplab_tree_sapling_medium = sm.uuid.new( \"" + HarvestableUuids[1] + "\" )\nhvs_scraplab_tree_sapling_large = sm.uuid.new( \"" + HarvestableUuids[2] + "\" )\n"; } }
+        private static string UnpatchItems(string t) { int current = AdaptivePatchSupport.Count(t, ItemBlock); int legacy = AdaptivePatchSupport.Count(t, LegacyV37ItemBlock); if (current + legacy != 1) throw new InvalidDataException("The Tree Saplings item block is missing, duplicated, or edited."); return RemoveUnique(t, current == 1 ? ItemBlock : LegacyV37ItemBlock); }
+        private static string HarvestableBlock { get { return "\n-- SCRAPLAB PART: Planted Tree Saplings.\nhvs_scraplab_tree_sapling_small = sm.uuid.new( \"" + HarvestableUuids[0] + "\" )\nhvs_scraplab_tree_sapling_medium = sm.uuid.new( \"" + HarvestableUuids[1] + "\" )\nhvs_scraplab_tree_sapling_pine = sm.uuid.new( \"" + HarvestableUuids[2] + "\" )\nhvs_scraplab_tree_sapling_large = sm.uuid.new( \"" + HarvestableUuids[3] + "\" )\n"; } }
+        private static string LegacyV37HarvestableBlock { get { return "\n-- SCRAPLAB PART: Planted Tree Saplings.\nhvs_scraplab_tree_sapling_small = sm.uuid.new( \"" + LegacyHarvestableUuids[0] + "\" )\nhvs_scraplab_tree_sapling_medium = sm.uuid.new( \"" + LegacyHarvestableUuids[1] + "\" )\nhvs_scraplab_tree_sapling_large = sm.uuid.new( \"" + LegacyHarvestableUuids[2] + "\" )\n"; } }
         private static string PatchHarvestableIds(string t) { return InsertBeforeUnique(t, "\n-- Farmables", HarvestableBlock); }
-        private static string UnpatchHarvestableIds(string t) { return RemoveUnique(t, HarvestableBlock); }
-        private static string TreeHelperForChance(string chance) { return "\n-- SCRAPLAB MOD: Tree Sapling crown drop.\nlocal ScrapLabTreeSaplingDrops = { small = sm.uuid.new( \"" + ItemUuids[0] + "\" ), medium = sm.uuid.new( \"" + ItemUuids[1] + "\" ), large = sm.uuid.new( \"" + ItemUuids[2] + "\" ) }\n\nfunction TreeTrunk.sv_scrapLabMarkFallen( self )\n\tif self.sv.fallen then return end\n\tself.sv.fallen = true\n\tif self.sv.crown and self.data and ScrapLabTreeSaplingDrops[self.data.treeType] and math.random() <= " + chance + " then\n\t\tSpawnLoot( self.shape, { { uuid = ScrapLabTreeSaplingDrops[self.data.treeType], quantity = 1 } }, self.shape.worldPosition + sm.vec3.new( 0, 0, 0.5 ) )\n\tend\n\tself.network:setClientData( { fallen = self.sv.fallen } )\nend\n"; }
-        private static string TreeHelper { get { return TreeHelperForChance("0.50"); } }
-        private static string LegacyTreeHelper { get { return TreeHelperForChance("0.30"); } }
-        private static string LegacyV5TreeHelper { get { return TreeHelperForChance("0.15"); } }
+        private static string UnpatchHarvestableIds(string t) { int current = AdaptivePatchSupport.Count(t, HarvestableBlock); int legacy = AdaptivePatchSupport.Count(t, LegacyV37HarvestableBlock); if (current + legacy != 1) throw new InvalidDataException("The planted Tree Saplings UUID block is missing, duplicated, or edited."); return RemoveUnique(t, current == 1 ? HarvestableBlock : LegacyV37HarvestableBlock); }
+        private static string TreeHelperForChance(string chance, bool guaranteedParameter) { return "\n-- SCRAPLAB MOD: Tree Sapling crown drop.\nlocal ScrapLabTreeSaplingDrops = { small = sm.uuid.new( \"" + LegacyItemUuids[0] + "\" ), medium = sm.uuid.new( \"" + LegacyItemUuids[1] + "\" ), large = sm.uuid.new( \"" + LegacyItemUuids[2] + "\" ) }\n\nfunction TreeTrunk.sv_scrapLabMarkFallen( self" + (guaranteedParameter ? ", guaranteed" : "") + " )\n\tif self.sv.fallen then return end\n\tself.sv.fallen = true\n\tif self.sv.crown and self.data and ScrapLabTreeSaplingDrops[self.data.treeType] and " + (guaranteedParameter ? "( guaranteed == true or math.random() <= " + chance + " )" : "math.random() <= " + chance) + " then\n\t\tSpawnLoot( self.shape, { { uuid = ScrapLabTreeSaplingDrops[self.data.treeType], quantity = 1 } }, self.shape.worldPosition + sm.vec3.new( 0, 0, 0.5 ) )\n\tend\n\tself.network:setClientData( { fallen = self.sv.fallen } )\nend\n"; }
+        private static string LegacyV37TreeHelper { get { return "\n-- SCRAPLAB MOD: Tree Sapling crown drop.\nlocal ScrapLabTreeSaplingDrops = { small = sm.uuid.new( \"" + LegacyItemUuids[0] + "\" ), medium = sm.uuid.new( \"" + LegacyItemUuids[1] + "\" ), large = sm.uuid.new( \"" + LegacyItemUuids[2] + "\" ) }\n\nfunction TreeTrunk.sv_scrapLabMarkFallen( self, guaranteed )\n\tif self.sv.fallen then return end\n\tself.sv.fallen = true\n\tlocal saplingUuid = self.sv.crown and self.data and ScrapLabTreeSaplingDrops[self.data.treeType]\n\tif saplingUuid then\n\t\tlocal quantity = 0\n\t\tif guaranteed == true or math.random() <= 0.80 then\n\t\t\tquantity = 1\n\t\t\tif math.random() <= 0.25 then\n\t\t\t\tquantity = 2\n\t\t\t\tif math.random() <= 0.10 then\n\t\t\t\t\tquantity = 3\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\tif quantity > 0 then\n\t\t\tSpawnLoot( self.shape, { { uuid = saplingUuid, quantity = quantity } }, self.shape.worldPosition + sm.vec3.new( 0, 0, 0.5 ) )\n\t\tend\n\tend\n\tself.network:setClientData( { fallen = self.sv.fallen } )\nend\n"; } }
+        private static string TreeHelper { get { return "\n-- SCRAPLAB MOD: Tree Sapling crown drop.\nlocal ScrapLabTreeSaplingDrops = { small = sm.uuid.new( \"" + ItemUuids[0] + "\" ), medium = sm.uuid.new( \"" + ItemUuids[1] + "\" ), pine = sm.uuid.new( \"" + ItemUuids[2] + "\" ), large = sm.uuid.new( \"" + ItemUuids[3] + "\" ) }\nlocal ScrapLabPineTreeCrowns = {\n\t[\"bb14330f-4698-4c2b-a5ba-732443a67d72\"] = true,\n\t[\"3b0c9ff3-6c5a-404a-b830-4872471bf33f\"] = true,\n\t[\"8f9e059a-4c3a-4664-967a-28f127529aaf\"] = true\n}\n\nfunction TreeTrunk.sv_scrapLabMarkFallen( self, guaranteed )\n\tif self.sv.fallen then return end\n\tself.sv.fallen = true\n\tlocal treeType = self.sv.crown and self.data and self.data.treeType\n\tif treeType == \"medium\" and ScrapLabPineTreeCrowns[tostring( self.shape.uuid )] then treeType = \"pine\" end\n\tlocal saplingUuid = treeType and ScrapLabTreeSaplingDrops[treeType]\n\tif saplingUuid then\n\t\tlocal quantity = 0\n\t\tif guaranteed == true or math.random() <= 0.80 then\n\t\t\tquantity = 1\n\t\t\tif math.random() <= 0.25 then\n\t\t\t\tquantity = 2\n\t\t\t\tif math.random() <= 0.10 then\n\t\t\t\t\tquantity = 3\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\tif quantity > 0 then\n\t\t\tSpawnLoot( self.shape, { { uuid = saplingUuid, quantity = quantity } }, self.shape.worldPosition + sm.vec3.new( 0, 0, 0.5 ) )\n\t\tend\n\tend\n\tself.network:setClientData( { fallen = self.sv.fallen } )\nend\n"; } }
+        private static string LegacyV35TreeHelper { get { return TreeHelperForChance("0.75", true); } }
+        private static string LegacyTreeHelper { get { return TreeHelperForChance("0.50", false); } }
+        private static string LegacyV33TreeHelper { get { return TreeHelperForChance("0.30", false); } }
+        private static string LegacyV5TreeHelper { get { return TreeHelperForChance("0.15", false); } }
         private const string FallenBlockTwo = "\t\tself.sv.fallen = true\n\t\tself.network:setClientData( { fallen = self.sv.fallen } )";
         private const string FallenBlockThree = "\t\t\tself.sv.fallen = true\n\t\t\tself.network:setClientData( { fallen = self.sv.fallen } )";
-        private static string PatchTreeTrunk(string t) { t = InsertAfterUnique(t, "dofile( \"$SURVIVAL_DATA/Scripts/game/survival_constants.lua\" )", "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); t = InsertBeforeUnique(t, "\nfunction TreeTrunk.server_onFixedUpdate", TreeHelper); RequireCount(t, FallenBlockTwo, 2); RequireCount(t, FallenBlockThree, 2); t = t.Replace(FallenBlockTwo, "\t\tself:sv_scrapLabMarkFallen()"); return t.Replace(FallenBlockThree, "\t\t\tself:sv_scrapLabMarkFallen()"); }
-        private static string UnpatchTreeTrunk(string t) { RequireCount(t, "\t\t\tself:sv_scrapLabMarkFallen()", 2); t = t.Replace("\t\t\tself:sv_scrapLabMarkFallen()", FallenBlockThree); RequireCount(t, "\t\tself:sv_scrapLabMarkFallen()", 2); t = t.Replace("\t\tself:sv_scrapLabMarkFallen()", FallenBlockTwo); int current = AdaptivePatchSupport.Count(t, TreeHelper); int legacy = AdaptivePatchSupport.Count(t, LegacyTreeHelper); int legacyV5 = AdaptivePatchSupport.Count(t, LegacyV5TreeHelper); if (current + legacy + legacyV5 != 1) throw new InvalidDataException("The Tree Saplings crown-drop helper is missing, duplicated, or edited."); t = RemoveUnique(t, current == 1 ? TreeHelper : legacy == 1 ? LegacyTreeHelper : LegacyV5TreeHelper); return RemoveUnique(t, "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); }
-        private static string TradeEntry(string uuid, int cost) { return "\t{\n\t\t\"itemId\": \"" + uuid + "\",\n\t\t\"quantity\": 5,\n\t\t\"craftTime\": 0,\n\t\t\"ingredientList\": [\n\t\t\t{\n\t\t\t\t\"quantity\": " + cost + ",\n\t\t\t\t\"itemId\": \"8d601982-4608-4d5e-bb9e-e4041486f7c7\"\n\t\t\t}\n\t\t]\n\t}"; }
-        private static string TradeBlock { get { return TradeEntry(ItemUuids[0], 1) + ",\n" + TradeEntry(ItemUuids[1], 2) + ",\n" + TradeEntry(ItemUuids[2], 3); } }
+        private const string PlayerHammerMeleeCall = "\t\tself:sv_scrapLabMarkFallen( type( attacker ) == \"Player\" )";
+        private const string GenericMeleeCall = "\t\tself:sv_scrapLabMarkFallen()";
+        private static string PatchTreeTrunk(string t) { t = InsertAfterUnique(t, "dofile( \"$SURVIVAL_DATA/Scripts/game/survival_constants.lua\" )", "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); t = InsertBeforeUnique(t, "\nfunction TreeTrunk.server_onFixedUpdate", TreeHelper); RequireCount(t, FallenBlockTwo, 2); RequireCount(t, FallenBlockThree, 2); t = t.Replace(FallenBlockTwo, GenericMeleeCall); t = t.Replace(FallenBlockThree, "\t\t\tself:sv_scrapLabMarkFallen()"); return ReplaceUnique(t, "function TreeTrunk.server_onMelee( self, position, attacker, damage, power, hitDirection )\n\tif not self.sv.fallen then\n" + GenericMeleeCall, "function TreeTrunk.server_onMelee( self, position, attacker, damage, power, hitDirection )\n\tif not self.sv.fallen then\n" + PlayerHammerMeleeCall); }
+        private static string UnpatchTreeTrunk(string t) { int hammerCalls = AdaptivePatchSupport.Count(t, PlayerHammerMeleeCall); if (hammerCalls > 1) throw new InvalidDataException("The Tree Saplings player-hammer drop hook is duplicated."); if (hammerCalls == 1) t = ReplaceUnique(t, PlayerHammerMeleeCall, GenericMeleeCall); RequireCount(t, "\t\t\tself:sv_scrapLabMarkFallen()", 2); t = t.Replace("\t\t\tself:sv_scrapLabMarkFallen()", FallenBlockThree); RequireCount(t, GenericMeleeCall, 2); t = t.Replace(GenericMeleeCall, FallenBlockTwo); int current = AdaptivePatchSupport.Count(t, TreeHelper); int legacyV37 = AdaptivePatchSupport.Count(t, LegacyV37TreeHelper); int legacyV35 = AdaptivePatchSupport.Count(t, LegacyV35TreeHelper); int legacy = AdaptivePatchSupport.Count(t, LegacyTreeHelper); int legacyV33 = AdaptivePatchSupport.Count(t, LegacyV33TreeHelper); int legacyV5 = AdaptivePatchSupport.Count(t, LegacyV5TreeHelper); if (current + legacyV37 + legacyV35 + legacy + legacyV33 + legacyV5 != 1) throw new InvalidDataException("The Tree Saplings crown-drop helper is missing, duplicated, or edited."); t = RemoveUnique(t, current == 1 ? TreeHelper : legacyV37 == 1 ? LegacyV37TreeHelper : legacyV35 == 1 ? LegacyV35TreeHelper : legacy == 1 ? LegacyTreeHelper : legacyV33 == 1 ? LegacyV33TreeHelper : LegacyV5TreeHelper); return RemoveUnique(t, "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); }
+        private const string CarrotUuid = "47ece75a-bfca-4e8a-b618-4f609fcea0da";
+        private const string BeetrootUuid = "4ce00048-f735-4fab-b978-5f405e60f48f";
+        private const string BananaUuid = "aa4c9c5e-7fc6-4c27-967f-c550e551c872";
+        private const string CagedFarmerUuid = "8d601982-4608-4d5e-bb9e-e4041486f7c7";
+        private static string TradeIngredient(int quantity, string uuid) { return "\t\t\t{\n\t\t\t\t\"quantity\": " + quantity + ",\n\t\t\t\t\"itemId\": \"" + uuid + "\"\n\t\t\t}"; }
+        private static string TradeEntry(string uuid, string ingredients) { return "\t{\n\t\t\"itemId\": \"" + uuid + "\",\n\t\t\"quantity\": 5,\n\t\t\"craftTime\": 0,\n\t\t\"ingredientList\": [\n" + ingredients + "\n\t\t]\n\t}"; }
+        private static string TradeBlock { get { return TradeEntry(ItemUuids[0], TradeIngredient(1, CarrotUuid)) + ",\n" + TradeEntry(ItemUuids[1], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[2], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[3], TradeIngredient(2, BananaUuid) + ",\n" + TradeIngredient(1, CagedFarmerUuid)); } }
+        private static string LegacyV37TradeBlock { get { return TradeEntry(LegacyItemUuids[0], TradeIngredient(1, CarrotUuid)) + ",\n" + TradeEntry(LegacyItemUuids[1], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(LegacyItemUuids[2], TradeIngredient(2, BananaUuid) + ",\n" + TradeIngredient(1, CagedFarmerUuid)); } }
+        private static string LegacyTradeBlock { get { return TradeEntry(LegacyItemUuids[0], TradeIngredient(1, CagedFarmerUuid)) + ",\n" + TradeEntry(LegacyItemUuids[1], TradeIngredient(2, CagedFarmerUuid)) + ",\n" + TradeEntry(LegacyItemUuids[2], TradeIngredient(3, CagedFarmerUuid)); } }
         private static string PatchTrades(string t) { int end = t.LastIndexOf("\n]", StringComparison.Ordinal); if (end < 0) throw new InvalidDataException("The Hideout trade list ending changed."); return t.Substring(0, end) + ",\n" + TradeBlock + t.Substring(end); }
-        private static string UnpatchTrades(string t) { return RemoveUnique(t, ",\n" + TradeBlock); }
-        private static string TraderBlock { get { return "\n\t-- SCRAPLAB PART: Tree Saplings trades.\n\tITEMS.obj_scraplab_tree_sapling_small,\n\tITEMS.obj_scraplab_tree_sapling_medium,\n\tITEMS.obj_scraplab_tree_sapling_large,"; } }
+        private static string UnpatchTrades(string t) { int current = AdaptivePatchSupport.Count(t, TradeBlock); int legacyV37 = AdaptivePatchSupport.Count(t, LegacyV37TradeBlock); int legacy = AdaptivePatchSupport.Count(t, LegacyTradeBlock); if (current + legacyV37 + legacy != 1) throw new InvalidDataException("The Tree Saplings Hideout trade block is missing, duplicated, or edited."); return RemoveUnique(t, ",\n" + (current == 1 ? TradeBlock : legacyV37 == 1 ? LegacyV37TradeBlock : LegacyTradeBlock)); }
+        private static string TraderBlock { get { return "\n\t-- SCRAPLAB PART: Tree Saplings trades.\n\tITEMS.obj_scraplab_tree_sapling_small,\n\tITEMS.obj_scraplab_tree_sapling_medium,\n\tITEMS.obj_scraplab_tree_sapling_pine,\n\tITEMS.obj_scraplab_tree_sapling_large,"; } }
+        private static string LegacyV37TraderBlock { get { return "\n\t-- SCRAPLAB PART: Tree Saplings trades.\n\tITEMS.obj_scraplab_tree_sapling_small,\n\tITEMS.obj_scraplab_tree_sapling_medium,\n\tITEMS.obj_scraplab_tree_sapling_large,"; } }
         private static string PatchTrader(string t) { return InsertAfterUnique(t, "\tITEMS.obj_consumable_soilbag,", TraderBlock); }
-        private static string UnpatchTrader(string t) { return RemoveUnique(t, TraderBlock); }
+        private static string UnpatchTrader(string t) { int current = AdaptivePatchSupport.Count(t, TraderBlock); int legacy = AdaptivePatchSupport.Count(t, LegacyV37TraderBlock); if (current + legacy != 1) throw new InvalidDataException("The Tree Saplings trader registration is missing, duplicated, or edited."); return RemoveUnique(t, current == 1 ? TraderBlock : LegacyV37TraderBlock); }
         private static string PatchIconXml(string t, string uuid, int x, int y) { return InsertBeforeUnique(t, "        </Group>", "            <!-- SCRAPLAB PART: Tree Sapling icon. -->\n            <Index name=\"" + uuid + "\">\n                <Frame point=\"" + x + " " + y + "\"/>\n            </Index>\n"); }
         private static string UnpatchIconXml(string t, string uuid, int x, int y) { return RemoveUnique(t, "            <!-- SCRAPLAB PART: Tree Sapling icon. -->\n            <Index name=\"" + uuid + "\">\n                <Frame point=\"" + x + " " + y + "\"/>\n            </Index>\n"); }
         private static string LanguageEntry(string uuid, LocalizedEntry e) { return "\t\"" + uuid + "\": {\n\t\t\"description\": \"" + JsonEscape(e.description) + "\",\n\t\t\"title\": \"" + JsonEscape(e.title) + "\",\n\t\t\"upperCaseTitle\": \"" + JsonEscape(e.title.ToUpperInvariant()) + "\"\n\t}"; }
-        private static string LanguageBlock(List<LocalizedEntry> entries) { return LanguageEntry(ItemUuids[0], entries[0]) + ",\n" + LanguageEntry(ItemUuids[1], entries[1]) + ",\n" + LanguageEntry(ItemUuids[2], entries[2]); }
+        private static string LanguageBlock(List<LocalizedEntry> entries) { return LanguageEntry(ItemUuids[0], entries[0]) + ",\n" + LanguageEntry(ItemUuids[1], entries[1]) + ",\n" + LanguageEntry(ItemUuids[2], entries[2]) + ",\n" + LanguageEntry(ItemUuids[3], entries[3]); }
+        private static string LegacyV37LanguageBlock(List<LocalizedEntry> entries) { return LanguageEntry(LegacyItemUuids[0], entries[0]) + ",\n" + LanguageEntry(LegacyItemUuids[1], entries[1]) + ",\n" + LanguageEntry(LegacyItemUuids[2], entries[3]); }
         private static string PatchLanguage(string t, List<LocalizedEntry> e) { int end = t.LastIndexOf("\n}", StringComparison.Ordinal); if (end < 0) throw new InvalidDataException("Inventory descriptions ending changed."); return t.Substring(0, end) + ",\n" + LanguageBlock(e) + t.Substring(end); }
-        private static string UnpatchLanguage(string t, List<LocalizedEntry> e) { return RemoveUnique(t, ",\n" + LanguageBlock(e)); }
+        private static string UnpatchLanguage(string t, List<LocalizedEntry> e) { string current = LanguageBlock(e); string legacy = LegacyV37LanguageBlock(e); int currentCount = AdaptivePatchSupport.Count(t, current); int legacyCount = AdaptivePatchSupport.Count(t, legacy); if (currentCount + legacyCount != 1) throw new InvalidDataException("A Tree Saplings language block is missing, duplicated, or edited."); return RemoveUnique(t, ",\n" + (currentCount == 1 ? current : legacy)); }
 
         private static void AddOwned(ProbeState s, string gamePath, string relative, string display, string resource, bool additiveAsset = false)
         {
-            byte[] bytes = GetResource(resource);
+            byte[] bytes = StackSizeModifierPatchService.ComposeOwnedShapeBytes(
+                relative, GetResource(resource));
             string path = Path.Combine(gamePath, relative);
             bool missing = !File.Exists(path);
             byte[] current = missing ? null : File.ReadAllBytes(path);
@@ -475,6 +534,10 @@ namespace RaidRescue
         private static bool IsLegacyOwnedHash(string relative, string hash)
         {
             string file = Path.GetFileName(relative);
+            if (String.Equals(file, "TreeSaplings.shapeset", StringComparison.OrdinalIgnoreCase))
+                return String.Equals(hash, LegacyV37ShapesHash, StringComparison.OrdinalIgnoreCase);
+            if (String.Equals(file, "TreeSaplings.tools.json", StringComparison.OrdinalIgnoreCase))
+                return String.Equals(hash, LegacyV37ToolsHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "TreeSaplingHeldFp.fbx", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV31HeldFpFbxHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV30HeldFpFbxHash, StringComparison.OrdinalIgnoreCase) ||
@@ -506,18 +569,22 @@ namespace RaidRescue
                     String.Equals(hash, LegacyV29HeldTpRendHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV28HeldTpRendHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "TreeSaplingTool.lua", StringComparison.OrdinalIgnoreCase))
-                return String.Equals(hash, LegacyV1ToolHash, StringComparison.OrdinalIgnoreCase) ||
+                return String.Equals(hash, LegacyV37ToolHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV1ToolHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV2ToolHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV3ToolHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV4ToolHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV6ToolHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV17ToolHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "TreeSaplingHarvestable.lua", StringComparison.OrdinalIgnoreCase))
-                return String.Equals(hash, LegacyV2GrowthHash, StringComparison.OrdinalIgnoreCase) ||
+                return String.Equals(hash, LegacyV37GrowthHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV36GrowthHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV2GrowthHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV3GrowthHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV4GrowthHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "TreeSaplings.harvestableset", StringComparison.OrdinalIgnoreCase))
-                return String.Equals(hash, LegacyV1HarvestableSetHash, StringComparison.OrdinalIgnoreCase) ||
+                return String.Equals(hash, LegacyV37HarvestableSetHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV1HarvestableSetHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV2HarvestableSetHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV3HarvestableSetHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV4HarvestableSetHash, StringComparison.OrdinalIgnoreCase);
@@ -596,7 +663,9 @@ namespace RaidRescue
                         StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "TreeSaplingVisual.generated.lua",
                 StringComparison.OrdinalIgnoreCase))
-                return String.Equals(hash, LegacyV24VisualHash,
+                return String.Equals(hash, LegacyV37VisualHash,
+                    StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV24VisualHash,
                     StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV27VisualHash,
                         StringComparison.OrdinalIgnoreCase);
@@ -614,12 +683,23 @@ namespace RaidRescue
                     AddOwnedPlan(plans, owned, owned.Bytes, true);
             foreach (TextState text in state.Texts)
                 if (text.LegacyInstalled) AddTextPlan(plans, text, text.PatchedText);
+            if (state.LegacyAtlasInstalled)
+            {
+                TextState xml = FindText(state, IconXmlRelative);
+                ScrapLabIconAtlasCoordinator.CatalogPlan catalog = state.CatalogPlan ??
+                    ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+                ScrapLabIconAtlasCoordinator.IconPlacement pinePlacement = catalog.Placements[ItemUuids[2]];
+                AddTextPlan(plans, xml, PatchIconXml(xml.Document.NormalizedText, ItemUuids[2], pinePlacement.X, pinePlacement.Y));
+                if (catalog.AtlasChanged)
+                    AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath,
+                        state.AtlasBytes, catalog.AtlasBytes, true, false);
+            }
             if (plans.Count == 0)
                 throw new InvalidOperationException("No verified Tree Saplings definition targets were found.");
             return plans;
         }
 
-        private static void ApplyDefinitionUpdate(List<AtomicCustomPartFilePlan> plans,
+        private static void ApplyDefinitionUpdate(ProbeState state, List<AtomicCustomPartFilePlan> plans,
             GamePatchResult result, string gamePath, string backupRoot, SteamBuildInfo build)
         {
             AdaptivePatchReceipt receipt = AdaptivePatchSupport.LoadReceipt(ModKey);
@@ -633,7 +713,8 @@ namespace RaidRescue
                     if (file != null)
                         throw new InvalidOperationException(plan.DisplayName + " has an unexpected existing install receipt.");
                 }
-                else if (file == null || !String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase))
+                else if (IsOwnedTarget(state, plan.RelativePath) &&
+                    (file == null || !String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException(plan.DisplayName + " no longer matches its verified install receipt.");
             }
 
@@ -677,6 +758,7 @@ namespace RaidRescue
                 foreach (AtomicCustomPartFilePlan plan in plans)
                 {
                     AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
+                    if (file == null && !IsOwnedTarget(state, plan.RelativePath)) continue;
                     if (file == null)
                     {
                         file = new AdaptivePatchReceiptFile
@@ -715,6 +797,12 @@ namespace RaidRescue
             }
             result.FilesPatched = plans.Count;
         }
+        private static bool IsOwnedTarget(ProbeState state, string relative)
+        {
+            foreach (OwnedAsset owned in state.Owned)
+                if (String.Equals(owned.RelativePath, relative, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
         private static void WriteDefinitionOutput(AtomicCustomPartFilePlan plan, string operation)
         {
             if (plan.SourceExists)
@@ -734,7 +822,7 @@ namespace RaidRescue
         private static void AddTextPlan(List<AtomicCustomPartFilePlan> p, TextState s, string output) { if (output == null) throw new InvalidDataException(s.DisplayName + " has no verified output."); AddBinaryPlan(p, s.RelativePath, s.DisplayName, s.Path, s.Document.OriginalBytes, s.Document.Render(output), false, false); }
         private static void AddOwnedPlan(List<AtomicCustomPartFilePlan> p, OwnedAsset o, byte[] output, bool restoreAsMissing) { byte[] source = File.Exists(o.Path) ? File.ReadAllBytes(o.Path) : null; AtomicCustomPartFilePlan plan = AddBinaryPlan(p, o.RelativePath, o.DisplayName, o.Path, source, output, false, output == null); plan.ReceiptSourceMissing = restoreAsMissing; }
         private static AtomicCustomPartFilePlan AddBinaryPlan(List<AtomicCustomPartFilePlan> p, string relative, string display, string path, byte[] source, byte[] output, bool atlas, bool forceDelete) { AtomicCustomPartFilePlan plan = new AtomicCustomPartFilePlan { RelativePath = relative, DisplayName = display, Path = path, SourceExists = source != null, SourceBytes = source, OutputBytes = output, SourceHash = source == null ? "MISSING" : AdaptivePatchSupport.Sha256(source), OutputHash = output == null ? "MISSING" : AdaptivePatchSupport.Sha256(output), IsAtlas = atlas, ForceDeleteOnRemove = forceDelete }; p.Add(plan); return plan; }
-        private static Dictionary<string, List<LocalizedEntry>> LoadLocalization() { Dictionary<string, List<LocalizedEntry>> result = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Deserialize<Dictionary<string, List<LocalizedEntry>>>(Encoding.UTF8.GetString(GetResource(ResourcePrefix + "TreeSaplings.localization.json"))); if (result == null || result.Count != 11) throw new InvalidDataException("The embedded Tree Saplings localization catalog is incomplete."); foreach (List<LocalizedEntry> e in result.Values) if (e == null || e.Count != 3) throw new InvalidDataException("Every Tree Saplings language needs three entries."); return result; }
+        private static Dictionary<string, List<LocalizedEntry>> LoadLocalization() { Dictionary<string, List<LocalizedEntry>> result = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Deserialize<Dictionary<string, List<LocalizedEntry>>>(Encoding.UTF8.GetString(GetResource(ResourcePrefix + "TreeSaplings.localization.json"))); if (result == null || result.Count != 11) throw new InvalidDataException("The embedded Tree Saplings localization catalog is incomplete."); foreach (List<LocalizedEntry> e in result.Values) if (e == null || e.Count != 4) throw new InvalidDataException("Every Tree Saplings language needs four entries."); return result; }
         private static byte[] GetResource(string name) { using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) { if (s == null) throw new InvalidOperationException("The embedded Tree Saplings asset is missing: " + name); using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } } }
         private static TextState FindText(ProbeState s, string relative) { foreach (TextState t in s.Texts) if (String.Equals(t.RelativePath, relative, StringComparison.OrdinalIgnoreCase)) return t; throw new InvalidOperationException("A prepared Tree Saplings target is missing: " + relative); }
         private static bool IsTrustedExistingOutput(string relative, string hash) { string[] keys = { "RaidDetector", "WirelessVacuumPipe", "NetworkStorageChest", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" }; foreach (string key in keys) { AdaptivePatchReceiptFile f = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(key), relative); if (f != null && String.Equals(f.OutputHash, hash, StringComparison.OrdinalIgnoreCase)) return true; } return false; }

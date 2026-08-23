@@ -543,6 +543,61 @@ button{font:inherit}
 .command-access-ack input:checked+.command-access-box:after{content:'\2713';position:absolute;left:3px;top:-1px;color:#fff4d8;font:bold 15px/20px Arial}
 .developer-command-modal .hotfix-confirm:disabled{cursor:not-allowed;color:#8d8581;border-color:#5d5552;background:#353535;box-shadow:inset 0 1px #555,0 3px 0 #171717;text-shadow:none;opacity:.65}
 .developer-command-modal .hotfix-confirm:disabled:before,.developer-command-modal .hotfix-confirm:disabled span{display:none}
+.stack-size-modal{z-index:178;background:radial-gradient(circle at 50% 38%,rgba(32,112,133,.3),rgba(4,6,7,.95) 67%)}
+.stack-size-modal .hotfix-dialog{width:720px;border-color:#69c8df;box-shadow:inset 0 0 0 2px #244d57,0 22px 72px #000,0 0 25px rgba(87,198,224,.14)}
+.stack-size-modal .hotfix-hazard{position:relative;overflow:hidden;background:#151b1d;animation:none}
+.stack-size-modal .hotfix-hazard:before{content:'';position:absolute;left:-70px;top:0;width:calc(100% + 140px);height:13px;
+ background:repeating-linear-gradient(135deg,#65c7df 0,#65c7df 17px,#1a1d1e 17px,#1a1d1e 34px);animation:stackHazardFlow 1.3s steps(24,end) infinite}
+.stack-size-modal .hotfix-head{background:linear-gradient(100deg,#173741,#292c2d 60%,#403515)}
+.stack-size-modal .hotfix-title strong{color:#f3f7f4}.stack-size-modal .hotfix-title span{color:#78d2e7}
+.stack-size-emblem{position:relative;width:47px;height:47px;flex:0 0 47px;margin-right:16px;box-sizing:border-box}
+.stack-size-emblem:before{content:'';position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;
+ transform:rotate(45deg);background:#172428;border:3px solid #67cbe2;border-radius:5px;box-shadow:0 0 0 2px #0b1011,0 0 15px rgba(93,205,231,.32);animation:stackEmblemPulse 1.55s ease-in-out infinite}
+.stack-size-emblem span,.stack-size-emblem i,.stack-size-emblem b{position:absolute;z-index:2;left:50%;width:22px;height:5px;margin-left:-11px;box-sizing:border-box;
+ background:linear-gradient(90deg,#d89113,#ffd249);border:1px solid #fff09a;border-radius:2px;box-shadow:0 2px #68480c;transform-origin:center}
+.stack-size-emblem span{top:12px}.stack-size-emblem i{top:21px}.stack-size-emblem b{top:30px}
+.stack-size-intro{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#c9cfce;font-size:11px;line-height:1.45}
+.stack-size-intro b{flex:0 0 auto;margin-left:14px;padding:5px 8px;color:#82d9eb;background:#16272c;border:1px solid #3e6872;border-radius:3px;
+ font:8px Shentox,""Arial Narrow"",sans-serif;letter-spacing:.8px}
+.stack-size-global{position:relative;display:flex;align-items:center;min-height:58px;box-sizing:border-box;margin-bottom:10px;padding:10px 12px 10px 14px;background:linear-gradient(100deg,#1a2528,#1b1e1f 70%);
+ border:2px solid #537c86;border-radius:4px 15px 4px 15px;box-shadow:inset 0 1px #35515a,inset 0 -4px 9px #101314}
+.stack-size-global:before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:5px;background:#65c8e0;box-shadow:0 0 8px rgba(101,200,224,.5)}
+.stack-size-global-copy{min-width:0;flex:1;padding:0 238px 0 7px}.stack-size-global-copy strong{display:block;color:#f3f5f1;font:13px Shentox,""Arial Black"",sans-serif;letter-spacing:.65px}
+.stack-size-global-copy span{display:block;margin-top:4px;color:#9aa7a8;font-size:9px;line-height:1.35}
+.stack-size-mix{display:none;position:absolute;right:151px;top:50%;margin-top:-12px;padding:5px 8px;color:#ffd65a;background:#302819;border:1px solid #8b6a19;border-radius:3px;
+ font:8px Shentox,""Arial Narrow"",sans-serif;letter-spacing:.8px}.stack-size-mix.show{display:block;animation:stackMixWake .22s ease-out both}
+.stack-size-grid{display:flex;flex-wrap:wrap;margin:0 -5px}.stack-size-module{position:relative;display:flex;align-items:center;box-sizing:border-box;width:calc(50% - 10px);min-height:88px;margin:0 5px 10px;padding:12px 151px 12px 17px;
+ background:#191d1e;border:1px solid #4b5456;border-left:5px solid #758184;border-radius:3px 12px 3px 12px;box-shadow:inset 0 1px #303536,inset 0 -4px 7px #101212}
+.stack-size-module.blocks{border-left-color:#79c9ed}.stack-size-module.interactives{border-left-color:#ff7b36}.stack-size-module.parts{border-left-color:#8dca55}.stack-size-module.consumables{border-left-color:#e96db9}
+.stack-size-module-head{display:flex;min-width:0;flex:1 1 auto;align-items:flex-start;margin:0}.stack-size-module-head>div{min-width:0}.stack-size-module-head strong{display:block;color:#f0f2ee;font:11px/1.15 Shentox,""Arial Black"",sans-serif;letter-spacing:.65px}
+.stack-size-module-head span{display:block;margin-top:5px;color:#879193;font-size:8px;line-height:1.35}.stack-size-type-dot{position:absolute;right:10px;top:10px;width:9px;height:9px;border-radius:50%;background:#778184;box-shadow:0 0 0 2px #0c0e0f}
+.blocks .stack-size-type-dot{background:#79c9ed}.interactives .stack-size-type-dot{background:#ff7b36}.parts .stack-size-type-dot{background:#8dca55}.consumables .stack-size-type-dot{background:#e96db9}
+.stack-stepper{display:flex;width:133px;min-width:133px;flex:0 0 133px;align-items:center;justify-content:flex-end}.stack-step-button{position:relative;display:block;box-sizing:border-box;width:34px;height:31px;flex:0 0 34px;padding:0;color:#f7e49e;background:linear-gradient(#34393a,#222627);
+ border:2px solid #62696a;border-radius:4px 9px 4px 9px;box-shadow:inset 0 1px #717879,0 3px 0 #0b0c0c;cursor:pointer;outline:none;font-size:0}
+.stack-step-button:before,.stack-step-button:after{content:'';position:absolute;left:50%;top:50%;width:12px;height:3px;margin:-1px 0 0 -6px;background:currentColor;border-radius:2px;box-shadow:0 1px #42340a}.stack-step-button[id$='Plus']:after{transform:rotate(90deg)}
+.stack-step-button:hover,.stack-step-button:focus{color:#fff6bb;border-color:#e0ad26;background:linear-gradient(#4a432a,#2c2b22);box-shadow:inset 0 1px #8c7950,0 3px 0 #0b0c0c,0 0 8px rgba(255,208,70,.2)}
+.stack-step-button:active{top:2px;box-shadow:inset 0 1px #8c7950,0 1px 0 #0b0c0c}.stack-step-button:disabled{cursor:not-allowed;opacity:.38;top:0;box-shadow:inset 0 1px #555,0 3px 0 #0b0c0c}
+.stack-value-shell{display:flex;align-items:center;box-sizing:border-box;width:53px;height:29px;flex:0 0 53px;margin:0 6px;padding:0 4px;background:#0e1112;border:2px solid #4e5a5d;border-radius:3px;
+ box-shadow:inset 0 3px 7px #050606;transition:border-color .15s,box-shadow .15s}.stack-value-shell:focus-within{border-color:#6dcde3;box-shadow:inset 0 3px 7px #050606,0 0 7px rgba(103,204,227,.25)}
+.stack-value-shell.pulse{animation:stackValuePulse .25s ease-out}.stack-value-input{display:block;box-sizing:border-box;width:28px;height:25px;flex:1 1 28px;padding:1px 0 0;color:#fff1a0;background:transparent;border:0;outline:0;
+ font:13px/25px Shentox,""Arial Black"",sans-serif;text-align:right}.stack-value-input:focus{color:#fff8c4;text-shadow:0 0 7px rgba(255,208,70,.45)}.stack-value-unit{display:block;width:10px;flex:0 0 10px;margin:0;color:#75d1e5;font:8px/25px Shentox,""Arial Black"",sans-serif;text-align:center}
+.stack-size-global>.stack-stepper,.stack-size-module>.stack-stepper{position:absolute;right:30px;top:50%;margin-top:-16px}
+.stack-config-notice{position:relative;padding:8px 10px 8px 31px;color:#f3d880;background:#302918;border:1px solid #7e641d;border-radius:3px;
+ font:9px/1.4 Shentox,""Arial Narrow"",sans-serif;letter-spacing:.35px}.stack-config-notice:before{content:'i';position:absolute;left:9px;top:7px;width:15px;height:15px;color:#28210d;background:#ffd046;border-radius:50%;font:bold 10px/15px Arial;text-align:center}
+.stack-size-status{margin-top:9px;padding:7px 9px;color:#91a2a5;background:#181d1f;border:1px solid #3c4b4f;border-radius:3px;font-size:9px;line-height:1.4}.stack-size-status.good{color:#afe7d9;border-color:#3f7b6d;background:#183029}.stack-size-status.bad{color:#ffc0ad;border-color:#9b412d;background:#351915}
+.stack-size-modal .hotfix-foot-note{max-width:240px}.stack-size-modal .hotfix-buttons .btn{min-width:95px}.stack-size-save{min-width:175px!important;color:#2c250c;border-color:#ffe072;
+ background:linear-gradient(#fff08a,#ffd046 58%,#d99a14);box-shadow:inset 0 2px #fff9c4,0 3px 0 #76540d;text-shadow:0 1px rgba(255,255,255,.45)}
+.stack-size-save:hover{border-color:#fff5af;background:linear-gradient(#fff6ad,#ffda55 58%,#e9a51b)}.stack-size-save:disabled{cursor:not-allowed;color:#777d7c;border-color:#505657;background:#323637;box-shadow:inset 0 1px #4c5253,0 3px 0 #131515;text-shadow:none;opacity:.65}
+.stack-discard-modal{z-index:188;background:rgba(3,4,4,.82)}.stack-discard-modal .hotfix-dialog{width:505px;border-color:#e1a624;box-shadow:inset 0 0 0 2px #58400d,0 22px 70px #000}
+.stack-discard-modal .hotfix-head{background:linear-gradient(90deg,#413312,#292b2c 68%)}.stack-discard-modal .hotfix-title strong{color:#ffd65a}.stack-discard-modal .hotfix-confirm{min-width:180px}
+.stack-discard-modal .hotfix-alert:before{background:#37290c;border-color:#ffd046;animation:none}.stack-discard-modal .hotfix-alert span:before{top:6px;height:12px}.stack-discard-modal .hotfix-alert span:after{top:21px}
+#stackSizeDangerModal .hotfix-dialog{width:640px}
+#stackSizeDangerModal .cannon-danger-ack{border-color:#78611e;background:#1c1b15;box-shadow:inset 0 1px rgba(255,221,91,.05)}
+#stackSizeDangerModal .cannon-danger-ack label{color:#f0e5bf;font:10px/1.45 Shentox,""Arial Narrow"",sans-serif;letter-spacing:.25px}
+#stackSizeDangerModal .cannon-danger-box{border-color:#8d7837}
+#stackSizeDangerModal .cannon-danger-ack input:checked+.cannon-danger-box{border-color:#ffd046;background:#6d5410;box-shadow:inset 0 1px #b89323,0 0 9px rgba(255,208,70,.38)}
+#stackSizeDangerModal .hotfix-confirm:disabled{cursor:not-allowed;color:#8d8581;border-color:#5d5552;background:#353535;box-shadow:inset 0 1px #555,0 3px 0 #171717;text-shadow:none;opacity:.65}
+@media(max-width:760px){.stack-size-modal .hotfix-dialog{width:650px}.stack-size-grid{display:block;margin:0}.stack-size-module{width:100%;margin:0 0 7px}.stack-size-global{padding:10px 11px}.stack-size-intro b{display:none}}
 .cannon-danger-modal{z-index:180}
 .cannon-danger-modal .hotfix-dialog{width:690px;border-color:#ff4f2c;box-shadow:inset 0 0 0 2px #681d12,0 22px 75px #000,0 0 30px rgba(255,64,30,.18)}
 .cannon-danger-modal .hotfix-title strong{color:#ff7654}
@@ -668,6 +723,8 @@ button{font:inherit}
  border-radius:4px 13px 4px 13px;box-shadow:inset 0 1px #333a3c;transition:border-color .2s,background .2s}
 .secret-mod-row.enabled{border-color:#b88a1c;background:linear-gradient(90deg,#302b1d,#22282a 70%)}
 .secret-mod-row.locked{opacity:.48}
+.secret-mod-row.config-only{border-color:#456975;background:linear-gradient(90deg,#1d2c31,#22282a 72%);box-shadow:inset 0 1px #36525b}
+.secret-mod-row.config-only .secret-mod-copy em{color:#8fd8e9;border-color:#47717c;background:#17272c}
 .secret-mod-copy{flex:1;min-width:0;padding-right:13px}.secret-mod-copy strong{display:block;color:#f4f4ef;
  font:12px Shentox,""Arial Black"",sans-serif;letter-spacing:.55px}
 .secret-mod-copy span{display:block;margin-top:5px;color:#9fa6a6;font-size:10px;line-height:1.42}
@@ -844,6 +901,10 @@ button{font:inherit}
 @keyframes secretEmblemUnlock{0%{transform:rotate(45deg) scale(1)}45%{transform:rotate(135deg) scale(1.12);box-shadow:0 0 0 1px #ffd13b,0 0 15px #ffd046}100%{transform:rotate(45deg) scale(1)}}
 @keyframes secretCardDock{0%{opacity:0;transform:translate3d(-10px,0,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes dropDock{0%{opacity:0;transform:translate3d(0,9px,0) scale(.985)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes stackHazardFlow{0%{transform:translate3d(-34px,0,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes stackEmblemPulse{0%,100%{transform:rotate(45deg) scale(1);border-color:#67cbe2;box-shadow:0 0 0 2px #0b1011,0 0 12px rgba(93,205,231,.25)}50%{transform:rotate(45deg) scale(1.08);border-color:#a7efff;box-shadow:0 0 0 2px #0b1011,0 0 21px rgba(93,205,231,.58)}}
+@keyframes stackValuePulse{0%{border-color:#fff1a0;box-shadow:inset 0 3px 7px #050606,0 0 13px rgba(255,208,70,.58)}100%{border-color:#4e5a5d;box-shadow:inset 0 3px 7px #050606}}
+@keyframes stackMixWake{0%{opacity:0;transform:translateX(7px)}100%{opacity:1;transform:translateX(0)}}
 
 @media(max-width:900px){
  .shell{padding-left:13px;padding-right:13px}.local{display:none}.picker{flex-wrap:wrap}.save-picker{width:100%;flex-basis:100%;margin-bottom:8px}
@@ -943,7 +1004,7 @@ button{font:inherit}
         </svg>
       </div>
       <div class=""secret-mods-heading""><strong id=""secretModsTitle"">SUPER SECRET MODS</strong><span>EXPERIMENTAL PATCH BAY · AUTHORIZED MECHANICS ONLY</span></div>
-      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 12 AVAILABLE</div>
+      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 14 AVAILABLE</div>
       <button type=""button"" class=""secret-mods-close"" aria-label=""Return to World Lab"" onclick=""closeSecretMods()"">WORLD LAB</button>
     </div>
     <div class=""secret-mods-body"">
@@ -975,7 +1036,7 @@ button{font:inherit}
         </aside>
         <section class=""secret-catalog"">
       <div class=""secret-mods-catalog-head"">
-        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 12 AVAILABLE</span></div>
+        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 14 AVAILABLE</span></div>
         <div class=""secret-catalog-tools"">
           <button type=""button"" class=""secret-all-switch"" id=""allGameplayModsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Enable all compatible gameplay mods"" onclick=""toggleAllGameplayMods()""><span class=""secret-all-label"">ALL MODS</span><span class=""secret-all-track""><i></i></span><b class=""secret-all-skipped"" id=""allGameplayModsSkipped""></b></button>
           <div class=""secret-mod-search""><input type=""text"" id=""secretModSearch"" aria-label=""Filter secret mods"" placeholder=""SEARCH PATCH CATALOG..."" onkeyup=""filterSecretMods()"" /></div>
@@ -990,6 +1051,14 @@ button{font:inherit}
             <button type=""button"" class=""secret-switch"" id=""developerCommandsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Developer Commands"" onclick=""toggleDeveloperCommandsMod()"" disabled=""disabled"">
               <span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span>
             </button>
+          </div>
+        </div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""stackSizeModifierRow"" data-category=""survival"" data-search=""stack size modifier inventory capacity blocks interactives parts consumables multiplier options survival storage data shapesets modded items"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">INVENTORY &middot; CAPACITY</span><strong>STACK SIZE MODIFIER</strong><span>Multiply registered Data, Survival, and ScrapLab item stacks by category from 1x through 20x.</span><em id=""stackSizeModifierState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""stackSizeModifierReason""></span></div>
+          <div class=""secret-mod-actions"">
+            <button type=""button"" class=""secret-mod-options"" id=""stackSizeModifierUpdate"" aria-label=""Apply Stack Size Modifier configuration update"" onclick=""updateStackSizeModifierMod()"" style=""display:none"">UPDATE</button>
+            <button type=""button"" class=""secret-mod-options"" id=""stackSizeModifierOptions"" aria-label=""Open Stack Size Modifier options"" onclick=""openStackSizeModifierOptions()"">OPTIONS</button>
+            <button type=""button"" class=""secret-switch"" id=""stackSizeModifierSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Stack Size Modifier"" onclick=""toggleStackSizeModifierMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button>
           </div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""resourceLocatorRow"" data-category=""mining"" data-search=""resource locator dots haybot spine wood stone metal connect tool utility"">
@@ -1018,7 +1087,7 @@ button{font:inherit}
           </div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""raidDetectorRow"" data-category=""raids automation"" data-search=""raid detector sensor beacon logic scheduled active 256 meter trader caged farmer automation save sensitive"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">RAIDS &middot; LOGIC AUTOMATION &middot; SAVE-SENSITIVE</span><strong>RAID DETECTOR</strong><span>Output a logic signal while a scheduled or active raid is within 256 meters.</span><em id=""raidDetectorState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""raidDetectorReason""></span></div>
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">RAIDS &middot; LOGIC AUTOMATION &middot; SAVE-SENSITIVE</span><strong>RAID DETECTOR</strong><span>Power engines, controllers, and logic while a scheduled or active raid is within 256 meters.</span><em id=""raidDetectorState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""raidDetectorReason""></span></div>
           <div class=""secret-mod-actions"">
             <button type=""button"" class=""secret-mod-options"" id=""raidDetectorUpdate"" aria-label=""Update Raid Detector"" onclick=""updateRaidDetectorMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-switch"" id=""raidDetectorSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Raid Detector"" onclick=""toggleRaidDetectorMod()"" disabled=""disabled"">
@@ -1026,8 +1095,8 @@ button{font:inherit}
             </button>
           </div>
         </div>
-        <div class=""secret-mod-row secret-mod-card locked"" id=""treeSaplingsRow"" data-category=""farming survival"" data-search=""tree saplings reforestation small medium large plant grow fertilizer hideout trader farming save sensitive"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">FARMING &middot; REFORESTATION &middot; SAVE-SENSITIVE</span><strong>TREE SAPLINGS</strong><span>Plant, fertilize, uproot, and grow Small, Medium, or Large native trees.</span><em id=""treeSaplingsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""treeSaplingsReason""></span></div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""treeSaplingsRow"" data-category=""farming survival"" data-search=""tree saplings reforestation small medium pine spruce large plant grow fertilizer hideout trader farming save sensitive"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">FARMING &middot; REFORESTATION &middot; SAVE-SENSITIVE</span><strong>TREE SAPLINGS</strong><span>Grow Small, Medium Leafy, Pine, and Large trees and recover the matching sapling from each native crown.</span><em id=""treeSaplingsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""treeSaplingsReason""></span></div>
           <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""treeSaplingsUpdate"" aria-label=""Update Tree Saplings"" onclick=""updateTreeSaplingsMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-switch"" id=""treeSaplingsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Tree Saplings"" onclick=""toggleTreeSaplingsMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""wirelessVacuumPipeRow"" data-category=""logistics automation machinery"" data-search=""wireless vacuum pipe logistics automation link send receive cross world overworld underground paint color channel craftbot save sensitive"">
@@ -1040,7 +1109,7 @@ button{font:inherit}
           </div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""networkStorageChestRow"" data-category=""logistics automation"" data-search=""network storage chest inventory catalog sorting deposit wireless cross world logistics craftbot save sensitive"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">LOGISTICS &middot; INVENTORY &middot; SAVE-SENSITIVE</span><strong>NETWORK STORAGE CHEST</strong><span>Browse, search, and filter reachable storage by native item type, then route deposits automatically.</span><em id=""networkStorageChestState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""networkStorageChestReason""></span></div>
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">LOGISTICS &middot; INVENTORY &middot; SAVE-SENSITIVE</span><strong>NETWORK STORAGE CHEST</strong><span>Browse local or wireless storage, smart-route deposits, and move selected stacks explicitly to either side.</span><em id=""networkStorageChestState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""networkStorageChestReason""></span></div>
           <div class=""secret-mod-actions"">
             <button type=""button"" class=""secret-mod-options"" id=""networkStorageChestUpdate"" aria-label=""Update Network Storage Chest catalog"" onclick=""updateNetworkStorageChestMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-switch"" id=""networkStorageChestSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Network Storage Chest"" onclick=""toggleNetworkStorageChestMod()"" disabled=""disabled"">
@@ -1145,10 +1214,9 @@ button{font:inherit}
 
 <div class=""hotfix-modal cannon-danger-modal"" id=""treeSaplingsDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""treeSaplingsDangerTitle"" onclick=""treeSaplingsDangerBackdropClick(event)"">
   <div class=""hotfix-dialog""><div class=""hotfix-stripe""></div><div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""treeSaplingsDangerTitle"">SAVE PART COMPATIBILITY DANGER</strong><span>TREE SAPLINGS REMOVAL</span></div></div>
-    <div class=""hotfix-body""><p class=""hotfix-intro"">Removing this mod unregisters all three sapling items and planted pots. Fully grown native trees remain safe.</p><ul class=""hotfix-checks""><li>Remove every Small, Medium, and Large Sapling from inventories, hotbars, chests, lifts, dropped loot, and saved creations.</li><li>Uproot every planted potted sapling.</li><li>Save every affected world and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""treeSaplingsDangerAck"" onchange=""updateTreeSaplingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I removed every sapling item and planted pot.</span></label></div></div>
+    <div class=""hotfix-body""><p class=""hotfix-intro"">Removing this mod unregisters all four sapling items and planted pots. Fully grown native trees remain safe.</p><ul class=""hotfix-checks""><li>Remove every Small, Medium, Pine, and Large Sapling from inventories, hotbars, chests, lifts, dropped loot, and saved creations.</li><li>Uproot every planted potted sapling.</li><li>Save every affected world and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""treeSaplingsDangerAck"" onchange=""updateTreeSaplingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I removed every sapling item and planted pot.</span></label></div></div>
     <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Fully grown native trees do not need removal.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeTreeSaplingsDangerConfirm()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""treeSaplingsDangerConfirmButton"" onclick=""confirmTreeSaplingsDangerChange()"" disabled=""disabled""><span>!</span>I REMOVED EVERY SAPLING ITEM AND PLANTED POT - DISABLE</button></div></div></div>
 </div>
-
 <div class=""hotfix-modal cannon-danger-modal"" id=""networkStorageChestDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""networkStorageChestDangerTitle"" onclick=""networkStorageChestDangerBackdropClick(event)"">
   <div class=""hotfix-dialog"">
     <div class=""hotfix-hazard""></div>
@@ -1224,7 +1292,7 @@ button{font:inherit}
         </button>
       </div>
       <ul class=""hotfix-checks"">
-        <li>Includes /unlimited, /god, /fly, /spawntree, /spawn, time controls, item commands, and raid utilities.</li>
+        <li>Includes /unlimited, /god, /fly, /spawntree, /growalltree, /spawn, time controls, item commands, and raid utilities.</li>
         <li>/fly follows your view direction, passes through collisions, and protects only the flying player from damage.</li>
         <li>/kick and /ban remain restricted to the host in both access modes.</li>
         <li>Installing or changing access edits no save data; commands players run can permanently change the world.</li>
@@ -1241,6 +1309,70 @@ button{font:inherit}
         <button type=""button"" class=""btn hotfix-confirm"" id=""developerCommandConfirmButton"" onclick=""applyDeveloperCommandOptions()""><span>!</span>INSTALL HOST ONLY</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class=""hotfix-modal stack-size-modal"" id=""stackSizeModifierModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""stackSizeModifierTitle"" onclick=""stackSizeModifierBackdropClick(event)"">
+  <div class=""hotfix-dialog"">
+    <div class=""hotfix-hazard""></div>
+    <div class=""hotfix-head"">
+      <div class=""stack-size-emblem"" aria-hidden=""true""><span></span><i></i><b></b></div>
+      <div class=""hotfix-title""><strong id=""stackSizeModifierTitle"">STACK SIZE MODIFIER</strong><span>INVENTORY CAPACITY CONTROL &middot; LOCAL CONFIGURATION PROFILE</span></div>
+    </div>
+    <div class=""hotfix-body"">
+      <div class=""stack-size-intro""><span>Set every category together, then tune individual item types without changing the others.</span><b>VALID RANGE &middot; 1X&ndash;20X</b></div>
+      <section class=""stack-size-global"" aria-labelledby=""stackGlobalLabel"">
+        <div class=""stack-size-global-copy""><strong id=""stackGlobalLabel"">GLOBAL BULK SETTER</strong><span>Changing this value writes the same draft multiplier to all four categories.</span></div>
+        <div class=""stack-size-mix"" id=""stackSizeMixIndicator"">CUSTOM MIX</div>
+        <div class=""stack-stepper"">
+          <button type=""button"" class=""stack-step-button"" id=""stackGlobalMinus"" aria-label=""Decrease every stack multiplier"" onclick=""adjustStackSizeMultiplier('global',-1)"">&minus;</button>
+          <label class=""stack-value-shell"" id=""stackGlobalShell""><input class=""stack-value-input"" id=""stackGlobalInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Global stack multiplier"" onfocus=""beginStackSizeInput('global')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('global')"" onkeydown=""stackSizeInputKey(event,'global')"" /><span class=""stack-value-unit"">&times;</span></label>
+          <button type=""button"" class=""stack-step-button"" id=""stackGlobalPlus"" aria-label=""Increase every stack multiplier"" onclick=""adjustStackSizeMultiplier('global',1)"">+</button>
+        </div>
+      </section>
+      <div class=""stack-size-grid"">
+        <section class=""stack-size-module blocks"" aria-labelledby=""stackBlocksLabel"">
+          <div class=""stack-size-module-head""><div><strong id=""stackBlocksLabel"">BLOCKS</strong><span>Building blocks and wedges.</span></div><i class=""stack-size-type-dot""></i></div>
+          <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackBlocksMinus"" aria-label=""Decrease Blocks multiplier"" onclick=""adjustStackSizeMultiplier('blocks',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackBlocksShell""><input class=""stack-value-input"" id=""stackBlocksInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Blocks stack multiplier"" onfocus=""beginStackSizeInput('blocks')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('blocks')"" onkeydown=""stackSizeInputKey(event,'blocks')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackBlocksPlus"" aria-label=""Increase Blocks multiplier"" onclick=""adjustStackSizeMultiplier('blocks',1)"">+</button></div>
+        </section>
+        <section class=""stack-size-module interactives"" aria-labelledby=""stackInteractivesLabel"">
+          <div class=""stack-size-module-head""><div><strong id=""stackInteractivesLabel"">INTERACTIVES</strong><span>Machines, seats, containers, and tools.</span></div><i class=""stack-size-type-dot""></i></div>
+          <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackInteractivesMinus"" aria-label=""Decrease Interactives multiplier"" onclick=""adjustStackSizeMultiplier('interactives',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackInteractivesShell""><input class=""stack-value-input"" id=""stackInteractivesInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Interactives stack multiplier"" onfocus=""beginStackSizeInput('interactives')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('interactives')"" onkeydown=""stackSizeInputKey(event,'interactives')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackInteractivesPlus"" aria-label=""Increase Interactives multiplier"" onclick=""adjustStackSizeMultiplier('interactives',1)"">+</button></div>
+        </section>
+        <section class=""stack-size-module parts"" aria-labelledby=""stackPartsLabel"">
+          <div class=""stack-size-module-head""><div><strong id=""stackPartsLabel"">PARTS</strong><span>Crafting parts and construction resources.</span></div><i class=""stack-size-type-dot""></i></div>
+          <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackPartsMinus"" aria-label=""Decrease Parts multiplier"" onclick=""adjustStackSizeMultiplier('parts',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackPartsShell""><input class=""stack-value-input"" id=""stackPartsInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Parts stack multiplier"" onfocus=""beginStackSizeInput('parts')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('parts')"" onkeydown=""stackSizeInputKey(event,'parts')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackPartsPlus"" aria-label=""Increase Parts multiplier"" onclick=""adjustStackSizeMultiplier('parts',1)"">+</button></div>
+        </section>
+        <section class=""stack-size-module consumables"" aria-labelledby=""stackConsumablesLabel"">
+          <div class=""stack-size-module-head""><div><strong id=""stackConsumablesLabel"">CONSUMABLES</strong><span>Food, ammo, fuel, seeds, and supplies.</span></div><i class=""stack-size-type-dot""></i></div>
+          <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackConsumablesMinus"" aria-label=""Decrease Consumables multiplier"" onclick=""adjustStackSizeMultiplier('consumables',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackConsumablesShell""><input class=""stack-value-input"" id=""stackConsumablesInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Consumables stack multiplier"" onfocus=""beginStackSizeInput('consumables')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('consumables')"" onkeydown=""stackSizeInputKey(event,'consumables')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackConsumablesPlus"" aria-label=""Increase Consumables multiplier"" onclick=""adjustStackSizeMultiplier('consumables',1)"">+</button></div>
+        </section>
+      </div>
+      <div class=""stack-config-notice"">CONFIGURATION ONLY &mdash; GAME FILES ARE NOT CHANGED YET.</div>
+      <div class=""stack-size-status"" id=""stackSizeModifierStatus"">Save the profile here, then install or update it from the Patch Catalog.</div>
+    </div>
+    <div class=""hotfix-foot"">
+      <div class=""hotfix-foot-note"" id=""stackSizeModifierFootNote"">Values are stored locally in ScrapLab.</div>
+      <div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""resetStackSizeModifierOptions()"">RESET TO 1X</button><button type=""button"" class=""btn"" onclick=""requestCloseStackSizeModifierOptions(false)"">CANCEL</button><button type=""button"" class=""btn stack-size-save"" id=""stackSizeModifierSave"" onclick=""saveStackSizeModifierOptions()"">SAVE CONFIGURATION</button></div>
+    </div>
+  </div>
+</div>
+
+<div class=""hotfix-modal stack-discard-modal"" id=""stackSizeDiscardModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""stackSizeDiscardTitle"" onclick=""stackSizeDiscardBackdropClick(event)"">
+  <div class=""hotfix-dialog"">
+    <div class=""hotfix-hazard""></div>
+    <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""stackSizeDiscardTitle"">DISCARD STACK SETTINGS?</strong><span>UNSAVED LOCAL CONFIGURATION</span></div></div>
+    <div class=""hotfix-body""><p class=""hotfix-intro"">Your multiplier changes have not been saved. Keep editing or restore the last saved configuration.</p><div class=""hotfix-stop"">DISCARDING DOES NOT CHANGE SCRAP MECHANIC OR THE LAST SAVED PROFILE.</div></div>
+    <div class=""hotfix-foot""><div class=""hotfix-foot-note"">No game files are involved.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" id=""stackSizeDiscardKeep"" onclick=""closeStackSizeDiscardConfirm()"">KEEP EDITING</button><button type=""button"" class=""btn hotfix-confirm"" onclick=""discardStackSizeModifierChanges()""><span>!</span>DISCARD EDITS</button></div></div>
+  </div>
+</div>
+
+<div class=""hotfix-modal stack-discard-modal"" id=""stackSizeDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""stackSizeDangerTitle"" onclick=""stackSizeDangerBackdropClick(event)"">
+  <div class=""hotfix-dialog"">
+    <div class=""hotfix-hazard""></div>
+    <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""stackSizeDangerTitle"">REDUCE STACK CAPACITY?</strong><span>INVENTORY SAFETY CHECK</span></div></div>
+    <div class=""hotfix-body""><p class=""hotfix-intro"" id=""stackSizeDangerText"">Reducing or removing stack multipliers can leave existing inventory slots above their new limit.</p><div class=""hotfix-stop"">SPLIT OVERSIZED STACKS IN PLAYER INVENTORIES, HOTBARS, CHESTS, MACHINES, AND SAVED CREATIONS FIRST.</div><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""stackSizeDangerAck"" onchange=""updateStackSizeDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I CHECKED AND SPLIT OVERSIZED STACKS.</span></label></div></div>
+    <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Cancel leaves game files unchanged.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" id=""stackSizeDangerCancel"" onclick=""closeStackSizeDanger()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""stackSizeDangerConfirm"" onclick=""confirmStackSizeDanger()"" disabled><span>!</span>APPLY CAPACITY CHANGE</button></div></div>
   </div>
 </div>
 
@@ -1358,8 +1490,8 @@ button{font:inherit}
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; BACKUPS AND REMOVAL</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>ADAPTIVE GAME UPDATES</b><p>After Steam installs a new build, secret-mod switches turn off until you intentionally re-enable them. If the protected code is still exact, ScrapLab safely refreshes the generated script cache without rewriting unchanged Lua.</p></div>
-          <div class=""help-item""><b>ALL MODS CONTROL</b><p>The compact three-state switch beside catalog search installs or updates every compatible gameplay mod with one administrator approval. Mixed means compatible work remains; the skipped badge counts blocked mods without stopping safe independent patches.</p></div>
-          <div class=""help-item""><b>DEVELOPER COMMANDS STAY MANUAL</b><p>All Mods never installs, updates, removes, or changes Developer Commands access. Bulk removal leaves the Patch Bay armed, uses one combined custom-part acknowledgement, and stops before later removals if any restoration fails.</p></div>
+          <div class=""help-item""><b>ALL MODS CONTROL</b><p>The compact three-state switch beside catalog search installs or updates compatible gameplay patches with one administrator approval. Mixed means compatible work remains; the skipped badge counts blocked mods without stopping safe independent patches.</p></div>
+          <div class=""help-item""><b>MANUAL MODS STAY MANUAL</b><p>All Mods never installs, updates, removes, or changes Developer Commands or Stack Size Modifier. Bulk removal leaves both untouched, keeps the Patch Bay armed, and stops before later removals if any restoration fails.</p></div>
           <div class=""help-item""><b>PROTECTED CODE</b><p>Formatting or comments inside required code block the patch. Unrelated updated code elsewhere is preserved. The normal cumulative raid/fertilizer hotfix remains strictly version-locked.</p></div>
           <div class=""help-item""><b>HYBRID RESTORATION</b><p>Unchanged adaptive installs restore their exact pre-install bytes. If unrelated edits were added later, ScrapLab removes only its intact snippets. Edited, duplicated, or partial patch snippets block removal safely.</p></div>
           <div class=""help-item""><b>HOTFIX INDEPENDENCE</b><p>Chemical Fertilizer removal restores the exact state from before that mod. If the separate cumulative fertilizer hotfix was installed, that normal hotfix remains installed.</p></div>
@@ -1368,6 +1500,19 @@ button{font:inherit}
           <div class=""help-item""><b>STEAM VERIFY RECONCILIATION</b><p>When Steam cleanly replaces a mod, ScrapLab retires the old receipt before reinstalling and keeps only a bounded save-risk warning. Shared custom-icon state migrates automatically and can rebuild its managed transparent tiles without trusting stale backup history.</p></div>
           <div class=""help-item""><b>UNKNOWN FOLDERS ARE SAFE</b><p>Backup cleanup recognizes only ScrapLab and legacy Raid Rescue timestamped secret-mod folders. Other folders and manual backups are never removed.</p></div>
         </div>
+      </div>
+
+      <div class=""help-section"">
+        <div class=""help-section-title"">SUPER SECRET MODS &mdash; STACK SIZE MODIFIER</div>
+        <div class=""help-grid"">
+          <div class=""help-item""><b>FOUR INDEPENDENT TYPES</b><p>Set Blocks, Interactives, Parts, and Consumables from 1&times; through 20&times;. Global is a bulk preset; changing one category creates a custom mix without changing the others.</p></div>
+          <div class=""help-item""><b>DATA + SURVIVAL</b><p>ScrapLab follows the registered shape sets in both game databases, including compatible ScrapLab custom parts and items installed later.</p></div>
+          <div class=""help-item""><b>MISSING LIMITS</b><p>An item with no <strong>stackSize</strong> field has a vanilla limit of one. ScrapLab adds the multiplied field while active and removes it again during verified restoration.</p></div>
+          <div class=""help-item""><b>NO COMPOUNDING</b><p>Every configuration update starts from the recorded original value, not the currently multiplied value. Final limits are capped at the engine-safe maximum of 65,535.</p></div>
+          <div class=""help-item""><b>OPTIONS VS. UPDATE</b><p>Saving Options changes only ScrapLab's local profile and works while the game is open. Close the game and press <strong>Update</strong> on the card to apply a changed profile.</p></div>
+          <div class=""help-item""><b>SAFE RESTORATION</b><p>Original numbers are restored and ScrapLab-added fields are removed without rewriting unrelated JSON changes. Edited managed values block the operation before any write.</p></div>
+        </div>
+        <div class=""help-danger""><b>SPLIT OVERSIZED STACKS FIRST.</b> Before lowering multipliers or disabling the mod, split inventory, hotbar, chest, machine, and creation stacks so every stack fits the lower limits.</div>
       </div>
 
       <div class=""help-section"">
@@ -1407,7 +1552,7 @@ button{font:inherit}
         <div class=""help-grid"">
           <div class=""help-item""><b>HOW TO GET IT</b><p>Buy Raid Detectors repeatedly from the unlocked Hideout Trader. Each detector costs four Caged Farmers taken through the Hideout vacuum system.</p></div>
           <div class=""help-item""><b>256-METER RAID SCAN</b><p>The detector checks a true 3D sphere around itself. Its logic output stays on whenever a scheduled or active raid in the same world has a center within 256 meters.</p></div>
-          <div class=""help-item""><b>LOGIC AUTOMATION</b><p>Connect the detector output to lights, alarms, doors, defenses, or controllers. It refreshes every ten fixed ticks, so state changes appear within about 0.25 seconds.</p></div>
+          <div class=""help-item""><b>LOGIC AUTOMATION</b><p>Connect the detector output to engines, controllers, lights, alarms, doors, or defenses. Definition 3 synchronizes Boolean logic and numeric power so every native consumer receives the same state within about 0.25 seconds.</p></div>
           <div class=""help-item""><b>BEACON HOUSING</b><p>The part reuses Scrap Mechanic's official beacon model without creating a map marker, opening the beacon menu, or playing its alarm sound. The beacon UV animation runs only while a raid is detected.</p></div>
           <div class=""help-item""><b>TRANSPARENT ICON UPDATE</b><p>Older verified installations may show an Update action. It safely replaces only the managed 96x96 atlas tile to remove the old blue background; it does not unregister the detector.</p></div>
           <div class=""help-item""><b>RAID LOGIC FIX</b><p>The definition-2 update repairs the detector's server-side world lookup. Existing detectors then stay on through the scheduled countdown and active attack without being removed or replaced.</p></div>
@@ -1419,7 +1564,7 @@ button{font:inherit}
 
       <div class=""help-section"">
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; TREE SAPLINGS</div>
-        <div class=""help-grid""><div class=""help-item""><b>THREE TREE SIZES</b><p>Small, Medium, and Large pots grow for 5, 7, and 10 active minutes. Each selects one matching native tree when planted.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>Plant only on Soil Bag-compatible terrain. Slope, neighboring trees and pots, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a pot for its state and press E to return it to your inventory; a full inventory leaves it planted.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature pot waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>A native crown has one 50% matching-sapling roll when it first falls. The Hideout sells five Small, Medium, or Large saplings for one, two, or three Caged Farmers.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted pot before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
+        <div class=""help-grid""><div class=""help-item""><b>FOUR TREE FAMILIES</b><p>Small grows birch, Medium grows leafy trees, Pine grows the game's medium spruce family, and Large grows full-size pine. Pine uses Medium's 7-minute growth, spacing, and mature scale.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>Plant only on Soil Bag-compatible terrain. Slope, neighboring trees and pots, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a pot for its state and press E to return it to your inventory; a full inventory leaves it planted.</p></div><div class=""help-item""><b>GROW ALL COMMAND</b><p>With updated Developer Commands installed, <strong>/growalltree</strong> matures every loaded planted sapling in your current world. Obstructed pots wait safely for clear space.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature pot waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>Each whole native crown rolls once. Spruce crowns now drop Pine Saplings; leafy crowns keep Medium Saplings. Normal falls have an 80% first-drop chance and hammer falls guarantee it. Five Medium or Pine Saplings each cost two Beetroots.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted pot before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
         <div class=""help-danger""><b>CUSTOM ITEM AND HARVESTABLE UUIDS.</b> Do not disable Tree Saplings while sapling items or planted pots still exist in a save.</div>
       </div>
 
@@ -1447,9 +1592,11 @@ button{font:inherit}
         <div class=""help-grid"">
           <div class=""help-item""><b>HOW TO GET IT</b><p>Find the recipe with ScrapLab's pipes beside the ordinary Vacuum Pipe. It uses one piped Small Chest, ten Component Kits, and twenty Circuit Boards and takes 30 seconds.</p></div>
           <div class=""help-item""><b>TYPE FILTER &amp; SORT</b><p>The type control uses the same colored categories as item slots. TYPE sort groups blocks, interactives, parts, tools, and consumables, then sorts every group by name.</p></div>
+          <div class=""help-item""><b>LOCAL OR WIRELESS VIEW</b><p>The compact source button cycles Both, Local, and Wireless. It changes only which catalog cards are visible; it never restricts or silently chooses a transfer direction.</p></div>
           <div class=""help-item""><b>ONE STORAGE CATALOG</b><p>Open the terminal to browse every reachable input container. Search and sort the catalog, then use Take controls to withdraw safely from one or several source chests.</p></div>
-          <div class=""help-item""><b>THREE-SLOT ROUTING TRAY</b><p>Use the three-slot tray or click a player-inventory stack. The two-slot-wide control selects Smart Sort or Nearest mode for that terminal.</p></div>
+          <div class=""help-item""><b>THREE-SLOT ROUTING TRAY</b><p>Click a player-inventory card to stage that complete slot stack. The two-slot-wide control selects Smart Sort or Nearest mode.</p></div>
           <div class=""help-item""><b>SMART OR NEAREST</b><p>Smart Sort groups exact items and matching item families. Turn it off to use the closest compatible same-world chest with an empty slot; cross-world destinations are considered afterward.</p></div>
+          <div class=""help-item""><b>MOVE BETWEEN NETWORKS</b><p>Select an item and use <strong>To Local</strong> or <strong>To Wireless</strong> to move up to one stack explicitly. Mixed items enable both directions. Wireless sources may combine partial stacks across worlds, while the current Smart Sort setting chooses the best eligible destination.</p></div>
           <div class=""help-item""><b>WIRELESS SUPPORT</b><p>With Wireless Vacuum Pipe installed, the catalog and sorter respect Link, Send, Receive, direct-only, full-network, and cross-world routes. Without it, the terminal remains fully usable on local pipes.</p></div>
           <div class=""help-item""><b>LIVE MACHINE ACTIVITY</b><p>Craftbots, loop crafting, and pumps refresh in the background. Unchanged indexes are discarded, changed totals are grouped into smooth updates, and unrelated machine activity does not lock the Take controls.</p></div>
           <div class=""help-item""><b>CONFLICT-RESISTANT WITHDRAWALS</b><p>The host targets live item slots and lets Scrap Mechanic's atomic transaction decide the transfer. Unrelated chest changes are ignored; short item or route conflicts retry automatically without duplicating anything.</p></div>
@@ -1487,7 +1634,8 @@ button{font:inherit}
         <div class=""help-grid"">
           <div class=""help-item""><b>HOW TO USE</b><p>Open <strong>Options</strong>, choose an access mode, and install with Scrap Mechanic closed. In a hosted Survival world, open chat and enter a command such as <strong>/unlimited</strong>. Use <strong>/limited</strong> to return to normal inventory rules.</p></div>
           <div class=""help-item""><b>FLIGHT COMMAND</b><p>Enter <strong>/fly</strong>, then use WASD and look where you want to fly. Forward and backward follow your view, including straight up or down. Hold Shift for high-speed flight, and enter <strong>/fly</strong> again to exit.</p></div>
-          <div class=""help-item""><b>TREE-SPAWN PROTOTYPE</b><p>Aim at terrain within 100 meters and enter <strong>/spawntree random</strong>, <strong>small</strong>, <strong>medium</strong>, or <strong>large</strong>. ScrapLab chooses one of the game's native tree variants on the server and places it in your current world.</p></div>
+          <div class=""help-item""><b>TREE-SPAWN PROTOTYPE</b><p>Aim at terrain within 100 meters and enter <strong>/spawntree random</strong>, <strong>small</strong>, <strong>medium</strong>, <strong>pine</strong>, or <strong>large</strong>. Medium selects leafy trees; Pine selects the medium spruce family.</p></div>
+          <div class=""help-item""><b>GROW PLANTED TREES</b><p>Enter <strong>/growalltree</strong> to mature every loaded planted sapling in your current world. It requires the updated Tree Saplings runtime and keeps every normal obstruction check.</p></div>
           <div class=""help-item""><b>NATIVE CONTROLS</b><p>Noclip reads movement through ScrapLab's hidden input tool and never replaces Scrap Mechanic's camera. Mouse sensitivity and inverted-look preferences stay under the game's control.</p></div>
           <div class=""help-item""><b>SMOOTH, STABLE FLIGHT</b><p>The world-bound player controller uses smooth velocity control instead of constant teleporting. Falling and ragdolling are suppressed while noclip is active; short position steps occur only when crossing solid geometry.</p></div>
           <div class=""help-item""><b>SAFE EXIT</b><p>Noclip refuses to turn off while your exit position overlaps solid terrain, harvestables, or creations. Move into open space and try again so your character cannot be trapped inside geometry.</p></div>
@@ -1628,7 +1776,7 @@ button{font:inherit}
       <p class=""hotfix-intro"">ScrapLab will re-check every gameplay patch, install every compatible missing mod, and apply verified definition updates.</p>
       <div class=""gameplay-batch-stats""><div class=""gameplay-batch-stat""><b>INSTALL</b><strong id=""gameplayBatchInstallCount"">0</strong></div><div class=""gameplay-batch-stat""><b>UPDATE</b><strong id=""gameplayBatchUpdateCount"">0</strong></div><div class=""gameplay-batch-stat""><b>ALREADY ACTIVE</b><strong id=""gameplayBatchActiveCount"">0</strong></div><div class=""gameplay-batch-stat""><b>SKIP</b><strong id=""gameplayBatchSkipCount"">0</strong></div></div>
       <div class=""gameplay-batch-list"" id=""gameplayBatchPreviewList""></div>
-      <div class=""gameplay-batch-manual"">DEVELOPER COMMANDS: MANUAL &mdash; this batch never installs, updates, removes, or changes its access mode.</div>
+      <div class=""gameplay-batch-manual"">DEVELOPER COMMANDS + STACK SIZE MODIFIER: MANUAL &mdash; this batch never installs, updates, removes, or changes either mod.</div>
       <div class=""hotfix-stop"">SCRAP MECHANIC MUST BE COMPLETELY CLOSED UNTIL EVERY STARTED PATCH IS VERIFIED.</div>
     </div>
     <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Confirmation arms the Patch Bay, then Windows requests administrator permission once.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" id=""gameplayBatchInstallCancel"" onclick=""closeGameplayBatchInstall()"">CANCEL</button><button type=""button"" class=""btn update-install"" id=""gameplayBatchInstallConfirm"" onclick=""confirmEnableAllGameplayMods()"">ENABLE ALL COMPATIBLE MODS</button></div></div>
@@ -1638,10 +1786,10 @@ button{font:inherit}
 <div class=""hotfix-modal gameplay-batch-modal gameplay-batch-danger"" id=""gameplayBatchDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""gameplayBatchDangerTitle"" onclick=""gameplayBatchDangerBackdropClick(event)"">
   <div class=""hotfix-dialog""><div class=""hotfix-hazard""></div>
     <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""gameplayBatchDangerTitle"">REMOVE ALL GAMEPLAY MODS?</strong><span>SAVE-SENSITIVE PART CHECK &middot; DEPENDENCY-SAFE ORDER</span></div></div>
-    <div class=""hotfix-body""><p class=""hotfix-intro"">ScrapLab will remove gameplay mods in a guarded order and stop immediately if any removal fails. Developer Commands remain unchanged.</p>
+    <div class=""hotfix-body""><p class=""hotfix-intro"">ScrapLab will remove managed gameplay mods in a guarded order and stop immediately if any removal fails. Developer Commands and Stack Size Modifier remain unchanged.</p>
       <ul class=""gameplay-batch-risk"" id=""gameplayBatchRiskList""></ul>
       <div class=""cannon-danger-ack"" id=""gameplayBatchDangerAckWrap""><label><input type=""checkbox"" id=""gameplayBatchDangerAck"" onchange=""updateGameplayBatchDangerConfirm()""/><span class=""cannon-danger-box""></span><span>I removed the listed custom parts from worlds, inventories, containers, lifts, and saved creations.</span></label></div>
-      <div class=""hotfix-stop"">REMOVAL DOES NOT TURN OFF THE PATCH BAY AND DOES NOT TOUCH DEVELOPER COMMANDS.</div>
+      <div class=""hotfix-stop"">REMOVAL DOES NOT TURN OFF THE PATCH BAY OR TOUCH EITHER MANUAL MOD.</div>
     </div>
     <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Cancel to leave every mod exactly as it is.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" id=""gameplayBatchDangerCancel"" onclick=""closeGameplayBatchDanger()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""gameplayBatchDangerConfirm"" onclick=""confirmDisableAllGameplayMods()"" disabled><span>!</span>REMOVE GAMEPLAY MODS</button></div></div>
   </div>
@@ -1650,7 +1798,7 @@ button{font:inherit}
 <div class=""hotfix-modal gameplay-batch-modal gameplay-batch-result"" id=""gameplayBatchResultModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""gameplayBatchResultTitle"" onclick=""gameplayBatchResultBackdropClick(event)"">
   <div class=""hotfix-dialog""><div class=""hotfix-hazard""></div>
     <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""gameplayBatchResultTitle"">GAMEPLAY BATCH COMPLETE</strong><span id=""gameplayBatchResultSubtitle"">VERIFIED PATCH REPORT</span></div></div>
-    <div class=""hotfix-body""><div class=""gameplay-batch-stats"" id=""gameplayBatchResultStats""></div><div class=""gameplay-batch-list"" id=""gameplayBatchResultList""></div><div class=""gameplay-batch-manual"">DEVELOPER COMMANDS: MANUAL &mdash; its installed state and player-access option were preserved.</div></div>
+    <div class=""hotfix-body""><div class=""gameplay-batch-stats"" id=""gameplayBatchResultStats""></div><div class=""gameplay-batch-list"" id=""gameplayBatchResultList""></div><div class=""gameplay-batch-manual"">DEVELOPER COMMANDS + STACK SIZE MODIFIER: MANUAL &mdash; their installed states and saved options were preserved.</div></div>
     <div class=""hotfix-foot""><button type=""button"" class=""btn update-install"" id=""gameplayBatchResultClose"" onclick=""closeGameplayBatchResult()"">CLOSE REPORT</button></div>
   </div>
 </div>
@@ -1791,6 +1939,19 @@ var secretDeveloperCommandsCanApply=true;
 var secretDeveloperCommandsReason='';
 var secretDeveloperCommandsMode='host';
 var developerCommandDraftMode='host';
+var stackSizeModifierLoaded=false;
+var stackSizeModifierWarning='';
+var secretStackSizeModifierInstalled=false;
+var secretStackSizeModifierNeedsUpdate=false;
+var secretStackSizeModifierCompatibility='';
+var secretStackSizeModifierCanApply=true;
+var secretStackSizeModifierReason='';
+var secretStackSizeModifierInstalledMode='';
+var stackSizeDangerAction='';
+var stackSizeModifierCloseApp=false;
+var stackSizeInputSnapshot=null;
+var stackSizeModifierSaved={globalPreset:1,blocks:1,interactives:1,parts:1,consumables:1};
+var stackSizeModifierDraft={globalPreset:1,blocks:1,interactives:1,parts:1,consumables:1};
 var secretChemicalFertilizerInstalled=false;
 var secretChemicalFertilizerNeedsUpdate=false;
 var secretChemicalFertilizerCompatibility='';
@@ -1867,7 +2028,11 @@ var tutorialSteps=[
 
 function beginWindowDrag(){window.external.BeginDrag();}
 function minimizeWindow(){window.external.Minimize();}
-function closeWindow(){if(!updateInstallBusy&&!pendingGamePatchOperation)window.external.CloseWindow();}
+function closeWindow(){
+ if(updateInstallBusy||pendingGamePatchOperation)return;
+ if(isStackSizeModifierOpen()){requestCloseStackSizeModifierOptions(true);return;}
+ window.external.CloseWindow();
+}
 function beginGamePatchOperation(action,enabled,mode,completed,errorMessage){
  if(pendingGamePatchOperation)return false;
  gamePatchRequestCounter++;
@@ -2132,10 +2297,14 @@ function captureSecretCompatibility(kind,data){
    secretTreeSaplingsCompatibility=state;
    secretTreeSaplingsCanApply=canApply;
    secretTreeSaplingsReason=reason;
-  }else if(kind==='commands'){
+ }else if(kind==='commands'){
   secretDeveloperCommandsCompatibility=state;
   secretDeveloperCommandsCanApply=canApply;
   secretDeveloperCommandsReason=reason;
+ }else if(kind==='stackSize'){
+  secretStackSizeModifierCompatibility=state;
+  secretStackSizeModifierCanApply=canApply;
+  secretStackSizeModifierReason=reason;
  }else if(kind==='chemical'){
   secretChemicalFertilizerCompatibility=state;
   secretChemicalFertilizerCanApply=canApply;
@@ -2345,6 +2514,24 @@ function loadSecretModsState(){
   showSecretModFeedback('Could not read the host developer-command state.','bad');
  }
  try{
+  var stackData=parseResult(window.external.GetStackSizeModifierModStatus());
+  if(stackData.Success){
+   secretStackSizeModifierInstalled=!!stackData.Installed;
+   secretStackSizeModifierNeedsUpdate=!!stackData.NeedsUpdate;
+   secretStackSizeModifierInstalledMode=String(stackData.Mode||'');
+   captureSecretCompatibility('stackSize',stackData);
+   installedSecretMod=installedSecretMod||secretStackSizeModifierInstalled;
+  }else{
+   secretStackSizeModifierCanApply=false;
+   secretStackSizeModifierReason=stackData.Error||'Could not read the Stack Size Modifier state.';
+   showSecretModFeedback(secretStackSizeModifierReason,'bad');
+  }
+ }catch(e){
+  secretStackSizeModifierCanApply=false;
+  secretStackSizeModifierReason='Could not read the Stack Size Modifier state.';
+  showSecretModFeedback(secretStackSizeModifierReason,'bad');
+ }
+ try{
   var chemicalData=parseResult(window.external.GetChemicalFertilizerModStatus());
   if(chemicalData.Success){
    secretChemicalFertilizerInstalled=!!chemicalData.Installed;
@@ -2497,7 +2684,7 @@ function renderSecretModsState(){
     networkStorage.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretNetworkStorageChestCanApply;
     if(networkStorageUpdate){networkStorageUpdate.style.display=secretNetworkStorageChestNeedsUpdate?'block':'none';networkStorageUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretNetworkStorageChestCanApply;}
    networkStorageRow.className='secret-mod-row secret-mod-card'+(secretNetworkStorageChestInstalled?' enabled':'')+((!secretModsEnabled||!secretNetworkStorageChestCanApply)?' locked':'');
-    networkStorageState.innerText=secretModBusy&&secretModBusyTarget==='networkStorage'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretNetworkStorageChestNeedsUpdate?'LIVE COUNT UPDATE AVAILABLE':compatibilityStateLabel(secretNetworkStorageChestInstalled,secretNetworkStorageChestCompatibility,'NOT INSTALLED')));
+    networkStorageState.innerText=secretModBusy&&secretModBusyTarget==='networkStorage'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretNetworkStorageChestNeedsUpdate?'TRANSFER CONTROLS UPDATE AVAILABLE':compatibilityStateLabel(secretNetworkStorageChestInstalled,secretNetworkStorageChestCompatibility,'NOT INSTALLED')));
    renderCompatibilityReason('networkStorageChestReason',secretNetworkStorageChestInstalled,secretNetworkStorageChestCanApply,secretNetworkStorageChestReason);
   }
   var treeSaplings=document.getElementById('treeSaplingsSwitch');
@@ -2540,6 +2727,27 @@ function renderSecretModsState(){
   commandsState.innerText=secretModBusy&&secretModBusyTarget==='commands'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretDeveloperCommandsError?'UNSUPPORTED FILE - NO CHANGES':(secretDeveloperCommandsNeedsUpdate?'UPDATE AVAILABLE':compatibilityStateLabel(secretDeveloperCommandsInstalled,secretDeveloperCommandsCompatibility,'NOT INSTALLED'))));
   renderCompatibilityReason('developerCommandsReason',secretDeveloperCommandsInstalled,secretDeveloperCommandsCanApply,secretDeveloperCommandsReason);
  }
+ var stackSizeOptions=document.getElementById('stackSizeModifierOptions');
+ var stackSizeUpdate=document.getElementById('stackSizeModifierUpdate');
+ var stackSizeSwitch=document.getElementById('stackSizeModifierSwitch');
+ var stackSizeRow=document.getElementById('stackSizeModifierRow');
+ var stackSizeState=document.getElementById('stackSizeModifierState');
+ var stackSizeReason=document.getElementById('stackSizeModifierReason');
+ if(stackSizeOptions&&stackSizeSwitch&&stackSizeRow&&stackSizeState){
+  stackSizeOptions.disabled=!!operationBusy||!!secretModBusy;
+  stackSizeSwitch.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretStackSizeModifierCanApply;
+  stackSizeSwitch.className=secretStackSizeModifierInstalled?'secret-switch on':'secret-switch';
+  stackSizeSwitch.setAttribute('aria-checked',secretStackSizeModifierInstalled?'true':'false');
+  if(stackSizeUpdate){stackSizeUpdate.style.display=secretStackSizeModifierNeedsUpdate?'block':'none';stackSizeUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretStackSizeModifierCanApply;}
+  stackSizeRow.className='secret-mod-row secret-mod-card'+(secretStackSizeModifierInstalled?' enabled':'')+((!secretModsEnabled||!secretStackSizeModifierCanApply)?' locked':'');
+  stackSizeState.innerText=secretModBusy&&secretModBusyTarget==='stackSize'?'APPLYING STACK PROFILE...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(!secretStackSizeModifierCanApply?compatibilityStateLabel(false,secretStackSizeModifierCompatibility,'STACK PATCH CONFLICT'):(secretStackSizeModifierNeedsUpdate?'CONFIGURATION UPDATE AVAILABLE':compatibilityStateLabel(secretStackSizeModifierInstalled,secretStackSizeModifierCompatibility,'NOT INSTALLED'))));
+  if(stackSizeReason){
+   var stackReason=stackSizeModifierWarning||secretStackSizeModifierReason||'';
+   var stackShow=!!stackReason&&(!secretStackSizeModifierInstalled||!secretStackSizeModifierCanApply);
+   stackSizeReason.className=stackShow?'secret-compat-reason show':'secret-compat-reason';
+   stackSizeReason.innerText=stackShow?stackReason:'';
+  }
+ }
  var chemical=document.getElementById('chemicalFertilizerSwitch');
  var chemicalRow=document.getElementById('chemicalFertilizerRow');
  var chemicalState=document.getElementById('chemicalFertilizerState');
@@ -2567,15 +2775,15 @@ function renderSecretModsState(){
  var count=document.getElementById('secretModCount');
  var headCount=document.getElementById('secretModHeadCount');
   if(count){
-   var active=(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0);
-   count.innerText=active+' ACTIVE \u00b7 13 AVAILABLE';
-   if(headCount)headCount.innerText=active+' ACTIVE / 13 AVAILABLE';
+   var active=(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0)+(secretStackSizeModifierInstalled?1:0);
+   count.innerText=active+' ACTIVE \u00b7 14 AVAILABLE';
+   if(headCount)headCount.innerText=active+' ACTIVE / 14 AVAILABLE';
   }
   renderAllGameplayModsControl();
   filterSecretMods();
  }
  function gameplayModSnapshot(){
-  return [
+  var mods=[
    {key:'resource-locator',name:'Resource Locator Dots',installed:secretResourceLocatorInstalled,update:secretResourceLocatorNeedsUpdate,can:secretResourceLocatorCanApply,reason:secretResourceLocatorReason},
    {key:'revival-buffs',name:'Revival Buff Recovery',installed:secretRevivalBuffInstalled,update:secretRevivalBuffNeedsUpdate,can:secretRevivalBuffCanApply,reason:secretRevivalBuffReason},
    {key:'full-speed-carrying',name:'Full-Speed Carrying',installed:secretFullSpeedCarryingInstalled,update:secretFullSpeedCarryingNeedsUpdate,can:secretFullSpeedCarryingCanApply,reason:secretFullSpeedCarryingReason},
@@ -2589,6 +2797,7 @@ function renderSecretModsState(){
    {key:'wireless-vacuum-pipe',name:'Wireless Vacuum Pipe',installed:secretWirelessVacuumPipeInstalled,update:secretWirelessVacuumPipeNeedsUpdate,can:secretWirelessVacuumPipeCanApply,reason:secretWirelessVacuumPipeReason},
    {key:'network-storage-chest',name:'Network Storage Chest',installed:secretNetworkStorageChestInstalled,update:secretNetworkStorageChestNeedsUpdate,can:secretNetworkStorageChestCanApply,reason:secretNetworkStorageChestReason}
   ];
+  return mods;
  }
  function allGameplayModsState(){
   var mods=gameplayModSnapshot(),active=0,pending=0,eligible=0,skipped=0;
@@ -2645,13 +2854,14 @@ function renderSecretModsState(){
   document.getElementById('gameplayBatchInstallCount').innerText=installs;
   document.getElementById('gameplayBatchUpdateCount').innerText=updates;
   document.getElementById('gameplayBatchActiveCount').innerText=active;
-  document.getElementById('gameplayBatchSkipCount').innerText=skips;
+ document.getElementById('gameplayBatchSkipCount').innerText=skips;
+  document.getElementById('gameplayBatchInstallConfirm').disabled=false;
   document.getElementById('gameplayBatchInstallModal').className='hotfix-modal gameplay-batch-modal show';
   scheduleMachineryScrollbars();
   window.setTimeout(scheduleMachineryScrollbars,380);
   window.setTimeout(function(){document.getElementById('gameplayBatchInstallConfirm').focus();},30);
  }
- function closeGameplayBatchInstall(){document.getElementById('gameplayBatchInstallModal').className='hotfix-modal gameplay-batch-modal';scheduleMachineryScrollbars();}
+function closeGameplayBatchInstall(){document.getElementById('gameplayBatchInstallModal').className='hotfix-modal gameplay-batch-modal';scheduleMachineryScrollbars();}
  function gameplayBatchInstallBackdropClick(e){e=e||window.event;if((e.target||e.srcElement)===document.getElementById('gameplayBatchInstallModal'))closeGameplayBatchInstall();}
  function confirmEnableAllGameplayMods(){
   closeGameplayBatchInstall();
@@ -2815,6 +3025,50 @@ function finishDisableAllSecretMods(){
  showSecretModFeedback('PATCH BAY OFFLINE - all installed secret mods are disabled.','show');
  renderSecretModsState();
 }
+function stackSizeProfileReduces(){
+ var values=String(secretStackSizeModifierInstalledMode||'').split(',');
+ if(values.length!==4)return true;
+ return stackSizeModifierSaved.blocks<parseInt(values[0],10)||stackSizeModifierSaved.interactives<parseInt(values[1],10)||stackSizeModifierSaved.parts<parseInt(values[2],10)||stackSizeModifierSaved.consumables<parseInt(values[3],10);
+}
+function toggleStackSizeModifierMod(){
+ if(operationBusy||!secretModsEnabled||secretModBusy)return;
+ if(secretStackSizeModifierInstalled){openStackSizeDanger('disable');return;}
+ setStackSizeModifierMod(true);
+}
+function updateStackSizeModifierMod(){
+ if(operationBusy||!secretModsEnabled||secretModBusy||!secretStackSizeModifierNeedsUpdate)return;
+ if(stackSizeProfileReduces()){openStackSizeDanger('update');return;}
+ setStackSizeModifierMod(true);
+}
+function openStackSizeDanger(action){
+ stackSizeDangerAction=action||'disable';
+ var reducing=stackSizeDangerAction==='update';
+ document.getElementById('stackSizeDangerTitle').innerText=reducing?'REDUCE STACK CAPACITY?':'DISABLE STACK SIZE MODIFIER?';
+ document.getElementById('stackSizeDangerText').innerText=reducing?'The saved profile lowers at least one installed category. Existing slots may remain above the new item limit.':'Restoring vanilla stack limits can leave existing slots above their normal item limit.';
+ var ack=document.getElementById('stackSizeDangerAck');ack.checked=false;
+ document.getElementById('stackSizeDangerConfirm').disabled=true;
+ document.getElementById('stackSizeDangerModal').className='hotfix-modal stack-discard-modal show';
+ window.setTimeout(function(){document.getElementById('stackSizeDangerCancel').focus();},30);
+}
+function closeStackSizeDanger(){
+ document.getElementById('stackSizeDangerModal').className='hotfix-modal stack-discard-modal';
+ document.getElementById('stackSizeDangerAck').checked=false;stackSizeDangerAction='';
+}
+function stackSizeDangerBackdropClick(e){e=e||window.event;if((e.target||e.srcElement)===document.getElementById('stackSizeDangerModal'))closeStackSizeDanger();}
+function updateStackSizeDangerConfirm(){document.getElementById('stackSizeDangerConfirm').disabled=!document.getElementById('stackSizeDangerAck').checked;}
+function confirmStackSizeDanger(){
+ if(!document.getElementById('stackSizeDangerAck').checked)return;
+ var enable=stackSizeDangerAction==='update';closeStackSizeDanger();setStackSizeModifierMod(enable);
+}
+function setStackSizeModifierMod(enabled){
+ if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Stack Size Modifier.','bad');return false;}
+ var updating=enabled&&secretStackSizeModifierInstalled&&secretStackSizeModifierNeedsUpdate;
+ return runSingleGameModPatch('stack-size-modifier',enabled,'','stackSize',updating?'APPLYING NEW STACK PROFILE...':(enabled?'SCALING REGISTERED ITEM STACKS...':'RESTORING ORIGINAL STACK LIMITS...'),'Stack Size Modifier could not be changed.',function(data){
+  secretStackSizeModifierInstalled=!!data.Installed;
+  secretStackSizeModifierInstalledMode=String(data.Mode||'');
+  showSecretModFeedback(secretStackSizeModifierInstalled?(updating?'STACK PROFILE UPDATED - category limits now match the saved configuration.':'STACK SIZE MODIFIER INSTALLED - Data, Survival, and ScrapLab item limits are active.'):'STACK SIZE MODIFIER REMOVED - original tags and limits were restored.','good');
+ });
+}
 function toggleResourceLocatorMod(){
  if(operationBusy||!secretModsEnabled||secretModBusy)return;
  setResourceLocatorMod(secretResourceLocatorNeedsUpdate||!secretResourceLocatorInstalled);
@@ -2938,6 +3192,8 @@ function applyGameplayModLocalState(key,installed){
  else if(key==='chemical-fertilizer'){secretChemicalFertilizerInstalled=installed;secretChemicalFertilizerNeedsUpdate=false;if(!installed){secretDualFluidCannonInstalled=false;secretDualFluidCannonNeedsUpdate=false;resetGameplayCompatibility('dual-fluid-cannon');}}
  else if(key==='dual-fluid-cannon'){secretDualFluidCannonInstalled=installed;secretDualFluidCannonNeedsUpdate=false;if(installed){secretChemicalFertilizerInstalled=true;secretChemicalFertilizerNeedsUpdate=false;resetGameplayCompatibility('chemical-fertilizer');}}
  else if(key==='developer-commands'){secretDeveloperCommandsInstalled=installed;secretDeveloperCommandsNeedsUpdate=false;}
+ else if(key==='stack-size-modifier'){secretStackSizeModifierInstalled=installed;secretStackSizeModifierNeedsUpdate=false;}
+ if(secretStackSizeModifierInstalled&&installed&&(key==='better-plasma-drills'||key==='raid-detector'||key==='tree-saplings'||key==='wireless-vacuum-pipe'||key==='network-storage-chest'))secretStackSizeModifierNeedsUpdate=true;
  resetGameplayCompatibility(key);
 }
 function resetGameplayCompatibility(key){
@@ -2954,6 +3210,7 @@ function resetGameplayCompatibility(key){
  else if(key==='chemical-fertilizer'){secretChemicalFertilizerCompatibility='';secretChemicalFertilizerCanApply=true;secretChemicalFertilizerReason='';}
  else if(key==='dual-fluid-cannon'){secretDualFluidCannonCompatibility='';secretDualFluidCannonCanApply=true;secretDualFluidCannonReason='';secretDualFluidCannonError='';}
  else if(key==='developer-commands'){secretDeveloperCommandsCompatibility='';secretDeveloperCommandsCanApply=true;secretDeveloperCommandsReason='';secretDeveloperCommandsError='';}
+ else if(key==='stack-size-modifier'){secretStackSizeModifierCompatibility='';secretStackSizeModifierCanApply=true;secretStackSizeModifierReason='';}
 }
 function applyGameplayBatchState(data){
  var items=data&&data.BatchItems?data.BatchItems:[];
@@ -2966,16 +3223,16 @@ function applyGameplayBatchState(data){
 function setNetworkStorageChestMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Network Storage Chest.','bad');return false;}
  var wasNetworkStorageUpdate=enabled&&secretNetworkStorageChestInstalled&&secretNetworkStorageChestNeedsUpdate;
- return runSingleGameModPatch('network-storage-chest',enabled,'','networkStorage',wasNetworkStorageUpdate?'INSTALLING LIVE COUNT UPDATE...':enabled?'BUILDING NETWORK STORAGE TERMINAL...':'REMOVING NETWORK STORAGE CHEST REGISTRATIONS...','Network Storage Chest could not be changed.',function(data){
+ return runSingleGameModPatch('network-storage-chest',enabled,'','networkStorage',wasNetworkStorageUpdate?'ADDING EXPLICIT TRANSFER CONTROLS...':enabled?'BUILDING NETWORK STORAGE TERMINAL...':'REMOVING NETWORK STORAGE CHEST REGISTRATIONS...','Network Storage Chest could not be changed.',function(data){
   secretNetworkStorageChestInstalled=!!data.Installed;
-  showSecretModFeedback(wasNetworkStorageUpdate?'LIVE COUNTS UPDATED - confirmed withdrawals now change the open catalog immediately without extra scans or full-grid redraws.':secretNetworkStorageChestInstalled?'NETWORK STORAGE CHEST INSTALLED - local catalog, selectable routing, and optional wireless access are ready.':'NETWORK STORAGE CHEST REMOVED - registrations, recipe, runtime, languages, and icon were restored.','good');
+  showSecretModFeedback(wasNetworkStorageUpdate?'NETWORK STORAGE UPDATED - Selected stacks can now move safely between local and wireless storage.':secretNetworkStorageChestInstalled?'NETWORK STORAGE CHEST INSTALLED - local catalog, selectable routing, and optional wireless access are ready.':'NETWORK STORAGE CHEST REMOVED - registrations, recipe, runtime, languages, and icon were restored.','good');
  });
 }
 function setTreeSaplingsMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Tree Saplings.','bad');return false;}
  return runSingleGameModPatch('tree-saplings',enabled,'','treeSaplings',enabled?'PLANTING TREE SAPLINGS PATCH...':'REMOVING TREE SAPLINGS REGISTRATIONS...','Tree Saplings could not be changed.',function(data){
   secretTreeSaplingsInstalled=!!data.Installed;
-  showSecretModFeedback(secretTreeSaplingsInstalled?'TREE SAPLINGS INSTALLED - three sizes, growth, fertilizer, native-tree drops, and Hideout trades are ready.':'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
+  showSecretModFeedback(secretTreeSaplingsInstalled?'TREE SAPLINGS INSTALLED - enlarged size-dependent growth, fertilizer, native-tree drops, and Hideout trades are ready.':'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
  });
 }
 function setWirelessVacuumPipeMod(enabled){
@@ -2999,7 +3256,7 @@ function setRaidDetectorMod(enabled){
  var wasDetectorUpdate=enabled&&secretRaidDetectorInstalled&&secretRaidDetectorNeedsUpdate;
  return runSingleGameModPatch('raid-detector',enabled,'','detector',wasDetectorUpdate?'UPDATING RAID DETECTOR...':(enabled?'CALIBRATING RAID DETECTOR...':'REMOVING RAID DETECTOR REGISTRATIONS...'),'Raid Detector could not be changed.',function(data){
   secretRaidDetectorInstalled=!!data.Installed;
-  showSecretModFeedback(wasDetectorUpdate?'RAID DETECTOR UPDATED - countdown and active-raid logic are repaired.':(secretRaidDetectorInstalled?'RAID DETECTOR INSTALLED - the trader part and 256-meter logic sensor are ready.':'RAID DETECTOR REMOVED - its registrations, script, trade, and icon were restored.'),'good');
+  showSecretModFeedback(wasDetectorUpdate?'RAID DETECTOR UPDATED - controller and engine outputs are synchronized.':(secretRaidDetectorInstalled?'RAID DETECTOR INSTALLED - the trader part and 256-meter logic sensor are ready.':'RAID DETECTOR REMOVED - its registrations, script, trade, and icon were restored.'),'good');
  });
 }
 function updateBetterPlasmaDrillsMod(){
@@ -3080,7 +3337,7 @@ function setDeveloperCommandsMod(enabled,mode,completed){
   secretDeveloperCommandsInstalled=!!data.Installed;
   secretDeveloperCommandsMode=data.Mode==='everyone'?'everyone':selectedMode;
   secretDeveloperCommandsError='';
-  showSecretModFeedback(secretDeveloperCommandsInstalled?(secretDeveloperCommandsMode==='everyone'?'DEVELOPER COMMANDS READY FOR EVERY PLAYER - all joined players receive /fly, /spawntree, and the command list.':'DEVELOPER COMMANDS READY FOR HOST ONLY - try /fly, /spawntree random, or /unlimited in chat.'):'DEVELOPER COMMANDS REMOVED - the verified original SurvivalGame script was restored.','good');
+  showSecretModFeedback(secretDeveloperCommandsInstalled?(secretDeveloperCommandsMode==='everyone'?'DEVELOPER COMMANDS READY FOR EVERY PLAYER - all joined players receive /fly, /spawntree, /growalltree, and the command list.':'DEVELOPER COMMANDS READY FOR HOST ONLY - try /fly, /growalltree, or /unlimited in chat.'):'DEVELOPER COMMANDS REMOVED - the verified original SurvivalGame script was restored.','good');
  },completed);
 }
 function openDeveloperCommandOptions(){
@@ -3128,6 +3385,238 @@ function applyDeveloperCommandOptions(){
  var mode=developerCommandDraftMode;
  closeDeveloperCommandConfirm();
  setDeveloperCommandsMod(true,mode);
+}
+function defaultStackSizeModifierSettings(){
+ return {globalPreset:1,blocks:1,interactives:1,parts:1,consumables:1};
+}
+function cloneStackSizeModifierSettings(value){
+ value=value||defaultStackSizeModifierSettings();
+ return {globalPreset:Number(value.globalPreset)||1,blocks:Number(value.blocks)||1,interactives:Number(value.interactives)||1,parts:Number(value.parts)||1,consumables:Number(value.consumables)||1};
+}
+function clampStackSizeMultiplier(value){
+ value=parseInt(value,10);
+ if(isNaN(value))value=1;
+ return Math.max(1,Math.min(20,value));
+}
+function normalizeStackSizeModifierSettings(value){
+ value=value||{};
+ return {
+  globalPreset:clampStackSizeMultiplier(value.GlobalPreset||value.globalPreset),
+  blocks:clampStackSizeMultiplier(value.Blocks||value.blocks),
+  interactives:clampStackSizeMultiplier(value.Interactives||value.interactives),
+  parts:clampStackSizeMultiplier(value.Parts||value.parts),
+  consumables:clampStackSizeMultiplier(value.Consumables||value.consumables)
+ };
+}
+function stackSizeModifierSettingsEqual(left,right){
+ return !!left&&!!right&&left.globalPreset===right.globalPreset&&left.blocks===right.blocks&&left.interactives===right.interactives&&left.parts===right.parts&&left.consumables===right.consumables;
+}
+function stackSizeModifierDirty(){return !stackSizeModifierSettingsEqual(stackSizeModifierDraft,stackSizeModifierSaved);}
+function loadStackSizeModifierOptions(){
+ var data;
+ try{data=parseResult(window.external.GetStackSizeModifierOptions());}
+ catch(e){data={Success:false,Error:e.message};}
+ if(data&&data.Success!==false&&data.Settings){
+  stackSizeModifierSaved=normalizeStackSizeModifierSettings(data.Settings);
+  stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeModifierSaved);
+  stackSizeModifierWarning=String(data.Warning||'');
+ }else{
+  stackSizeModifierSaved=defaultStackSizeModifierSettings();
+  stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeModifierSaved);
+  stackSizeModifierWarning=String(data&&data.Error||'Stack settings could not be loaded. Safe 1x defaults are active.');
+ }
+ stackSizeModifierLoaded=true;
+ renderStackSizeModifierOptions();
+ renderSecretModsState();
+}
+function openStackSizeModifierOptions(){
+ if(!stackSizeModifierLoaded)loadStackSizeModifierOptions();
+ stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeModifierSaved);
+ stackSizeModifierCloseApp=false;
+ stackSizeInputSnapshot=null;
+ closeStackSizeDiscardConfirm();
+ renderStackSizeModifierOptions();
+ document.getElementById('stackSizeModifierModal').className='hotfix-modal stack-size-modal show';
+ window.setTimeout(function(){var input=document.getElementById('stackGlobalInput');if(input){input.focus();input.select();}},35);
+}
+function isStackSizeModifierOpen(){
+ var modal=document.getElementById('stackSizeModifierModal');
+ var discard=document.getElementById('stackSizeDiscardModal');
+ return !!((modal&&modal.className.indexOf(' show')>=0)||(discard&&discard.className.indexOf(' show')>=0));
+}
+function forceCloseStackSizeModifierOptions(){
+ document.getElementById('stackSizeModifierModal').className='hotfix-modal stack-size-modal';
+ document.getElementById('stackSizeDiscardModal').className='hotfix-modal stack-discard-modal';
+ scheduleMachineryScrollbars();
+}
+function requestCloseStackSizeModifierOptions(closeApp){
+ commitActiveStackSizeInput();
+ stackSizeModifierCloseApp=!!closeApp;
+ if(stackSizeModifierDirty()){
+  document.getElementById('stackSizeDiscardModal').className='hotfix-modal stack-discard-modal show';
+  window.setTimeout(function(){var button=document.getElementById('stackSizeDiscardKeep');if(button)button.focus();},30);
+  return;
+ }
+ forceCloseStackSizeModifierOptions();
+ if(stackSizeModifierCloseApp){stackSizeModifierCloseApp=false;window.external.CloseWindow();}
+}
+function stackSizeModifierBackdropClick(e){
+ e=e||window.event;
+ if((e.target||e.srcElement)===document.getElementById('stackSizeModifierModal'))requestCloseStackSizeModifierOptions(false);
+}
+function closeStackSizeDiscardConfirm(){
+ var modal=document.getElementById('stackSizeDiscardModal');
+ if(modal)modal.className='hotfix-modal stack-discard-modal';
+ stackSizeModifierCloseApp=false;
+}
+function stackSizeDiscardBackdropClick(e){
+ e=e||window.event;
+ if((e.target||e.srcElement)===document.getElementById('stackSizeDiscardModal'))closeStackSizeDiscardConfirm();
+}
+function discardStackSizeModifierChanges(){
+ var closeApp=stackSizeModifierCloseApp;
+ stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeModifierSaved);
+ stackSizeModifierCloseApp=false;
+ forceCloseStackSizeModifierOptions();
+ if(closeApp)window.external.CloseWindow();
+}
+function blockWindowCloseForStackSizeOptions(){
+ if(!isStackSizeModifierOpen())return false;
+ commitActiveStackSizeInput();
+ if(!stackSizeModifierDirty())return false;
+ stackSizeModifierCloseApp=true;
+ document.getElementById('stackSizeDiscardModal').className='hotfix-modal stack-discard-modal show';
+ return true;
+}
+function stackSizeInputId(key){
+ return 'stack'+(key==='global'?'Global':(key==='blocks'?'Blocks':(key==='interactives'?'Interactives':(key==='parts'?'Parts':'Consumables'))))+'Input';
+}
+function stackSizeShellId(key){
+ return 'stack'+(key==='global'?'Global':(key==='blocks'?'Blocks':(key==='interactives'?'Interactives':(key==='parts'?'Parts':'Consumables'))))+'Shell';
+}
+function stackSizeButtonId(key,suffix){
+ return 'stack'+(key==='global'?'Global':(key==='blocks'?'Blocks':(key==='interactives'?'Interactives':(key==='parts'?'Parts':'Consumables'))))+suffix;
+}
+function commitActiveStackSizeInput(){
+ var active=document.activeElement;
+ if(!active)return;
+ var keys=['global','blocks','interactives','parts','consumables'];
+ for(var i=0;i<keys.length;i++)if(active.id===stackSizeInputId(keys[i])){commitStackSizeInput(keys[i]);return;}
+}
+function beginStackSizeInput(key){
+ var input=document.getElementById(stackSizeInputId(key));
+ stackSizeInputSnapshot=cloneStackSizeModifierSettings(stackSizeModifierDraft);
+ if(input)input.setAttribute('data-start',String(key==='global'?stackSizeModifierDraft.globalPreset:stackSizeModifierDraft[key]));
+}
+function filterStackSizeInput(input){
+ if(!input)return;
+ var clean=String(input.value||'').replace(/[^0-9]/g,'');
+ if(clean.length>2)clean=clean.substring(0,2);
+ if(input.value!==clean)input.value=clean;
+}
+function commitStackSizeInput(key){
+ var input=document.getElementById(stackSizeInputId(key));
+ if(!input)return;
+ var fallback=input.getAttribute('data-start')||String(key==='global'?stackSizeModifierDraft.globalPreset:stackSizeModifierDraft[key]);
+ setStackSizeMultiplierDraft(key,clampStackSizeMultiplier(input.value||fallback));
+ stackSizeInputSnapshot=null;
+}
+function stackSizeInputKey(e,key){
+ e=e||window.event;
+ var code=e.keyCode||e.which;
+ var input=e.target||e.srcElement;
+ if(code===13){if(input&&input.blur)input.blur();if(e.preventDefault)e.preventDefault();e.cancelBubble=true;return false;}
+ if(code===27){
+  if(stackSizeInputSnapshot)stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeInputSnapshot);
+  renderStackSizeModifierOptions();
+  if(input)input.value=String(key==='global'?stackSizeModifierDraft.globalPreset:stackSizeModifierDraft[key]);
+  stackSizeInputSnapshot=cloneStackSizeModifierSettings(stackSizeModifierDraft);
+  if(e.preventDefault)e.preventDefault();e.cancelBubble=true;return false;
+ }
+ if(code===38||code===40){adjustStackSizeMultiplier(key,code===38?1:-1);if(e.preventDefault)e.preventDefault();e.cancelBubble=true;return false;}
+ return true;
+}
+function setStackSizeMultiplierDraft(key,value){
+ value=clampStackSizeMultiplier(value);
+ if(key==='global'){
+  stackSizeModifierDraft.globalPreset=value;
+  stackSizeModifierDraft.blocks=value;
+  stackSizeModifierDraft.interactives=value;
+  stackSizeModifierDraft.parts=value;
+  stackSizeModifierDraft.consumables=value;
+ }else stackSizeModifierDraft[key]=value;
+ renderStackSizeModifierOptions(key);
+}
+function adjustStackSizeMultiplier(key,amount){
+ var value=key==='global'?stackSizeModifierDraft.globalPreset:stackSizeModifierDraft[key];
+ setStackSizeMultiplierDraft(key,Number(value)+Number(amount));
+}
+function resetStackSizeModifierOptions(){
+ stackSizeModifierDraft=defaultStackSizeModifierSettings();
+ renderStackSizeModifierOptions('global');
+}
+function pulseStackSizeControl(key){
+ var shell=document.getElementById(stackSizeShellId(key));
+ if(!shell)return;
+ shell.className='stack-value-shell';
+ var ignored=shell.offsetWidth;
+ shell.className='stack-value-shell pulse';
+ window.setTimeout(function(){if(shell) shell.className='stack-value-shell';},270);
+}
+function renderStackSizeModifierOptions(changedKey){
+ var keys=['global','blocks','interactives','parts','consumables'];
+ for(var i=0;i<keys.length;i++){
+  var key=keys[i],value=key==='global'?stackSizeModifierDraft.globalPreset:stackSizeModifierDraft[key];
+  var input=document.getElementById(stackSizeInputId(key));
+  var minus=document.getElementById(stackSizeButtonId(key,'Minus'));
+  var plus=document.getElementById(stackSizeButtonId(key,'Plus'));
+  if(input&&document.activeElement!==input)input.value=String(value);
+  if(minus)minus.disabled=value<=1;
+  if(plus)plus.disabled=value>=20;
+ }
+ var custom=stackSizeModifierDraft.blocks!==stackSizeModifierDraft.globalPreset||stackSizeModifierDraft.interactives!==stackSizeModifierDraft.globalPreset||stackSizeModifierDraft.parts!==stackSizeModifierDraft.globalPreset||stackSizeModifierDraft.consumables!==stackSizeModifierDraft.globalPreset;
+ var mix=document.getElementById('stackSizeMixIndicator');
+ if(mix)mix.className=custom?'stack-size-mix show':'stack-size-mix';
+ var dirty=stackSizeModifierDirty();
+ var save=document.getElementById('stackSizeModifierSave');
+ if(save)save.disabled=!dirty;
+ var foot=document.getElementById('stackSizeModifierFootNote');
+ if(foot)foot.innerText=dirty?'UNSAVED CHANGES — save or cancel this profile.':'Values are stored locally in ScrapLab.';
+ var status=document.getElementById('stackSizeModifierStatus');
+ if(status){
+  status.className=stackSizeModifierWarning?'stack-size-status bad':'stack-size-status';
+  status.innerText=stackSizeModifierWarning||(secretStackSizeModifierInstalled?'Save changes here, then use UPDATE on the Patch Catalog card.':'The saved profile will be used when the mod is installed.');
+ }
+ if(changedKey){
+  pulseStackSizeControl(changedKey);
+  if(changedKey==='global'){pulseStackSizeControl('blocks');pulseStackSizeControl('interactives');pulseStackSizeControl('parts');pulseStackSizeControl('consumables');}
+ }
+}
+function saveStackSizeModifierOptions(){
+ if(!stackSizeModifierDirty())return;
+ var status=document.getElementById('stackSizeModifierStatus');
+ if(status){status.className='stack-size-status';status.innerText='Saving the local multiplier profile...';}
+ var data;
+ try{
+  data=parseResult(window.external.SaveStackSizeModifierOptions(
+   stackSizeModifierDraft.globalPreset,
+   stackSizeModifierDraft.blocks,
+   stackSizeModifierDraft.interactives,
+   stackSizeModifierDraft.parts,
+   stackSizeModifierDraft.consumables));
+ }catch(e){data={Success:false,Error:e.message};}
+ if(!data||data.Success===false){
+  if(status){status.className='stack-size-status bad';status.innerText=String(data&&data.Error||'The local configuration could not be saved.');}
+  return;
+ }
+ stackSizeModifierSaved=normalizeStackSizeModifierSettings(data.Settings||stackSizeModifierDraft);
+ stackSizeModifierDraft=cloneStackSizeModifierSettings(stackSizeModifierSaved);
+ stackSizeModifierWarning=String(data.Warning||'');
+ if(secretStackSizeModifierInstalled)secretStackSizeModifierNeedsUpdate=true;
+ renderStackSizeModifierOptions();
+ renderSecretModsState();
+ forceCloseStackSizeModifierOptions();
+ showSecretModFeedback(secretStackSizeModifierInstalled?'STACK SIZE PROFILE SAVED — use UPDATE to apply it to Scrap Mechanic.':'STACK SIZE PROFILE SAVED — install the mod when ready.','good');
 }
 function toggleChemicalFertilizerMod(){
  if(operationBusy||!secretModsEnabled||secretModBusy)return;
@@ -3870,6 +4359,8 @@ function boot(){
     if(key===27&&document.getElementById('raidDetectorDangerModal').className.indexOf('show')>=0){closeRaidDetectorDangerConfirm();return false;}
    if(key===27&&document.getElementById('plasmaDangerModal').className.indexOf('show')>=0){closePlasmaDangerConfirm();return false;}
    if(key===27&&document.getElementById('cannonDangerModal').className.indexOf('show')>=0){closeCannonDangerConfirm();return false;}
+   if(key===27&&document.getElementById('stackSizeDiscardModal').className.indexOf('show')>=0){closeStackSizeDiscardConfirm();return false;}
+   if(key===27&&document.getElementById('stackSizeModifierModal').className.indexOf('show')>=0){requestCloseStackSizeModifierOptions(false);return false;}
    if(key===27&&document.getElementById('developerCommandModal').className.indexOf('show')>=0){closeDeveloperCommandConfirm();return false;}
    if(key===27&&document.getElementById('dependencyModal').className.indexOf('show')>=0){closeDependencyConfirm();return false;}
   if(key===27&&document.getElementById('secretModsLayer').className.indexOf('show')>=0){closeSecretMods();return false;}
@@ -3877,6 +4368,7 @@ function boot(){
  };
  setupScrollBar();
  loadAppUpdateState();
+ loadStackSizeModifierOptions();
  loadSecretModsState();
  refreshSaves();
  window.setInterval(pollGameProcess,1000);

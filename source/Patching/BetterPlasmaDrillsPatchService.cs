@@ -434,7 +434,10 @@ namespace RaidRescue
                 "\t\t\t\t\"classname\" : \"PlasmaDrill\",\n" +
                 "\t\t\t\t\"data\" : {},\n" +
                 "\t\t\t\t\"filename\" : \"$SURVIVAL_DATA/Scripts/game/interactables/PlasmaDrill.lua\"\n\t\t\t},\n" +
-                "\t\t\t\"stackSize\" : 5,\n\t\t\t\"sticky\" : \"-Y\",\n" +
+                "\t\t\t\"stackSize\" : " +
+                StackSizeModifierPatchService.ScaleDeclaredStack(
+                    "interactives", 5) +
+                ",\n\t\t\t\"sticky\" : \"-Y\",\n" +
                 "\t\t\t\"uuid\" : \"" + uuid + "\"\n\t\t}";
         }
 

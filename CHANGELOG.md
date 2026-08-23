@@ -2,6 +2,102 @@
 
 ## Unreleased
 
+## 2.12.0 - 2026-08-23
+
+- Added the configurable **Stack Size Modifier** gameplay patch. Its independent
+  1x–20x Blocks, Interactives, Parts, and Consumables profile scans every
+  registered shape set from both Data and Survival—including installed ScrapLab
+  custom items—and treats a missing `stackSize` as vanilla 1. Updates always
+  recalculate from the recorded original value, cap at 65,535, and never
+  compound. The atomic multi-file transaction preserves encoding and formatting,
+  verifies bounded baselines and active receipts, supports surgical removal, and
+  blocks edited managed values. Options remain editable while the game runs;
+  install, Update, lowering, and removal use the normal Patch Catalog safety flow.
+  Stack Size Modifier remains fully manual and is excluded from All Mods state,
+  installation, updating, removal, skip counts, and combined warnings.
+- Raised Network Storage Chest to definition 20. The ambiguous dynamic transfer
+  action is now two compact **To Local** and **To Wireless** controls. Mixed
+  items expose both directions regardless of the catalog source filter, while
+  the existing server-authoritative transaction, Smart Sort scoring, wireless
+  cross-world pooling, touched-container refresh, and scroll preservation remain
+  unchanged. Intact definition-19 installations update in place.
+- Raised Network Storage Chest to definition 19. GridScrollView's returned
+  copied item is now treated as the catalog-card root directly, fixing the
+  definition-18 `missing JSON GUI widget: CatalogItem` error that left the
+  terminal stuck on Indexing. Intact definition-18 installations receive the
+  recovery through the normal Update action.
+- Raised Network Storage Chest to definition 18. Live catalog cards now retain
+  references to GridScrollView's copied widgets, so withdrawals, crafting, and
+  local/wireless transfers update visible quantities without rebuilding the
+  grid or resetting its scroll position. Terminal topology comparisons now use
+  the resolved material route instead of the Wireless Manager's global
+  generation, eliminating unrelated once-per-second full catalog rescans while
+  preserving revision-polled container updates and the bounded publisher.
+- Raised Network Storage Chest to definition 17 with a fourth catalog action
+  that atomically sends up to one selected stack between local and wireless
+  storage. Local/Wireless filters choose the source, Both defaults mixed items
+  from wireless to local, and the existing Smart Sort switch controls the
+  opposite-side destination. Catalog snapshots now track local and wireless
+  quantities separately so transfers refresh without reopening the terminal.
+- Raised Network Storage Chest to definition 16 and reverted the Sprint-click
+  experiment. Clicking a player-inventory card once again stages its complete
+  current slot stack. The custom key context, interactable character lock,
+  Sprint callback, polling, and latch were removed after the input lock could
+  trap the game UI. Server-authoritative slot validation, tray-capacity limits,
+  and atomic transfers remain unchanged.
+- Raised Network Storage Chest to definition 15. Its custom JSON panel now uses
+  Scrap Mechanic's vanilla Hideout key-input context, combines locked-interactable
+  Sprint events with a short `getWantsSprint()` latch, and clears that latch
+  after each click. This fixes Sprint-click being reduced to a one-item deposit
+  without introducing a sticky stack mode or hard-coding physical Shift.
+- Raised Network Storage Chest to definition 14. Its interactive menu now
+  captures the configured Sprint action through the locked-interactable input
+  callback, fixing stack clicks that were lost when the cursor GUI suppressed
+  `getWantsSprint()`. Inventory-card tooltips now contain only the item name and
+  quantity.
+- Raised Network Storage Chest to definition 13. Clicking a player-inventory
+  card now stages one item, while Sprint-click stages the complete clicked-slot
+  stack. The server still reads the authoritative slot and quantity before one
+  atomic transaction; clients never provide a trusted quantity or revision.
+  Verified definition-12 installations update the owned runtime and
+  localization in place.
+- Raised Network Storage Chest to definition 12. The old Clear button is now a
+  compact source filter that cycles **Both**, **Local**, and **Wireless** while
+  keeping Both as the default. Filtering rebuilds only the visible client grid,
+  includes mixed-source items in both focused views, and performs no new
+  inventory scan or remote-world load. Verified definition-11 installations
+  update the runtime, GUI, and localization in place.
+- Raised Raid Detector to definition 3. Its scripted output now synchronizes
+  Scrap Mechanic's Boolean logic state with numeric power, fixing controllers
+  remaining inactive while an engine on the same detector output turns on.
+  Verified definition-1 and definition-2 installations update in place without
+  unregistering the detector or replacing the original uninstall backup.
+- Raised Tree Saplings to definition 38 and split Scrap Mechanic's medium tree
+  pool into Leafy and Pine families. The three spruce crowns now drop the new
+  Pine Sapling, while leafy crowns continue to drop Medium Saplings. Pine grows
+  in 7 minutes with Medium's spacing and mature scale, has its own transparent
+  ScrapLab icon, and is sold five at a time for two Beetroots. Intact
+  definition-37 installations update in place without losing uninstall backups.
+- Raised Developer Commands to runtime version 11 so `/growalltree` includes
+  Pine pots and `/spawntree pine` selects only the medium spruce family.
+- Raised Tree Saplings to definition 37. Each whole native crown now makes one
+  reward calculation regardless of how many visible leaf clusters its model
+  contains. Normal falls have an 80% chance for the first matching sapling;
+  player-hammer falls guarantee it. A successful first drop has a 25% chance
+  for a second, followed by a 10% chance for a third. Hideout trades now sell
+  five Small Saplings for one Carrot, five Medium for two Beetroots, and five
+  Large for two Bananas plus one Caged Farmer. Verified 15%, 30%, 50%, and 75%
+  installations migrate in place while preserving their original uninstall
+  backups.
+- Small, Medium, and Large planted pots now grow smoothly to 2x, 3x, and 4x
+  their former mature visual size. Starting size, collision, placement spacing,
+  tree clearance, previews, held items, and final native trees are unchanged.
+- Raised the Developer Commands runtime to version 10 and added `/growalltree`.
+  It matures every loaded planted sapling in the requesting player's current
+  world, preserves normal obstruction safety, and follows Host Only or Every
+  Player access. Verified definition-36 saplings and version-9 Developer
+  Commands update in place while preserving original uninstall backups.
+
 ## 2.11.1 - 2026-08-16
 
 - Raised Tree Saplings to definition 34. A native tree crown now has a 50%

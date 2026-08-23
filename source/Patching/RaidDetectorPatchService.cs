@@ -10,7 +10,7 @@ namespace RaidRescue
     internal static class RaidDetectorPatchService
     {
         private const string ModKey = "RaidDetector";
-        private const string DefinitionVersion = "2";
+        private const string DefinitionVersion = "3";
         internal const string PartUuid =
             "a638a8aa-6f4f-41c2-9e31-702687066092";
         internal const string VerifiedSteamBuildId = "24529696";
@@ -22,6 +22,8 @@ namespace RaidRescue
             "RaidRescue.Parts.RaidDetector.RaidDetector.lua";
         private const string LegacyScriptResource =
             "RaidRescue.Parts.RaidDetector.RaidDetectorLegacyV1.lua";
+        private const string PreviousScriptResource =
+            "RaidRescue.Parts.RaidDetector.RaidDetectorLegacyV2.lua";
         private const string ShapeResource =
             "RaidRescue.Parts.RaidDetector.RaidDetector.shapeset";
         private const string IconResource =
@@ -118,6 +120,7 @@ namespace RaidRescue
             public ScrapLabIconAtlasCoordinator.AtlasInfo AtlasInfo;
             public byte[] ScriptBytes;
             public byte[] LegacyScriptBytes;
+            public byte[] PreviousScriptBytes;
             public byte[] ShapeBytes;
             public string ScriptPath;
             public string ShapePath;
@@ -474,15 +477,21 @@ namespace RaidRescue
 
             state.ScriptBytes = GetResource(ScriptResource);
             state.LegacyScriptBytes = GetResource(LegacyScriptResource);
-            state.ShapeBytes = GetResource(ShapeResource);
+            state.PreviousScriptBytes = GetResource(PreviousScriptResource);
+            state.ShapeBytes =
+                StackSizeModifierPatchService.ComposeOwnedShapeBytes(
+                    ShapeRelative, GetResource(ShapeResource));
             state.ScriptPath = Path.Combine(gamePath, ScriptRelative);
             state.ShapePath = Path.Combine(gamePath, ShapeRelative);
             bool scriptMissing = !File.Exists(state.ScriptPath);
             bool shapeMissing = !File.Exists(state.ShapePath);
             bool scriptExact = !scriptMissing && BytesEqual(
                 File.ReadAllBytes(state.ScriptPath), state.ScriptBytes);
-            bool scriptLegacy = !scriptMissing && BytesEqual(
-                File.ReadAllBytes(state.ScriptPath), state.LegacyScriptBytes);
+            byte[] installedScript = scriptMissing ? null :
+                File.ReadAllBytes(state.ScriptPath);
+            bool scriptLegacy = !scriptMissing &&
+                (BytesEqual(installedScript, state.LegacyScriptBytes) ||
+                 BytesEqual(installedScript, state.PreviousScriptBytes));
             bool shapeExact = !shapeMissing && BytesEqual(
                 File.ReadAllBytes(state.ShapePath), state.ShapeBytes);
             state.LogicUpdateAvailable = scriptLegacy;
@@ -753,9 +762,9 @@ namespace RaidRescue
         private static string UpdateReason(ProbeState state)
         {
             if (state.LogicUpdateAvailable && state.IconUpdateAvailable)
-                return "Verified Raid Detector logic and transparent-icon updates are ready.";
+                return "Verified Raid Detector controller-output and transparent-icon updates are ready.";
             if (state.LogicUpdateAvailable)
-                return "A verified Raid Detector logic fix is ready for scheduled and active raids.";
+                return "A verified Raid Detector logic fix is ready for engines, controllers, and other logic consumers.";
             return "A verified transparent-background Raid Detector icon update is ready.";
         }
 
@@ -1346,6 +1355,9 @@ namespace RaidRescue
                 File.Delete(state.ScriptPath);
             else if (File.Exists(state.ScriptPath) && BytesEqual(
                 File.ReadAllBytes(state.ScriptPath), state.LegacyScriptBytes))
+                File.Delete(state.ScriptPath);
+            else if (File.Exists(state.ScriptPath) && BytesEqual(
+                File.ReadAllBytes(state.ScriptPath), state.PreviousScriptBytes))
                 File.Delete(state.ScriptPath);
             if (File.Exists(state.ShapePath) && BytesEqual(
                 File.ReadAllBytes(state.ShapePath), state.ShapeBytes))

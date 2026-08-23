@@ -47,7 +47,31 @@
 					"treeVariants" : [
 						"91ec04ea-9bf7-4a9d-bb7f-3d0125ff78c7",
 						"4d482999-98b7-4023-a149-d47be709b8f7",
-						"3db0a60d-8668-4c8a-8dd2-f5ceb294977e",
+						"3db0a60d-8668-4c8a-8dd2-f5ceb294977e"
+					]
+				},
+				"file" : "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingHarvestable.lua"
+			},
+			"type" : "farm",
+			"uuid" : "99a01345-f1e6-404e-b669-7e6d805bae3a"
+		},
+		{
+			"col" : "$SURVIVAL_DATA/Harvestables/Collision/ScrapLab/TreeSaplings/TreeSaplingPotCollision.obj",
+			"collides" : { "body" : false, "character" : false, "melee" : true, "projectile" : true },
+			"color" : "3f8f54",
+			"disableClutter" : true,
+			"mass" : 10000.0,
+			"material" : "Default",
+			"name" : "hvs_scraplab_tree_sapling_pine",
+			"removable" : false,
+			"renderable" : "$SURVIVAL_DATA/Terrain/Renderable/Invisible/env_invisible01.rend",
+			"script" : {
+				"class" : "TreeSaplingHarvestable",
+				"data" : {
+					"size" : "pine", "itemUuid" : "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2",
+					"color" : "3f8f54", "scale" : 1.0, "growthTicks" : 16800,
+					"clearanceRadius" : 3.0, "clearanceHeight" : 20.0,
+					"treeVariants" : [
 						"73f968f0-d3a3-4334-86a8-a90203a3a56d",
 						"86324c5b-e97a-41f6-aa2c-7c6462f1f2e7",
 						"27aa53ea-1e09-4251-a284-437f93850409"
@@ -56,7 +80,7 @@
 				"file" : "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingHarvestable.lua"
 			},
 			"type" : "farm",
-			"uuid" : "99a01345-f1e6-404e-b669-7e6d805bae3a"
+			"uuid" : "1b792ffe-fe93-4cb8-bcee-2bd0390db8cb"
 		},
 		{
 			"col" : "$SURVIVAL_DATA/Harvestables/Collision/ScrapLab/TreeSaplings/TreeSaplingPotCollision.obj",

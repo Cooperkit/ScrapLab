@@ -11,7 +11,7 @@ namespace RaidRescue
     internal static class NetworkStorageChestPatchService
     {
         private const string ModKey = "NetworkStorageChest";
-        private const string DefinitionVersion = "11";
+        private const string DefinitionVersion = "20";
         private const string LegacyV1RuntimeHash = "453BB866D4B4D564C79BFF9F4A2997131BF9826496608DBEA7709BE2730FC596";
         private const string LegacyV1IndexHash = "F036925AFA22A028CFED0A82E89A691442FC77DEB851D0876F3DD92ED535D4EC";
         private const string LegacyV2RuntimeHash = "B42F99CA53E5D36188F8BFC352DCB0F560A649BD6783E31DAE38BC22ECC3FB49";
@@ -34,6 +34,23 @@ namespace RaidRescue
         private const string LegacyV9RuntimeHash = "ED1B1D0C8B03C98A32129784680229DD09E5192668EBB8AEEE49C4E2F99DD31B";
         private const string LegacyV9IndexHash = "B8FC29D4E85319FE64D9E706A9ACB5F4BACE9CD37EAC684539DFDD85007B91E8";
         private const string LegacyV10RuntimeHash = "CC84F11BCE9756B6F18D668DDC99A4B82D71882BB2CD09AF1CF35DBABE57B707";
+        private const string LegacyV11RuntimeHash = "F74C3FBDFEC348B453909F8ED3BF1D2F58C7CEA1A56A849A2EEA1421CD8FFF3C";
+        private const string LegacyV11GuiHash = "8EC93E553AAF7A61A1F72818FD264FDA3F0C665A57031D0225EE6DCC026C89E4";
+        private const string LegacyV11LocalizationHash = "9997B78FC93B22DF3E544E637A42ED39178C43A22CB44E1A17A5F44A0C44879F";
+        private const string LegacyV12RuntimeHash = "D3FF2C3E8BE0952A395D5DE8DA2D18AE3D39C0EB320BA72993FDA9C80A265A86";
+        private const string LegacyV12LocalizationHash = "30D9A86FC8CEFCEF719720AC95EAE464080EFD2D93FE88224FCF4D6B548A47A8";
+        private const string LegacyV13RuntimeHash = "29062962D526C00AC7FF6EB2CC887AA29A74451AA57796A3BB6A27CB179DACA7";
+        private const string LegacyV14RuntimeHash = "0C35897C9739952C9611E116B38C057621C4A2BDD61097C935D904ED5C848644";
+        private const string LegacyV15RuntimeHash = "A700B15E9853BD0220C0ED69C85D4610E4916A1BE18AFC7B40234FB03F1064EF";
+        private const string LegacyV15LocalizationHash = "3C9BF7BA9DE4607FA1DE39F698409A138E18C4C4C61DBCEC2624614A643CC345";
+        private const string LegacyV16RuntimeHash = "6349A9D259EF9E64ED470BD07B872E437746FBBDF5E5E01935A6ED99192B26D9";
+        private const string LegacyV16GuiHash = "674D22709832C1266AB91A00CFB6FD101F76772C69D054F3902AD541F2C15C3A";
+        private const string LegacyV16LocalizationHash = "712EC0B28CF58B94DAF77FC33E337090369A86DF988001C8B3C13615B4BD11FE";
+        private const string LegacyV17RuntimeHash = "FBABA802E2B82085D5B845580E21A1D3ACBC3003598CA505E8569F4805DFD452";
+        private const string LegacyV18RuntimeHash = "FF516D656B8D9EA8EFE2AF18F1F642E1B52B3471B09DF28BD909091E9E89F088";
+        private const string LegacyV19RuntimeHash = "53A4E919F9206198F58A57B4226BA4923CD8DC47014E7CF10F0CCBBA561F3F37";
+        private const string LegacyV19GuiHash = "D184762572ABD58C8A9AC6658A668D9472E16BDF589B1E4980B7911A02ED9823";
+        private const string LegacyV19LocalizationHash = "0911771BEBACB9EBCC4E01E17F8552169D5DA183C8F7ACB3F4C692B0F686BA55";
         internal const string PartUuid = "bc7576a7-f226-459a-883c-e8460e955d63";
         internal const string VerifiedSteamBuildId = "24529696";
         internal const string VerifiedGameVersion = "1.0.5.876";
@@ -129,7 +146,7 @@ namespace RaidRescue
                         state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "A verified Network Storage live-count update is ready."
+                            ? "A verified explicit local/wireless transfer update is ready."
                             : "The Network Storage Chest part, recipe, runtime, localization, and icon are intact.");
                     return result;
                 }
@@ -181,9 +198,9 @@ namespace RaidRescue
                     result.Success = true;
                     result.Installed = true;
                     result.NeedsUpdate = false;
-                    result.Changes.Add("Installed transaction-confirmed live catalog counts without adding background scans or full-grid redraws.");
+                    result.Changes.Add("Added independent To Local and To Wireless stack controls without changing the atomic transfer path.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Network Storage Chest definition 11 live-count update was installed and verified.");
+                        !state.AllKnownClean, true, "Network Storage Chest definition 20 explicit transfer controls were installed and verified.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -436,7 +453,10 @@ namespace RaidRescue
 
         private static void AddOwned(ProbeState state, string gamePath, string relative, string display, string resource)
         {
-            byte[] bytes = GetResource(resource); string path = Path.Combine(gamePath, relative); bool missing = !File.Exists(path);
+            byte[] bytes = GetResource(resource);
+            bytes = StackSizeModifierPatchService.ComposeOwnedShapeBytes(
+                relative, bytes);
+            string path = Path.Combine(gamePath, relative); bool missing = !File.Exists(path);
             byte[] current = missing ? null : File.ReadAllBytes(path);
             bool exact = !missing && BytesEqual(current, bytes);
             state.Owned.Add(new OwnedAsset { RelativePath = relative, DisplayName = display, ResourceName = resource, Path = path, Bytes = bytes,
@@ -456,7 +476,16 @@ namespace RaidRescue
                     String.Equals(hash, LegacyV7RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV8RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV9RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
-                    String.Equals(hash, LegacyV10RuntimeHash, StringComparison.OrdinalIgnoreCase);
+                    String.Equals(hash, LegacyV10RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV11RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV12RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV13RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV14RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV15RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV16RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV17RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV18RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV19RuntimeHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "NetworkInventoryIndex.lua", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV1IndexHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV9IndexHash, StringComparison.OrdinalIgnoreCase);
@@ -464,7 +493,10 @@ namespace RaidRescue
                 return String.Equals(hash, LegacyV2GuiHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV4GuiHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV5GuiHash, StringComparison.OrdinalIgnoreCase) ||
-                    String.Equals(hash, LegacyV6GuiHash, StringComparison.OrdinalIgnoreCase);
+                    String.Equals(hash, LegacyV6GuiHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV11GuiHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV16GuiHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV19GuiHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "NetworkStorageChestItem.gui", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV4ItemGuiHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV5ItemGuiHash, StringComparison.OrdinalIgnoreCase);
@@ -472,7 +504,12 @@ namespace RaidRescue
                 return String.Equals(hash, LegacyV2LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV4LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV5LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
-                    String.Equals(hash, LegacyV8LocalizationHash, StringComparison.OrdinalIgnoreCase);
+                    String.Equals(hash, LegacyV8LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV11LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV12LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV15LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV16LocalizationHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV19LocalizationHash, StringComparison.OrdinalIgnoreCase);
             return false;
         }
 
@@ -528,7 +565,7 @@ namespace RaidRescue
                 });
             }
             AdaptivePatchSupport.WriteBackupManifest(backupPath, "Network Storage Chest",
-                "Runtime Live-Count Definition Update", gamePath, build, DefinitionVersion, manifest);
+                "Explicit Local Wireless Transfer Definition Update", gamePath, build, DefinitionVersion, manifest);
 
             List<AtomicCustomPartFilePlan> changed = new List<AtomicCustomPartFilePlan>();
             try

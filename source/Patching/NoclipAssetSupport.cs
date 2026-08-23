@@ -27,6 +27,10 @@ namespace RaidRescue
             "D51C93B16B77A4F927B97FA0A65BD86976EA15438E9564E4AE984CCBC66E9C13";
         private const string LegacyV8ModuleHash =
             "62C62AF79249BCC58E87C731BD6CB3FC4151EA88ED3E597E082F7D9600C4C16B";
+        private const string LegacyV9ModuleHash =
+            "8B18510AD2B8F429B0CEADA379DCFBCE31FA4F6617CB6B326921D2DE35F2F040";
+        private const string LegacyV10ModuleHash =
+            "B721C4D5AE941860DA62C86E013C4DECE098AF6BF49F205854277B32FFDD89A9";
         private const string LegacyInputToolHash =
             "92B9D5559244E5DF68A690EFC7B6D5BA0BC3266410BA253ABA1BDBD3979D9795";
         private const string CleanTail =
@@ -127,7 +131,7 @@ namespace RaidRescue
                     state.ModuleOwned && !state.ModuleExact &&
                     state.InputToolOwned;
                 reason = older
-                    ? "Developer Commands are active with a verified older module; the tree-spawn command update is ready."
+                    ? "Developer Commands are active with a verified older module; the Tree Saplings command update is ready."
                     : "Developer Commands do not have a complete verified older asset set.";
                 return older;
             }
@@ -204,7 +208,9 @@ namespace RaidRescue
                          HashEquals(moduleBytes, LegacyV5ModuleHash) ||
                          HashEquals(moduleBytes, LegacyV6ModuleHash) ||
                          HashEquals(moduleBytes, LegacyV7ModuleHash) ||
-                         HashEquals(moduleBytes, LegacyV8ModuleHash))),
+                         HashEquals(moduleBytes, LegacyV8ModuleHash) ||
+                         HashEquals(moduleBytes, LegacyV9ModuleHash) ||
+                         HashEquals(moduleBytes, LegacyV10ModuleHash))),
                 InputToolPath = inputPath,
                 InputToolExists = inputExists,
                 InputToolBytes = inputBytes,

@@ -339,8 +339,82 @@ namespace RaidRescue
             browser.DocumentText = UiHtml.Content;
         }
 
+        protected override bool ProcessCmdKey(
+            ref Message message, Keys keyData)
+        {
+            if ((keyData & Keys.KeyCode) == Keys.F12 &&
+                (keyData & Keys.Modifiers) == Keys.None)
+            {
+                OpenBrowserDeveloperTools();
+                return true;
+            }
+            return base.ProcessCmdKey(ref message, keyData);
+        }
+
+        private void OpenBrowserDeveloperTools()
+        {
+            string chooser = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.System),
+                "F12",
+                "IEChooser.exe");
+            try
+            {
+                if (!File.Exists(chooser))
+                    throw new FileNotFoundException();
+                System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = chooser,
+                        UseShellExecute = true
+                    });
+                ShowDeveloperToolsStatus(
+                    "DEVELOPER TOOLS OPENED",
+                    "Select the ScrapLab target in IEChooser to inspect " +
+                    "the live HTML, CSS, console, and performance data.",
+                    "good");
+            }
+            catch
+            {
+                ShowDeveloperToolsStatus(
+                    "DEVELOPER TOOLS UNAVAILABLE",
+                    "Windows IEChooser could not be opened on this system.",
+                    "bad");
+            }
+        }
+
+        private void ShowDeveloperToolsStatus(
+            string title, string message, string kind)
+        {
+            try
+            {
+                if (browser.Document != null)
+                {
+                    browser.Document.InvokeScript(
+                        "showUpdateToast",
+                        new object[] { title, message, kind, 7000 });
+                }
+            }
+            catch { }
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                try
+                {
+                    object blocked = browser.Document == null
+                        ? null
+                        : browser.Document.InvokeScript(
+                            "blockWindowCloseForStackSizeOptions");
+                    if (blocked is bool && (bool)blocked)
+                    {
+                        e.Cancel = true;
+                        return;
+                    }
+                }
+                catch { }
+            }
             if (e.CloseReason == CloseReason.UserClosing &&
                 (Interlocked.CompareExchange(
                     ref updateInstallActive, 0, 0) != 0 ||
@@ -1075,6 +1149,38 @@ namespace RaidRescue
         {
             return Serialize(PatchHelperClient.Execute(
                 PatchHelperProtocol.AllGameplayMods, enabled, ""));
+        }
+
+        public string GetStackSizeModifierModStatus()
+        {
+            return Serialize(PatchHelperClient.GetStatus(
+                PatchHelperProtocol.StackSizeModifier));
+        }
+
+        public string SetStackSizeModifierMod(bool enabled)
+        {
+            return Serialize(PatchHelperClient.Execute(
+                PatchHelperProtocol.StackSizeModifier, enabled, ""));
+        }
+
+        public string GetStackSizeModifierOptions()
+        {
+            return Serialize(StackSizeModifierPreferences.Load());
+        }
+
+        public string SaveStackSizeModifierOptions(
+            int globalPreset,
+            int blocks,
+            int interactives,
+            int parts,
+            int consumables)
+        {
+            return Serialize(StackSizeModifierPreferences.Save(
+                globalPreset,
+                blocks,
+                interactives,
+                parts,
+                consumables));
         }
 
         public void OpenFolder(string path)

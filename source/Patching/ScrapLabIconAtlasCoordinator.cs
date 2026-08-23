@@ -122,6 +122,13 @@ namespace RaidRescue
                 new IconAsset
                 {
                     ModKey = "TreeSaplings",
+                    Uuid = "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2",
+                    ResourceName = "RaidRescue.Parts.TreeSaplings.PineTreeSaplingIcon.png",
+                    LegacyResourceNames = new string[0]
+                },
+                new IconAsset
+                {
+                    ModKey = "TreeSaplings",
                     Uuid = "c9413781-5a0e-4025-a2cb-bc2090803e50",
                     ResourceName = "RaidRescue.Parts.TreeSaplings.LargeTreeSaplingIcon.png",
                     LegacyResourceNames = new string[0]

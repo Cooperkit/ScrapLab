@@ -6,6 +6,16 @@
 			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
 			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
 			"script" : {
+				"class" : "TreeSaplingPineTool",
+				"file" : "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingTool.lua"
+			},
+			"uuid" : "87011d04-4da2-4501-97ee-603f67c95686"
+		},
+		{
+			"autoTool" : true,
+			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
+			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
+			"script" : {
 				"class" : "TreeSaplingSmallTool",
 				"file" : "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingTool.lua"
 			},

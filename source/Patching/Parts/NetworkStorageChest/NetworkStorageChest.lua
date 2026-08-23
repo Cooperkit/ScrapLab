@@ -27,6 +27,7 @@ local LOCALIZATION = sm.json.open( LOCALIZATION_PATH )
 
 local SORT_MODES = { "TYPE", "NAME", "COUNT", "STACKS" }
 local ITEM_FILTERS = { "ALL", "BLOCK", "INTERACTIVE", "PART", "TOOL", "CONSUMABLE" }
+local SOURCE_FILTERS = { "BOTH", "LOCAL", "WIRELESS" }
 local ITEM_TYPE_ORDER = {
 	block = 1,
 	interactive = 2,
@@ -51,6 +52,7 @@ local WITHDRAW_RETRY_WINDOW_TICKS = 20
 local WITHDRAW_RETRY_DELAYS = { 1, 2, 4, 4 }
 local INVENTORY_DEPOSIT_RATE_LIMIT_TICKS = 3
 local ROUTING_MODE_RATE_LIMIT_TICKS = 10
+local OPPOSITE_MOVE_RATE_LIMIT_TICKS = 6
 local WITHDRAW_ACTIONS = { TAKE_ONE = true, TAKE_STACK = true, TAKE_ALL = true }
 local DEPOSIT_RETRY_TICKS = 8
 local NIL_UUID_STRING = "00000000-0000-0000-0000-000000000000"
@@ -126,11 +128,27 @@ local function localizedText( key, ... )
 end
 
 local function sourceKind( entry )
-	local localCount = tonumber( entry and entry.localSources ) or 0
-	local wirelessCount = tonumber( entry and entry.wirelessSources ) or 0
+	local localCount = tonumber( entry and ( entry.localQuantity or entry.localSources ) ) or 0
+	local wirelessCount = tonumber( entry and ( entry.wirelessQuantity or entry.wirelessSources ) ) or 0
 	if localCount > 0 and wirelessCount > 0 then return localizedText( "mixedSource" ) end
 	if wirelessCount > 0 then return localizedText( "remoteSource" ) end
 	return localizedText( "localSource" )
+end
+
+local function resolveOppositeMove( selected, sourceSide, state )
+	if not selected or ( sourceSide ~= "LOCAL" and sourceSide ~= "WIRELESS" ) then return nil end
+	local sourceQuantity = sourceSide == "LOCAL"
+		and ( tonumber( selected.localQuantity or selected.localSources ) or 0 )
+		or ( tonumber( selected.wirelessQuantity or selected.wirelessSources ) or 0 )
+	if sourceQuantity <= 0 then return nil end
+	local destinationSide = sourceSide == "LOCAL" and "WIRELESS" or "LOCAL"
+	local destinationCount = destinationSide == "LOCAL"
+		and ( tonumber( state and state.localCollectContainers ) or 0 )
+		or ( tonumber( state and state.wirelessCollectContainers ) or 0 )
+	return {
+		sourceSide = sourceSide, destinationSide = destinationSide,
+		sourceQuantity = sourceQuantity, destinationCount = destinationCount
+	}
 end
 
 local function normalizeItemType( value )
@@ -142,13 +160,20 @@ local function itemTypeRank( item )
 	return ITEM_TYPE_ORDER[normalizeItemType( item and item.itemType )] or ITEM_TYPE_ORDER.other
 end
 
-local function buildVisibleCatalog( catalog, searchValue, sortMode, filterType )
+local function buildVisibleCatalog( catalog, searchValue, sortMode, filterType, sourceFilter )
 	local search = normalizeSearch( searchValue )
 	local filter = string.lower( tostring( filterType or "ALL" ) )
+	local source = string.upper( tostring( sourceFilter or "BOTH" ) )
 	local entries = {}
 	for index, item in ipairs( catalog or {} ) do
 		local typeMatches = filter == "all" or normalizeItemType( item.itemType ) == filter
-		if typeMatches and ( search == "" or string.find( item.searchTitle, search, 1, true ) ~= nil ) then
+		local localAvailable = ( tonumber( item.localQuantity or item.localSources ) or 0 ) > 0
+		local wirelessAvailable = ( tonumber( item.wirelessQuantity or item.wirelessSources ) or 0 ) > 0
+		local sourceMatches = source == "BOTH" or
+			( source == "LOCAL" and localAvailable ) or
+			( source == "WIRELESS" and wirelessAvailable )
+		if typeMatches and sourceMatches and
+				( search == "" or string.find( item.searchTitle, search, 1, true ) ~= nil ) then
 			entries[#entries + 1] = { index = index, item = item }
 		end
 	end
@@ -269,11 +294,23 @@ local function descriptorKey( descriptors, routeState )
 			tostring( descriptor.routeKind or "LOCAL" ),
 			tostring( descriptor.worldId or "?" ),
 			tostring( descriptor.routeDistance or 0 ),
-			descriptor.wireless and "W" or "L"
+			descriptor.wireless and "W" or "L",
+			descriptor.directOnly and "D" or "N",
+			tostring( descriptor.endpointId or "-" )
 		}, ":" )
 	end
-	ids[#ids + 1] = "G:" .. tostring( routeState and routeState.topologyGeneration or 0 )
-	ids[#ids + 1] = "S:" .. tostring( routeState and routeState.wirelessState or "LOCAL_ONLY" )
+	-- The manager's global generation also changes for unrelated endpoint leases.
+	-- It is useful for rebuilding the graph cache, but including it here forced a
+	-- complete terminal reindex every second even when this terminal's material
+	-- route did not change. Compare the resolved route itself instead.
+	ids[#ids + 1] = table.concat( {
+		"S", tostring( routeState and routeState.wirelessState or "LOCAL_ONLY" ),
+		tostring( routeState and routeState.matchingEndpoints or 0 ),
+		tostring( routeState and routeState.readyEndpoints or 0 ),
+		tostring( routeState and routeState.limitedEndpoints or 0 ),
+		tostring( routeState and routeState.offlineEndpoints or 0 ),
+		table.concat( routeState and routeState.worlds or {}, "," )
+	}, ":" )
 	return table.concat( ids, "|" )
 end
 
@@ -487,7 +524,9 @@ function NetworkStorageChest.server_onCreate( self )
 		lastPublishedTopologyGeneration = -1,
 		lastError = nil,
 		pendingWithdrawals = {},
+		pendingOppositeMoves = {},
 		withdrawalSerial = 0,
+		oppositeMoveSerial = 0,
 		withdrawalStats = {
 			requests = 0, retries = 0, successes = 0, failures = 0,
 			topologyWaits = 0, transactionBusy = 0, slotConflicts = 0
@@ -547,6 +586,7 @@ function NetworkStorageChest.sv_publishDiagnostics( self, status, scanned, total
 	diagnostics.slotsScanned = stats.slotsScanned
 	diagnostics.activitySerial = self.sv and self.sv.activitySerial or 0
 	diagnostics.pendingWithdrawals = countTable( self.sv and self.sv.pendingWithdrawals )
+	diagnostics.pendingOppositeMoves = countTable( self.sv and self.sv.pendingOppositeMoves )
 	diagnostics.withdrawalRequests = self.sv and self.sv.withdrawalStats and self.sv.withdrawalStats.requests or 0
 	diagnostics.withdrawalRetries = self.sv and self.sv.withdrawalStats and self.sv.withdrawalStats.retries or 0
 	diagnostics.withdrawalSuccesses = self.sv and self.sv.withdrawalStats and self.sv.withdrawalStats.successes or 0
@@ -622,6 +662,7 @@ function NetworkStorageChest.sv_endPhase1HarnessSession( self, player )
 		self.sv.viewers = {}
 		self.sv.sessions = {}
 		self.sv.pendingWithdrawals = {}
+		self.sv.pendingOppositeMoves = {}
 		self.sv.indexing = false
 		self.sv.scanQueue = {}
 		self.sv.pendingScanDescriptors = {}
@@ -643,9 +684,11 @@ function NetworkStorageChest.sv_endPhase1HarnessSession( self, player )
 		local key = playerKey( player )
 		self.sv.viewers[key] = nil
 		self.sv.pendingWithdrawals[key] = nil
+		self.sv.pendingOppositeMoves[key] = nil
 	end
 	if not hasEntries( self.sv.viewers ) then
 		self.sv.pendingWithdrawals = {}
+		self.sv.pendingOppositeMoves = {}
 		self.sv.indexing = false
 		self.sv.scanQueue = {}
 		self.sv.pendingScanDescriptors = {}
@@ -676,6 +719,8 @@ function NetworkStorageChest.sv_indexingPayload( self )
 		reachableWorlds = self.sv.routeState and self.sv.routeState.reachableWorlds or 1,
 		worlds = self.sv.routeState and self.sv.routeState.worlds or {},
 		crossWorld = self.sv.routeState and self.sv.routeState.crossWorld == true or false,
+		localCollectContainers = self.sv.routeState and self.sv.routeState.localCollectContainers or 0,
+		wirelessCollectContainers = self.sv.routeState and self.sv.routeState.wirelessCollectContainers or 0,
 		compatibilityReason = self.sv.routeState and self.sv.routeState.compatibilityReason or nil
 	}
 end
@@ -787,6 +832,11 @@ function NetworkStorageChest.sv_collectTopologySnapshot( self )
 	local collect, collectFailure, collectState = self:sv_collectNetworkContainers( "collect" )
 	if not collect then return nil, nil, nil, collectFailure end
 	local state = mergeRouteStates( spendState, collectState )
+	state.localCollectContainers, state.wirelessCollectContainers = 0, 0
+	for _, descriptor in ipairs( self:sv_normalizeDepositContainers( collect ) ) do
+		if descriptor.wireless then state.wirelessCollectContainers = state.wirelessCollectContainers + 1
+		else state.localCollectContainers = state.localCollectContainers + 1 end
+	end
 	local key = descriptorKey( spend, spendState ) .. "||" .. descriptorKey( collect, collectState )
 	return spend, collect, state, nil, key
 end
@@ -837,8 +887,9 @@ function NetworkStorageChest.sv_adjustAggregateRecord( self, descriptor, record,
 		local entry = self.sv.aggregateByUuid[item.uuid]
 		if not entry and direction > 0 then
 			entry = {
-			uuid = item.uuid, quantity = 0, stacks = 0, sources = 0,
-				localSources = 0, wirelessSources = 0, crossWorldSources = 0
+				uuid = item.uuid, quantity = 0, stacks = 0, sources = 0,
+				localSources = 0, wirelessSources = 0, crossWorldSources = 0,
+				localQuantity = 0, wirelessQuantity = 0
 			}
 			self.sv.aggregateByUuid[item.uuid] = entry
 		end
@@ -846,8 +897,13 @@ function NetworkStorageChest.sv_adjustAggregateRecord( self, descriptor, record,
 			entry.quantity = entry.quantity + direction * ( item.quantity or 0 )
 			entry.stacks = entry.stacks + direction * ( item.stacks or 0 )
 			entry.sources = entry.sources + direction
-			if descriptor.wireless then entry.wirelessSources = entry.wirelessSources + direction
-			else entry.localSources = entry.localSources + direction end
+			if descriptor.wireless then
+				entry.wirelessSources = entry.wirelessSources + direction
+				entry.wirelessQuantity = entry.wirelessQuantity + direction * ( item.quantity or 0 )
+			else
+				entry.localSources = entry.localSources + direction
+				entry.localQuantity = entry.localQuantity + direction * ( item.quantity or 0 )
+			end
 			if descriptor.crossWorld then entry.crossWorldSources = entry.crossWorldSources + direction end
 			if entry.quantity <= 0 or entry.stacks <= 0 or entry.sources <= 0 then
 				self.sv.aggregateByUuid[item.uuid] = nil
@@ -879,7 +935,9 @@ function NetworkStorageChest.sv_buildAggregateSnapshot( self )
 			sources = source.sources,
 			localSources = source.localSources,
 			wirelessSources = source.wirelessSources,
-			crossWorldSources = source.crossWorldSources
+			crossWorldSources = source.crossWorldSources,
+			localQuantity = source.localQuantity,
+			wirelessQuantity = source.wirelessQuantity
 		}
 	end
 	table.sort( entries, function( a, b ) return a.uuid < b.uuid end )
@@ -888,7 +946,8 @@ function NetworkStorageChest.sv_buildAggregateSnapshot( self )
 		signatureParts[#signatureParts + 1] = entry.uuid .. ":" .. tostring( entry.quantity ) ..
 			":" .. tostring( entry.stacks ) .. ":" .. tostring( entry.sources ) ..
 			":" .. tostring( entry.localSources ) .. ":" .. tostring( entry.wirelessSources ) ..
-			":" .. tostring( entry.crossWorldSources )
+			":" .. tostring( entry.crossWorldSources ) .. ":" .. tostring( entry.localQuantity ) ..
+			":" .. tostring( entry.wirelessQuantity )
 	end
 	return {
 		entries = entries,
@@ -1012,6 +1071,8 @@ function NetworkStorageChest.sv_finishScan( self )
 		offlineEndpoints = self.sv.routeState.offlineEndpoints or 0,
 		spendState = self.sv.routeState.spendState,
 		collectState = self.sv.routeState.collectState,
+		localCollectContainers = self.sv.routeState.localCollectContainers or 0,
+		wirelessCollectContainers = self.sv.routeState.wirelessCollectContainers or 0,
 		compatibilityReason = self.sv.routeState.compatibilityReason
 	}
 	self:sv_publishDiagnostics( "READY", #self.sv.scanQueue, #self.sv.scanQueue, duration )
@@ -1107,10 +1168,12 @@ function NetworkStorageChest.sv_validateViewers( self )
 			self.sv.viewers[id] = nil
 			self.sv.sessions[id] = nil
 			self.sv.pendingWithdrawals[id] = nil
+			self.sv.pendingOppositeMoves[id] = nil
 		end
 	end
 	if not hasEntries( self.sv.viewers ) then
 		self.sv.pendingWithdrawals = {}
+		self.sv.pendingOppositeMoves = {}
 		self:sv_releaseCatalogState()
 		self:sv_publishDiagnostics( "IDLE", 0, 0, 0 )
 	end
@@ -1130,15 +1193,11 @@ function NetworkStorageChest.sv_sendDepositStatus( self, status, moved, remainin
 	if self.sv.depositDebug and detail then sm.log.info( PHASE1_PREFIX .. "deposit route: " .. tostring( detail ) ) end
 end
 
-function NetworkStorageChest.sv_collectDepositContainers( self )
-	local descriptors, failure, routeState
-	if self.sv.testHarnessDescriptors then descriptors = self.sv.testHarnessDescriptors
-	else descriptors, failure, routeState = self:sv_collectNetworkContainers( "collect" ) end
-	if not descriptors then return nil, failure or "LOCAL PIPE QUERY FAILED" end
+function NetworkStorageChest.sv_normalizeDepositContainers( self, descriptors )
 	local buffer = self.interactable:getContainer( 0 )
 	local bufferId = NetworkInventoryIndex.getContainerId( buffer )
 	local seen, result = {}, {}
-	for _, descriptor in ipairs( descriptors ) do
+	for _, descriptor in ipairs( descriptors or {} ) do
 		local uuid = descriptor.shape and shapeUuid( descriptor.shape ) or nil
 		local id = descriptor.id or NetworkInventoryIndex.getContainerId( descriptor.container )
 		if id and id ~= bufferId and not seen[id] and not BLOCKED_DEPOSIT_UUIDS[uuid] and
@@ -1158,6 +1217,15 @@ function NetworkStorageChest.sv_collectDepositContainers( self )
 			}
 		end
 	end
+	return result
+end
+
+function NetworkStorageChest.sv_collectDepositContainers( self )
+	local descriptors, failure, routeState
+	if self.sv.testHarnessDescriptors then descriptors = self.sv.testHarnessDescriptors
+	else descriptors, failure, routeState = self:sv_collectNetworkContainers( "collect" ) end
+	if not descriptors then return nil, failure or "LOCAL PIPE QUERY FAILED" end
+	local result = self:sv_normalizeDepositContainers( descriptors )
 	return result, nil, descriptorKey( descriptors, routeState )
 end
 
@@ -1387,6 +1455,7 @@ function NetworkStorageChest.server_onFixedUpdate( self )
 		self:sv_pollRevisions()
 	end
 	self:sv_processPendingWithdrawals()
+	self:sv_processPendingOppositeMoves()
 	self:sv_flushCatalogSnapshot()
 
 end
@@ -1403,7 +1472,8 @@ function NetworkStorageChest.sv_createSession( self, player )
 		token = token,
 		lastRequestTick = -WITHDRAW_RATE_LIMIT_TICKS,
 		lastDepositTick = -INVENTORY_DEPOSIT_RATE_LIMIT_TICKS,
-		lastRoutingTick = -ROUTING_MODE_RATE_LIMIT_TICKS
+		lastRoutingTick = -ROUTING_MODE_RATE_LIMIT_TICKS,
+		lastOppositeMoveTick = -OPPOSITE_MOVE_RATE_LIMIT_TICKS
 	}
 	return token
 end
@@ -1765,6 +1835,10 @@ function NetworkStorageChest.sv_n_withdraw( self, data, player )
 		return
 	end
 	local key = playerKey( player )
+	if key and self.sv.pendingOppositeMoves[key] then
+		self:sv_sendWithdrawalResult( player, "STORAGE_BUSY", 0 )
+		return
+	end
 	local existing = key and self.sv.pendingWithdrawals[key] or nil
 	if existing then
 		self:sv_sendWithdrawalProgress( existing, existing.lastReason or "RETRYING" )
@@ -1782,6 +1856,206 @@ function NetworkStorageChest.sv_n_withdraw( self, data, player )
 	}
 	self.sv.pendingWithdrawals[key] = job
 	self:sv_runWithdrawalJob( job )
+end
+
+function NetworkStorageChest.sv_sendOppositeMoveResult( self, player, status, moved, sourceSide, detail, itemUuid )
+	if not player then return end
+	self.network:sendToClient( player, "cl_n_oppositeMoveResult", {
+		status = status, moved = moved or 0, sourceSide = sourceSide,
+		detail = detail, uuid = itemUuid and tostring( itemUuid ) or nil
+	} )
+end
+
+function NetworkStorageChest.sv_sendOppositeMoveProgress( self, job, reason )
+	if not job or not job.player then return end
+	self.network:sendToClient( job.player, "cl_n_oppositeMoveProgress", {
+		status = "RETRYING", reason = reason,
+		attempt = job.attempts, limit = WITHDRAW_RETRY_LIMIT
+	} )
+end
+
+function NetworkStorageChest.sv_executeOppositeMove( self, itemUuid, sourceSide )
+	if ( self.sv.indexing and self.sv.scanBlocking ) or
+			not self.sv.snapshot or self.sv.snapshot.status ~= "READY" then
+		return false, "INDEXING", 0, nil, true, false
+	end
+	local spend, collect, _, failure, topologyKey = self:sv_collectTopologySnapshot()
+	if not spend or not collect then
+		return false, "NETWORK_OFFLINE", 0, failure, true, false
+	end
+	if topologyKey ~= self.sv.topologyKey then
+		self:sv_refreshTopology( true )
+		return false, "NETWORK_REFRESHING", 0, "storage route changed", true, false
+	end
+
+	local sourceWireless = sourceSide == "WIRELESS"
+	local sources, sourceIds = {}, {}
+	for _, descriptor in ipairs( spend ) do
+		if descriptor.wireless == sourceWireless and descriptor.container and sm.exists( descriptor.container ) then
+			sources[#sources + 1] = descriptor
+			sourceIds[descriptor.id] = true
+		end
+	end
+	if #sources == 0 then return false, "NO_SOURCE_ROUTE", 0, nil, false, true end
+
+	local destinations = {}
+	for _, descriptor in ipairs( self:sv_normalizeDepositContainers( collect ) ) do
+		if descriptor.wireless ~= sourceWireless and not sourceIds[descriptor.id] then
+			destinations[#destinations + 1] = descriptor
+		end
+	end
+	if #destinations == 0 then return false, "NO_OPPOSITE_ROUTE", 0, nil, false, true end
+
+	local ok, stackSize = pcall( sm.item.getStackSize, itemUuid )
+	local wanted = ok and type( stackSize ) == "number" and math.max( 1, stackSize ) or 1
+	local ordered = self:sv_orderWithdrawalDescriptors( sources, itemUuid )
+	local liveSources, total, scanFailed = self:sv_collectWithdrawalSources( ordered, itemUuid, wanted, false )
+	if scanFailed and total <= 0 then
+		self:sv_refreshTopology( true )
+		return false, "NETWORK_REFRESHING", 0, "source container changed", true, false
+	end
+	if total <= 0 then return false, "ITEM_UNAVAILABLE", 0, nil, false, true end
+	wanted = math.min( wanted, total )
+
+	local destinationAllocation, routed = self:sv_planDepositSlot( itemUuid, wanted, destinations )
+	if routed <= 0 then return false, "DESTINATIONS_FULL", 0, nil, false, true end
+	local sourceAllocation, remaining, touched, revisions = {}, routed, {}, {}
+	for _, source in ipairs( liveSources ) do
+		if remaining <= 0 then break end
+		local quantity = math.min( source.quantity, remaining )
+		sourceAllocation[#sourceAllocation + 1] = { source = source, quantity = quantity }
+		touched[source.descriptor.id] = source.descriptor
+		revisions[source.descriptor.id] = source.container:getRevision()
+		remaining = remaining - quantity
+	end
+	if remaining ~= 0 then return false, "ITEM_MOVED", 0, nil, true, true end
+	for _, destination in ipairs( destinationAllocation ) do
+		touched[destination.descriptor.id] = destination.descriptor.original or destination.descriptor
+		revisions[destination.descriptor.id] = destination.revision
+	end
+
+	if self.sv.oppositeMoveBeforeCommitHook then
+		self.sv.oppositeMoveBeforeCommitHook( self, sourceAllocation, destinationAllocation )
+	end
+	local _, _, _, freshFailure, freshTopologyKey = self:sv_collectTopologySnapshot()
+	if freshTopologyKey ~= topologyKey then
+		self:sv_refreshTopology( true )
+		return false, "NETWORK_REFRESHING", 0, freshFailure or "storage route changed before commit", true, false
+	end
+	for id, descriptor in pairs( touched ) do
+		if not descriptor.container or not sm.exists( descriptor.container ) or
+				descriptor.container:getRevision() ~= revisions[id] then
+			NetworkInventoryIndex.invalidate( id )
+			return false, "ITEM_MOVED", 0, "source or destination changed before commit", true, true
+		end
+	end
+
+	if not sm.container.beginTransaction() then
+		return false, "TRANSACTION_BUSY", 0, nil, true, true
+	end
+	for _, entry in ipairs( sourceAllocation ) do
+		sm.container.spendFromSlot( entry.source.container, entry.source.slot, itemUuid, entry.quantity, true )
+	end
+	for _, entry in ipairs( destinationAllocation ) do
+		sm.container.collect( entry.descriptor.container, itemUuid, entry.quantity )
+	end
+	if not sm.container.endTransaction() then
+		for id in pairs( touched ) do NetworkInventoryIndex.invalidate( id ) end
+		return false, "ITEM_MOVED", 0, "atomic opposite-side transfer rejected", true, true
+	end
+
+	local readable, rescans = {}, {}
+	for _, descriptor in ipairs( self.sv.containers or {} ) do readable[descriptor.id] = descriptor end
+	for id in pairs( touched ) do
+		NetworkInventoryIndex.invalidate( id )
+		if readable[id] then rescans[#rescans + 1] = readable[id] end
+	end
+	table.sort( rescans, function( a, b ) return a.id < b.id end )
+	if #rescans > 0 and hasEntries( self.sv.viewers ) then self:sv_startScan( rescans, "OPPOSITE_MOVE" ) end
+	return true, "SUCCESS", routed, routed < wanted and "PARTIAL" or nil, false, true
+end
+
+function NetworkStorageChest.sv_completeOppositeMoveJob( self, job, status, moved, detail )
+	if not job or self.sv.pendingOppositeMoves[job.playerKey] ~= job then return end
+	self.sv.pendingOppositeMoves[job.playerKey] = nil
+	self:sv_sendOppositeMoveResult( job.player, status, moved, job.sourceSide, detail, job.itemUuid )
+	self:sv_publishDiagnostics( self.sv.indexing and
+		( self.sv.scanBlocking and "INDEXING" or "REFRESHING" ) or "READY", 0, 0, 0 )
+end
+
+function NetworkStorageChest.sv_runOppositeMoveJob( self, job )
+	if not job or self.sv.pendingOppositeMoves[job.playerKey] ~= job or
+			self.sv.tick < ( job.nextAttemptTick or 0 ) then return end
+	local session = self.sv.sessions[job.playerKey]
+	if not session or session.token ~= job.sessionToken or
+			not self.sv.viewers[job.playerKey] or not validViewer( job.player, self.shape ) then
+		self:sv_completeOppositeMoveJob( job, "SESSION_EXPIRED", 0 )
+		return
+	end
+	local success, status, moved, detail, retryable, consumesAttempt =
+		self:sv_executeOppositeMove( job.itemUuid, job.sourceSide )
+	if success then
+		self:sv_completeOppositeMoveJob( job, "SUCCESS", moved, detail )
+		return
+	end
+	if consumesAttempt then job.attempts = job.attempts + 1 end
+	job.lastReason = status
+	if not retryable then
+		self:sv_completeOppositeMoveJob( job, status, moved, detail )
+		return
+	end
+	if self.sv.tick >= job.deadlineTick or job.attempts > WITHDRAW_RETRY_LIMIT then
+		self:sv_completeOppositeMoveJob( job, self:sv_finalWithdrawalStatus( status ), 0, detail )
+		return
+	end
+	local delayIndex = math.max( 1, math.min( #WITHDRAW_RETRY_DELAYS, job.attempts ) )
+	job.nextAttemptTick = self.sv.tick + WITHDRAW_RETRY_DELAYS[delayIndex]
+	if not job.progressSent then
+		job.progressSent = true
+		self:sv_sendOppositeMoveProgress( job, status )
+	end
+end
+
+function NetworkStorageChest.sv_processPendingOppositeMoves( self )
+	local jobs = {}
+	for _, job in pairs( self.sv.pendingOppositeMoves or {} ) do jobs[#jobs + 1] = job end
+	table.sort( jobs, function( a, b ) return a.serial < b.serial end )
+	for _, job in ipairs( jobs ) do self:sv_runOppositeMoveJob( job ) end
+end
+
+function NetworkStorageChest.sv_n_moveOppositeStack( self, data, player )
+	local key = playerKey( player )
+	local session = key and self.sv.sessions[key] or nil
+	if type( data ) ~= "table" or not session or data.token ~= session.token or
+			not self.sv.viewers[key] or not validViewer( player, self.shape ) then
+		self:sv_sendOppositeMoveResult( player, "SESSION_EXPIRED", 0 )
+		return
+	end
+	local sourceSide = string.upper( tostring( data.sourceSide or "" ) )
+	local itemUuid = safeItemUuid( data.uuid )
+	if ( sourceSide ~= "LOCAL" and sourceSide ~= "WIRELESS" ) or not itemUuid then
+		self:sv_sendOppositeMoveResult( player, "INVALID_REQUEST", 0 )
+		return
+	end
+	if self.sv.pendingWithdrawals[key] or self.sv.pendingOppositeMoves[key] then
+		self:sv_sendOppositeMoveResult( player, "STORAGE_BUSY", 0, sourceSide, nil, itemUuid )
+		return
+	end
+	if self.sv.tick - ( session.lastOppositeMoveTick or -OPPOSITE_MOVE_RATE_LIMIT_TICKS ) <
+			OPPOSITE_MOVE_RATE_LIMIT_TICKS then
+		self:sv_sendOppositeMoveResult( player, "RATE_LIMITED", 0, sourceSide, nil, itemUuid )
+		return
+	end
+	session.lastOppositeMoveTick = self.sv.tick
+	self.sv.oppositeMoveSerial = self.sv.oppositeMoveSerial + 1
+	local job = {
+		serial = self.sv.oppositeMoveSerial, player = player, playerKey = key,
+		sessionToken = session.token, itemUuid = itemUuid, sourceSide = sourceSide,
+		startedTick = self.sv.tick, deadlineTick = self.sv.tick + WITHDRAW_RETRY_WINDOW_TICKS,
+		nextAttemptTick = self.sv.tick, attempts = 0, progressSent = false
+	}
+	self.sv.pendingOppositeMoves[key] = job
+	self:sv_runOppositeMoveJob( job )
 end
 
 function NetworkStorageChest.sv_n_openCatalog( self, _, player )
@@ -1939,9 +2213,11 @@ function NetworkStorageChest.sv_n_closeCatalog( self, _, player )
 		self.sv.viewers[key] = nil
 		self.sv.sessions[key] = nil
 		self.sv.pendingWithdrawals[key] = nil
+		self.sv.pendingOppositeMoves[key] = nil
 	end
 	if not hasEntries( self.sv.viewers ) then
 		self.sv.pendingWithdrawals = {}
+		self.sv.pendingOppositeMoves = {}
 		self:sv_releaseCatalogState()
 		self:sv_publishDiagnostics( "IDLE", 0, 0, 0 )
 	end
@@ -1974,6 +2250,7 @@ function NetworkStorageChest.client_onCreate( self )
 		search = "",
 		sortMode = 1,
 		typeFilter = 1,
+		sourceFilter = 1,
 		selected = nil,
 		visibleCount = 0,
 		guiDirty = false,
@@ -1984,6 +2261,8 @@ function NetworkStorageChest.client_onCreate( self )
 		withdrawBusy = false,
 		withdrawRequest = nil,
 		withdrawStatus = nil,
+		oppositeMoveBusy = false,
+		oppositeMoveRequest = nil,
 		inventoryDepositBusy = false,
 		inventoryDepositStatus = nil,
 		inventoryDepositStatusUntil = 0,
@@ -2047,7 +2326,7 @@ end
 function NetworkStorageChest.cl_applyLocalization( self )
 	if not self.cl or not self.cl.guiData then return end
 	local labels = {
-		Title = "title", ClearSearch = "clear", SelectedLabel = "selectedItem",
+		Title = "title", SelectedLabel = "selectedItem",
 		InventoryLabel = "playerInventory",
 		DepositHelp = "depositHelp", TakeOneButton = "takeOne",
 		TakeStackButton = "takeStack", TakeAllButton = "takeAll"
@@ -2059,6 +2338,7 @@ function NetworkStorageChest.cl_applyLocalization( self )
 	findRequiredWidget( self.cl.guiData, "SelectedName" ).Caption = localizedText( "none" )
 	findRequiredWidget( self.cl.guiData, "SelectionStatus" ).Caption = localizedText( "selectPrompt" )
 	findRequiredWidget( self.cl.guiData, "TypeFilterButton" ).ToolTip.Text = localizedText( "filterHint" )
+	findRequiredWidget( self.cl.guiData, "SourceFilterButton" ).ToolTip.Text = localizedText( "sourceHint" )
 end
 
 function NetworkStorageChest.cl_openGui( self )
@@ -2073,7 +2353,6 @@ function NetworkStorageChest.cl_openGui( self )
 		sm.gui.displayAlertText( localizedText( "legacyBuffer" ), 5 )
 		return
 	end
-
 	local guiData = DeepCopy( GUI_TEMPLATE )
 	ReplaceSubLayouts( guiData )
 	local depositBox = findRequiredWidget( guiData, "DepositBox" )
@@ -2124,10 +2403,13 @@ function NetworkStorageChest.cl_openGui( self )
 	self.cl.search = ""
 	self.cl.sortMode = 1
 	self.cl.typeFilter = 1
+	self.cl.sourceFilter = 1
 	self.cl.selected = nil
 	self.cl.sessionToken = nil
 	self.cl.withdrawBusy = false
 	self.cl.withdrawRequest = nil
+	self.cl.oppositeMoveBusy = false
+	self.cl.oppositeMoveRequest = nil
 	self.cl.inventoryDepositBusy = false
 	self.cl.inventoryDepositStatus = nil
 	self.cl.inventoryDepositStatusUntil = 0
@@ -2181,6 +2463,8 @@ function NetworkStorageChest.cl_destroyGui( self )
 	self.cl.sessionToken = nil
 	self.cl.withdrawBusy = false
 	self.cl.withdrawRequest = nil
+	self.cl.oppositeMoveBusy = false
+	self.cl.oppositeMoveRequest = nil
 	self.cl.inventoryDepositBusy = false
 	self.cl.inventoryDepositStatus = nil
 	self.cl.inventoryDepositStatusUntil = 0
@@ -2204,6 +2488,8 @@ function NetworkStorageChest.cl_onGuiClosed( self )
 	self.cl.sessionToken = nil
 	self.cl.withdrawBusy = false
 	self.cl.withdrawRequest = nil
+	self.cl.oppositeMoveBusy = false
+	self.cl.oppositeMoveRequest = nil
 	self.cl.inventoryDepositBusy = false
 	self.cl.inventoryDepositStatus = nil
 	self.cl.inventoryDepositStatusUntil = 0
@@ -2263,6 +2549,8 @@ function NetworkStorageChest.cl_n_catalogSnapshot( self, data )
 				entry.localSources = source.localSources or 0
 				entry.wirelessSources = source.wirelessSources or 0
 				entry.crossWorldSources = source.crossWorldSources or 0
+				entry.localQuantity = source.localQuantity or 0
+				entry.wirelessQuantity = source.wirelessQuantity or 0
 				catalog[#catalog + 1] = entry
 			end
 		end
@@ -2381,8 +2669,7 @@ function NetworkStorageChest.cl_makePlayerInventorySlot( self, slot, containerIt
 	slotWidget.TextColour = binding ~= "" and "1 0.78 0.12 1" or "0.35 0.85 1 0"
 	local resource, group, imageName, keyItem, itemType = sm.gui.getItemIconFromUuid( containerItem.uuid )
 	local title = sm.shape.getShapeTitle( containerItem.uuid ) or tostring( containerItem.uuid )
-	root.ToolTip.Text = title .. "  x" .. tostring( containerItem.quantity ) ..
-		"  |  " .. localizedText( "inventoryDepositClick" )
+	root.ToolTip.Text = title .. "  x" .. tostring( containerItem.quantity )
 	image.ImageResource, image.ImageGroup, image.ImageName = resource, group, imageName
 	quantity.Caption = ( tonumber( containerItem.quantity ) or 0 ) > 1 and
 		( "x" .. tostring( containerItem.quantity ) ) or ""
@@ -2456,10 +2743,27 @@ function NetworkStorageChest.cl_makeCatalogItem( self, entry )
 	return item, widgets
 end
 
+function NetworkStorageChest.cl_getCatalogItemWidgets( self, item )
+	if not item then return nil end
+	return {
+		item = item,
+		-- getGridChilds returns each copied grid item as the root itself. Unlike
+		-- the source template, FindWidget does not search that returned root by
+		-- name, so asking it for CatalogItem raises and strands the UI indexing.
+		root = item,
+		image = findRequiredWidget( item, "CatalogItemImage" ),
+		quantity = findRequiredWidget( item, "CatalogItemQuantity" ),
+		keyItem = findRequiredWidget( item, "CatalogItemKey" ),
+		itemType = findRequiredWidget( item, "CatalogItemType" ),
+		route = findRequiredWidget( item, "CatalogItemRoute" )
+	}
+end
+
 function NetworkStorageChest.cl_refreshCatalogWidgets( self, resetScroll )
 	if not self.cl.scrollView or not self.cl.guiData then return end
 	local entries = buildVisibleCatalog( self.cl.catalog, normalizeSearch( self.cl.search ),
-		SORT_MODES[self.cl.sortMode], ITEM_FILTERS[self.cl.typeFilter] or "ALL" )
+		SORT_MODES[self.cl.sortMode], ITEM_FILTERS[self.cl.typeFilter] or "ALL",
+		SOURCE_FILTERS[self.cl.sourceFilter] or "BOTH" )
 	local signature = catalogLayoutSignature( entries )
 	if signature ~= self.cl.catalogLayoutSignature then
 		self:cl_rebuildCatalog( resetScroll )
@@ -2479,14 +2783,20 @@ function NetworkStorageChest.cl_rebuildCatalog( self, resetScroll )
 	local search = normalizeSearch( self.cl.search )
 	local sortMode = SORT_MODES[self.cl.sortMode]
 	local filterType = ITEM_FILTERS[self.cl.typeFilter] or "ALL"
-	local entries = buildVisibleCatalog( self.cl.catalog, search, sortMode, filterType )
+	local sourceFilter = SOURCE_FILTERS[self.cl.sourceFilter] or "BOTH"
+	local entries = buildVisibleCatalog( self.cl.catalog, search, sortMode, filterType, sourceFilter )
 	local previousOffset = resetScroll and 0 or self:cl_getCatalogScrollOffset()
 
 	self:cl_resetCatalogScroll()
 	self.cl.catalogWidgetsByUuid = {}
 	for _, entry in ipairs( entries ) do
-		local item, widgets = self:cl_makeCatalogItem( entry )
+		local item = self:cl_makeCatalogItem( entry )
 		self.cl.scrollView:addGridItem( item )
+		-- GridScrollView.addGridItem deep-copies its input. Keep references to the
+		-- live copied widgets inside guiData; mutating the pre-copy template does
+		-- not update anything on screen when quantities change in place.
+		local children = self.cl.scrollView:getGridChilds()
+		local widgets = self:cl_getCatalogItemWidgets( children[#children] )
 		self.cl.catalogWidgetsByUuid[entry.item.uuid] = widgets
 	end
 	self:cl_restoreCatalogScroll( previousOffset )
@@ -2506,6 +2816,14 @@ function NetworkStorageChest.cl_rebuildCatalog( self, resetScroll )
 	local filterDot = findRequiredWidget( self.cl.guiData, "TypeFilterDot" )
 	filterDot.Visible = filterType ~= "ALL"
 	filterDot.ImageName = filterType ~= "ALL" and string.lower( filterType ) or ""
+	local sourceLabels = {
+		BOTH = localizedText( "sourceBoth" ), LOCAL = localizedText( "sourceLocal" ),
+		WIRELESS = localizedText( "sourceWireless" )
+	}
+	findRequiredWidget( self.cl.guiData, "SourceFilterButton" ).Caption =
+		sourceLabels[sourceFilter] or sourceFilter
+	findRequiredWidget( self.cl.guiData, "SourceFilterMark" ).Caption =
+		sourceFilter == "LOCAL" and "L" or ( sourceFilter == "WIRELESS" and "W" or "L+W" )
 
 	local selection = findRequiredWidget( self.cl.guiData, "SelectionStatus" )
 	if self.cl.withdrawStatus then
@@ -2531,10 +2849,44 @@ end
 function NetworkStorageChest.cl_refreshWithdrawalControls( self )
 	if not self.cl or not self.cl.guiData then return end
 	local ready = self.cl.catalogState and self.cl.catalogState.status == "READY"
-	local enabled = ready and self.cl.sessionToken ~= nil and self.cl.selected ~= nil and not self.cl.withdrawBusy
+	local enabled = ready and self.cl.sessionToken ~= nil and self.cl.selected ~= nil and
+		not self.cl.withdrawBusy and not self.cl.oppositeMoveBusy
 	findRequiredWidget( self.cl.guiData, "TakeOneButton" ).Enabled = enabled
 	findRequiredWidget( self.cl.guiData, "TakeStackButton" ).Enabled = enabled
 	findRequiredWidget( self.cl.guiData, "TakeAllButton" ).Enabled = enabled
+	self:cl_refreshOppositeMoveControls()
+end
+
+function NetworkStorageChest.cl_resolveOppositeMove( self, sourceSide )
+	local selected = self.cl and self.cl.selected and self.cl.catalog[self.cl.selected] or nil
+	return resolveOppositeMove( selected, sourceSide, self.cl and self.cl.catalogState or nil )
+end
+
+function NetworkStorageChest.cl_refreshOppositeMoveControls( self )
+	if not self.cl or not self.cl.guiData then return end
+	local ready = self.cl.catalogState and self.cl.catalogState.status == "READY"
+	local routing = self.cl.serverState and self.cl.serverState.smartRouting == false
+		and localizedText( "moveNearest" ) or localizedText( "moveSmart" )
+	local activeSource = self.cl.oppositeMoveRequest and self.cl.oppositeMoveRequest.sourceSide or nil
+	local function refresh( widgetName, sourceSide, captionKey, colour )
+		local button = findRequiredWidget( self.cl.guiData, widgetName )
+		local move = self:cl_resolveOppositeMove( sourceSide )
+		button.Enabled = ready and move ~= nil and move.destinationCount > 0 and
+			self.cl.sessionToken ~= nil and not self.cl.withdrawBusy and not self.cl.oppositeMoveBusy
+		button.Caption = self.cl.oppositeMoveBusy and activeSource == sourceSide
+			and localizedText( "moveApplying" ) or localizedText( captionKey )
+		button.TextColour = colour
+		button.ToolTip = button.ToolTip or {}
+		if move and move.destinationCount > 0 then
+			button.ToolTip.Text = localizedText( "moveHint", localizedText(
+				move.sourceSide == "LOCAL" and "localSource" or "remoteSource" ), localizedText(
+				move.destinationSide == "LOCAL" and "localSource" or "remoteSource" ), routing )
+		else
+			button.ToolTip.Text = localizedText( "moveUnavailable" )
+		end
+	end
+	refresh( "MoveToLocalButton", "WIRELESS", "moveToLocal", "0.35 0.85 1 1" )
+	refresh( "MoveToWirelessButton", "LOCAL", "moveToWireless", "1 0.80 0.25 1" )
 end
 
 function NetworkStorageChest.cl_refreshRoutingControl( self )
@@ -2591,7 +2943,8 @@ function NetworkStorageChest.cl_refreshStatus( self )
 	if self.cl.selected and self.cl.catalog[self.cl.selected] then
 		local selected = self.cl.catalog[self.cl.selected]
 		selectedName.Caption = string.upper( selected.title ) .. "  x" .. tostring( selected.quantity )
-		selectedDetail.Caption = localizedText( "selectedDetail", selected.sources, sourceKind( selected ) )
+		selectedDetail.Caption = localizedText( "selectedSideDetail",
+			selected.localQuantity or 0, selected.wirelessQuantity or 0 )
 		local resource, group, imageName, keyItem, itemType = sm.gui.getItemIconFromUuid( selected.itemUuid )
 		selectedImage.ImageResource = resource
 		selectedImage.ImageGroup = group
@@ -2657,7 +3010,9 @@ function NetworkStorageChest.cl_n_runPhase5UiQualification( self, data )
 			local entry = LOCALIZATION[language]
 			if not entry or not entry.inventoryTitle or not entry.inventoryDescription or
 				not entry.title or not entry.catalog or not entry.takeAll or
-				not entry.sortType or not entry.filterAll then
+				not entry.sortType or not entry.filterAll or not entry.sourceBoth or
+				not entry.sourceLocal or not entry.sourceWireless or not entry.sourceHint or
+				not entry.moveToLocal or not entry.moveToWireless or not entry.moveHint then
 				return false, "missing required text for " .. language
 			end
 		end
@@ -2667,9 +3022,9 @@ function NetworkStorageChest.cl_n_runPhase5UiQualification( self, data )
 	protected( "gui-widget-contract", function()
 		local guiData = DeepCopy( GUI_TEMPLATE )
 		ReplaceSubLayouts( guiData )
-		local required = { "SearchInput", "TypeFilterButton", "TypeFilterDot", "SortButton", "ClearSearch", "CatalogScrollHost",
+		local required = { "SearchInput", "TypeFilterButton", "TypeFilterDot", "SortButton", "SourceFilterButton", "SourceFilterMark", "CatalogScrollHost",
 			"IndexProgressHolder", "IndexProgressFill", "SelectionStatus", "TakeOneButton",
-			"TakeStackButton", "TakeAllButton", "SelectedIconImage", "SelectedDetail",
+			"TakeStackButton", "TakeAllButton", "MoveToLocalButton", "MoveToWirelessButton", "SelectedIconImage", "SelectedDetail",
 			"PlayerInventoryScrollHost", "DepositBox", "DepositHelp" }
 		for _, widgetName in ipairs( required ) do findRequiredWidget( guiData, widgetName ) end
 		return guiData.width == 1120 and guiData.height == 540,
@@ -2682,7 +3037,7 @@ function NetworkStorageChest.cl_n_runPhase5UiQualification( self, data )
 		local focus = findRequiredWidget( guiData, "SearchInput" ).NeedKey and
 			findRequiredWidget( guiData, "TypeFilterButton" ).NeedKey and
 			findRequiredWidget( guiData, "SortButton" ).NeedKey and
-			findRequiredWidget( guiData, "ClearSearch" ).NeedKey and
+			findRequiredWidget( guiData, "SourceFilterButton" ).NeedKey and
 			findRequiredWidget( guiData, "TakeOneButton" ).NeedKey and
 			findRequiredWidget( ITEM_TEMPLATE, "CatalogItem" ).NeedKey
 		local playerHost = findRequiredWidget( guiData, "PlayerInventoryScrollHost" )
@@ -2720,6 +3075,36 @@ function NetworkStorageChest.cl_n_runPhase5UiQualification( self, data )
 			buildVisibleCatalog( sample, "", "STACKS", "ALL" )[1].item.stacks == 8 and
 			#buildVisibleCatalog( sample, "", "TYPE", "interactive" ) == 1,
 			"type/name grouping, type filter, quantity, and stacks"
+	end )
+
+	protected( "local-wireless-source-filter", function()
+		local sample = {
+			{ uuid = "local", searchTitle = "local", quantity = 4, stacks = 1,
+				itemType = "part", localSources = 1, wirelessSources = 0 },
+			{ uuid = "wireless", searchTitle = "wireless", quantity = 5, stacks = 1,
+				itemType = "part", localSources = 0, wirelessSources = 1 },
+			{ uuid = "mixed", searchTitle = "mixed", quantity = 6, stacks = 2,
+				itemType = "part", localSources = 1, wirelessSources = 1 }
+		}
+		local both = buildVisibleCatalog( sample, "", "NAME", "ALL", "BOTH" )
+		local localOnly = buildVisibleCatalog( sample, "", "NAME", "ALL", "LOCAL" )
+		local wirelessOnly = buildVisibleCatalog( sample, "", "NAME", "ALL", "WIRELESS" )
+		return #both == 3 and #localOnly == 2 and #wirelessOnly == 2 and
+			localOnly[1].item.uuid == "local" and localOnly[2].item.uuid == "mixed" and
+			wirelessOnly[1].item.uuid == "mixed" and wirelessOnly[2].item.uuid == "wireless",
+			"both=3, local=2, wireless=2 with mixed items in both focused views"
+	end )
+
+	protected( "explicit-local-wireless-moves", function()
+		local selected = { localQuantity = 11, wirelessQuantity = 13 }
+		local state = { localCollectContainers = 2, wirelessCollectContainers = 3 }
+		local toLocal = resolveOppositeMove( selected, "WIRELESS", state )
+		local toWireless = resolveOppositeMove( selected, "LOCAL", state )
+		local localOnly = resolveOppositeMove( { localQuantity = 7, wirelessQuantity = 0 }, "WIRELESS", state )
+		return toLocal and toLocal.destinationSide == "LOCAL" and toLocal.destinationCount == 2 and
+			toWireless and toWireless.destinationSide == "WIRELESS" and toWireless.destinationCount == 3 and
+			localOnly == nil,
+			"mixed items expose both explicit directions; unavailable source remains disabled"
 	end )
 
 	protected( "catalog-card-detail", function()
@@ -2799,7 +3184,7 @@ function NetworkStorageChest.cl_onTextEnter( self, _, text )
 end
 
 function NetworkStorageChest.cl_requestWithdrawal( self, action )
-	if not self.cl or self.cl.withdrawBusy or not self.cl.sessionToken then return end
+	if not self.cl or self.cl.withdrawBusy or self.cl.oppositeMoveBusy or not self.cl.sessionToken then return end
 	local selected = self.cl.selected and self.cl.catalog[self.cl.selected] or nil
 	local state = self.cl.catalogState or {}
 	if not selected or state.status ~= "READY" then return end
@@ -2815,6 +3200,56 @@ function NetworkStorageChest.cl_requestWithdrawal( self, action )
 		topologyGeneration = state.topologyGeneration,
 		contentGeneration = state.contentGeneration
 	} )
+end
+
+function NetworkStorageChest.cl_requestOppositeMove( self, sourceSide )
+	if not self.cl or self.cl.withdrawBusy or self.cl.oppositeMoveBusy or not self.cl.sessionToken then return end
+	local selected = self.cl.selected and self.cl.catalog[self.cl.selected] or nil
+	local move = self:cl_resolveOppositeMove( sourceSide )
+	if not selected or not move or move.destinationCount <= 0 then return end
+	self.cl.oppositeMoveBusy = true
+	self.cl.oppositeMoveRequest = { uuid = selected.uuid, sourceSide = move.sourceSide }
+	self.cl.withdrawStatus = localizedText( "moveVerifying" )
+	self:cl_refreshStatus()
+	self.cl.guiDirty = true
+	self.network:sendToServer( "sv_n_moveOppositeStack", {
+		token = self.cl.sessionToken, uuid = selected.uuid, sourceSide = move.sourceSide
+	} )
+end
+
+function NetworkStorageChest.cl_n_oppositeMoveProgress( self, data )
+	if not self.cl or type( data ) ~= "table" then return end
+	self.cl.oppositeMoveBusy = true
+	self.cl.withdrawStatus = localizedText( "moveRetrying" )
+	if self.cl.guiData then self:cl_refreshStatus(); self.cl.guiDirty = true end
+end
+
+function NetworkStorageChest.cl_n_oppositeMoveResult( self, data )
+	if not self.cl or type( data ) ~= "table" then return end
+	self.cl.oppositeMoveBusy = false
+	self.cl.oppositeMoveRequest = nil
+	local moved = tonumber( data.moved ) or 0
+	local destinationSide = data.sourceSide == "LOCAL" and localizedText( "remoteSource" )
+		or localizedText( "localSource" )
+	local messages = {
+		SUCCESS = localizedText( "moveSuccess", moved, destinationSide ),
+		NO_SOURCE_ROUTE = localizedText( "moveNoSource" ),
+		NO_OPPOSITE_ROUTE = localizedText( "moveNoRoute" ),
+		DESTINATIONS_FULL = localizedText( "moveFull" ),
+		ITEM_UNAVAILABLE = localizedText( "itemUnavailable" ),
+		ITEM_MOVED = localizedText( "moveChanged" ),
+		NETWORK_REFRESHING = localizedText( "moveRetrying" ),
+		NETWORK_OFFLINE = localizedText( "networkOffline" ),
+		STORAGE_BUSY = localizedText( "storageBusy" ),
+		ROUTE_UNAVAILABLE = localizedText( "routeUnavailable" ),
+		ITEM_IN_USE = localizedText( "itemInUse" ),
+		RATE_LIMITED = localizedText( "rateError" ),
+		SESSION_EXPIRED = localizedText( "sessionError" ),
+		INVALID_REQUEST = localizedText( "invalidError" )
+	}
+	self.cl.withdrawStatus = messages[data.status] or localizedText( "stopped" )
+	if data.status == "SESSION_EXPIRED" then self.cl.sessionToken = nil end
+	if self.cl.guiData then self:cl_refreshStatus(); self.cl.guiDirty = true end
 end
 
 function NetworkStorageChest.cl_applyCommittedWithdrawal( self, uuidString, moved, serverGeneration )
@@ -2901,17 +3336,16 @@ function NetworkStorageChest.cl_n_withdrawResult( self, data )
 end
 
 function NetworkStorageChest.cl_onControlClick( self, widgetName )
-	if widgetName == "ClearSearch" then
-		self.cl.search = ""
-		self.cl.selected = nil
-		self.cl.withdrawStatus = nil
-		findRequiredWidget( self.cl.guiData, "SearchInput" ).Caption = ""
-	elseif widgetName == "SortButton" then
+	if widgetName == "SortButton" then
 		self.cl.sortMode = self.cl.sortMode % #SORT_MODES + 1
 		self.cl.selected = nil
 		self.cl.withdrawStatus = nil
 	elseif widgetName == "TypeFilterButton" then
 		self.cl.typeFilter = self.cl.typeFilter % #ITEM_FILTERS + 1
+		self.cl.selected = nil
+		self.cl.withdrawStatus = nil
+	elseif widgetName == "SourceFilterButton" then
+		self.cl.sourceFilter = self.cl.sourceFilter % #SOURCE_FILTERS + 1
 		self.cl.selected = nil
 		self.cl.withdrawStatus = nil
 	elseif widgetName == "TakeOneButton" then
@@ -2922,6 +3356,12 @@ function NetworkStorageChest.cl_onControlClick( self, widgetName )
 		return
 	elseif widgetName == "TakeAllButton" then
 		self:cl_requestWithdrawal( "TAKE_ALL" )
+		return
+	elseif widgetName == "MoveToLocalButton" then
+		self:cl_requestOppositeMove( "WIRELESS" )
+		return
+	elseif widgetName == "MoveToWirelessButton" then
+		self:cl_requestOppositeMove( "LOCAL" )
 		return
 	elseif widgetName == "RoutingModeButton" then
 		if self.cl.legacyBuffer or self.cl.routingBusy or not self.cl.sessionToken then return end

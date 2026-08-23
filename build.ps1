@@ -46,6 +46,7 @@ $mainSources = @(
     "App\AssemblyInfo.cs",
     "Shared\ProductPaths.cs",
     "Shared\Models.cs",
+    "Shared\StackSizeModifierSettings.cs",
     "Shared\GameInstallLocator.cs",
     "Shared\PatchHelperProtocol.cs",
     "Shared\CompanionSecurity.cs",
@@ -85,6 +86,7 @@ $patchSources = @(
     "Shared\PatchHelperProtocol.cs",
     "Shared\CompanionSecurity.cs",
     "Shared\Models.cs",
+    "Shared\StackSizeModifierSettings.cs",
     "Patching\GamePatchService.cs",
     "Patching\NoclipAssetSupport.cs",
     "Patching\RevivalBuffPatchService.cs",
@@ -100,6 +102,7 @@ $patchSources = @(
     "Patching\WirelessVacuumPipePatchService.cs",
     "Patching\NetworkStorageChestPatchService.cs",
     "Patching\TreeSaplingsPatchService.cs",
+    "Patching\StackSizeModifierPatchService.cs",
     "Patching\GameplayModsBatchCoordinator.cs",
     "Patching\AdaptivePatchSupport.cs"
 ) | ForEach-Object { Get-SourcePath $_ }
@@ -108,6 +111,7 @@ $noclipModule = Get-SourcePath "Patching\Scripts\ScrapLabNoclip.lua"
 $noclipInputTool = Get-SourcePath "Patching\Scripts\ScrapLabNoclipInputTool.lua"
 $raidDetectorScript = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetector.lua"
 $raidDetectorLegacyScript = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetectorLegacyV1.lua"
+$raidDetectorPreviousScript = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetectorLegacyV2.lua"
 $raidDetectorShape = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetector.shapeset"
 $raidDetectorIcon = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetectorIcon.png"
 $raidDetectorLegacyIcon = Get-SourcePath "Patching\Parts\RaidDetector\RaidDetectorIconLegacyOpaque.png"
@@ -144,6 +148,7 @@ $treeSaplingPotCollision = Get-SourcePath "Patching\Parts\TreeSaplings\TreeSapli
 $treeSaplingLocalization = Get-SourcePath "Patching\Parts\TreeSaplings\TreeSaplings.localization.json"
 $treeSaplingSmallIcon = Get-SourcePath "Patching\Parts\TreeSaplings\SmallTreeSaplingIcon.png"
 $treeSaplingMediumIcon = Get-SourcePath "Patching\Parts\TreeSaplings\MediumTreeSaplingIcon.png"
+$treeSaplingPineIcon = Get-SourcePath "Patching\Parts\TreeSaplings\PineTreeSaplingIcon.png"
 $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSaplingIcon.png"
 
 & $compiler `
@@ -157,6 +162,7 @@ $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSap
     "/resource:$noclipInputTool,RaidRescue.ScrapLabNoclipInputTool.lua" `
     "/resource:$raidDetectorScript,RaidRescue.Parts.RaidDetector.RaidDetector.lua" `
     "/resource:$raidDetectorLegacyScript,RaidRescue.Parts.RaidDetector.RaidDetectorLegacyV1.lua" `
+    "/resource:$raidDetectorPreviousScript,RaidRescue.Parts.RaidDetector.RaidDetectorLegacyV2.lua" `
     "/resource:$raidDetectorShape,RaidRescue.Parts.RaidDetector.RaidDetector.shapeset" `
     "/resource:$raidDetectorIcon,RaidRescue.Parts.RaidDetector.RaidDetectorIcon.png" `
     "/resource:$raidDetectorLegacyIcon,RaidRescue.Parts.RaidDetector.RaidDetectorIconLegacyOpaque.png" `
@@ -193,6 +199,7 @@ $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSap
     "/resource:$treeSaplingLocalization,RaidRescue.Parts.TreeSaplings.TreeSaplings.localization.json" `
     "/resource:$treeSaplingSmallIcon,RaidRescue.Parts.TreeSaplings.SmallTreeSaplingIcon.png" `
     "/resource:$treeSaplingMediumIcon,RaidRescue.Parts.TreeSaplings.MediumTreeSaplingIcon.png" `
+    "/resource:$treeSaplingPineIcon,RaidRescue.Parts.TreeSaplings.PineTreeSaplingIcon.png" `
     "/resource:$treeSaplingLargeIcon,RaidRescue.Parts.TreeSaplings.LargeTreeSaplingIcon.png" `
     "/out:$output\ScrapLab.PatchHelper.exe" `
     /reference:System.Windows.Forms.dll `
@@ -263,7 +270,7 @@ foreach ($name in $builtFiles) {
     Write-Host "Built $($file.FullName) ($($file.Length) bytes)"
 }
 
-$version = "2.11.1"
+$version = "2.12.0"
 $releaseRoot = Join-Path $root "release"
 $bundle = Join-Path $releaseRoot "ScrapLab-$version"
 New-Item -ItemType Directory -Path $bundle -Force | Out-Null

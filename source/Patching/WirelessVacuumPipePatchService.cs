@@ -1032,7 +1032,8 @@ namespace RaidRescue
                 DisplayName = display,
                 ResourceName = resource,
                 Path = Path.Combine(gamePath, relative),
-                Bytes = GetResource(resource)
+                Bytes = StackSizeModifierPatchService.ComposeOwnedShapeBytes(
+                    relative, GetResource(resource))
             };
             owned.Missing = !File.Exists(owned.Path);
             owned.Exact = !owned.Missing && BytesEqual(

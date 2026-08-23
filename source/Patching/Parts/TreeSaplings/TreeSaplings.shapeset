@@ -62,6 +62,36 @@
 			"uuid" : "33511c78-354b-4a60-af6b-778c427c47d5"
 		},
 		{
+			"autoTool" : "87011d04-4da2-4501-97ee-603f67c95686",
+			"color" : "3f8f54",
+			"consumable" : true,
+			"cylinder" : { "axis" : "Y", "depth" : 6, "diameter" : 2, "margin" : 0.5 },
+			"destroyEffect" : "Destruction - plants_plants",
+			"flammable" : true,
+			"itemStack" : {},
+			"name" : "obj_scraplab_tree_sapling_pine",
+			"physicsMaterial" : "Grass",
+			"ratings" : { "buoyancy" : 2, "density" : 4, "durability" : 1, "friction" : 5 },
+			"renderable" : {
+				"lodList" : [ {
+					"mesh" : "$GAME_DATA/Objects/Mesh/plants/obj_plants_poleplant.fbx",
+					"subMeshList" : [ {
+						"material" : "DifAsgNorAlphaFlip",
+						"textureList" : [
+							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_dif.tga",
+							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_asg.tga",
+							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_nor.tga"
+						]
+					} ]
+				} ]
+			},
+			"restrictions" : { "paintable" : false },
+			"rotationSet" : "PropY",
+			"stackSize" : 20,
+			"sticky" : "-Y",
+			"uuid" : "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2"
+		},
+		{
 			"autoTool" : "96d39491-1209-40a9-b97c-3eed67861076",
 			"color" : "df7f00",
 			"consumable" : true,

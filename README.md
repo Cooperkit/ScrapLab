@@ -47,7 +47,7 @@ creations, buildings, and unrelated world objects alone.
 ## Download
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
-2. Download `ScrapLab-2.11.1.zip` or the newest complete ZIP.
+2. Download `ScrapLab-2.12.0.zip` or the newest complete ZIP.
 3. Extract the ZIP into its own folder.
 4. Keep these three files together:
    - `ScrapLab.exe`
@@ -193,22 +193,24 @@ The compact **All Mods** switch beside the Patch Catalog search installs every
 currently compatible gameplay mod with one administrator approval. Its mixed
 state means a compatible mod is missing or has an update ready; blocked mods
 are shown as skipped instead of preventing the rest of the batch. Developer
-Commands are always manual and are never changed by **All Mods**. Bulk removal
-uses one combined custom-part warning, preserves Developer Commands, leaves the
-Patch Bay armed, and stops before later removals if any mod cannot be restored.
+Commands and Stack Size Modifier are always manual and are never changed by
+**All Mods**. Bulk removal uses one combined custom-part warning, preserves both
+manual mods, leaves the Patch Bay armed, and stops before later removals if any
+mod cannot be restored.
 
 | Mod | Effect |
 | --- | --- |
-| **Developer Commands** | Enables `/fly`, `/spawntree`, `/unlimited`, and other dev commands with configurable access. |
+| **Developer Commands** | Enables `/fly`, `/spawntree`, `/growalltree`, `/unlimited`, and other dev commands with configurable access. |
+| **Stack Size Modifier** | Independently scales Blocks, Interactives, Parts, and Consumables from 1x–20x across Data, Survival, and installed ScrapLab items. |
 | **Resource Locator Dots** | Shows Connect Tool dots on refinable resource cores. |
 | **Full-Speed Carrying** | Restores normal movement and sprinting while carrying. |
 | **Better Engines** | Boosts engine power and top-tier fuel efficiency. |
 | **Better Freezer & Beehive** | Adds freezer water input, larger storage, and 4x production. |
 | **Better Plasma Drills** | Adds levels 4–5 with stronger, faster, longer-range drilling. |
 | **Raid Detector** | Adds a trader-bought 256-meter raid logic sensor. |
-| **Tree Saplings** | Adds plantable Small, Medium, and Large native-tree saplings. |
+| **Tree Saplings** | Adds plantable Small, Medium Leafy, Pine, and Large native-tree saplings with visible growth. |
 | **Wireless Vacuum Pipe** | Links same-color pipe systems, including across worlds. |
-| **Network Storage Chest** | Browses network storage and routes deposits in Smart or Nearest mode. |
+| **Network Storage Chest** | Browses local/wireless storage, routes deposits, and sends selected stacks between both sides. |
 | **Revival Buff Recovery** | Restores food buffs after a Revival Baguette revive. |
 | **Chemical Fertilizer Splash** | Makes chemical projectiles fertilize crops, grow beds, and registered ScrapLab plants. |
 | **Dual-Fluid Water Cannon** | Fires connected water and chemical together on a logic pulse. |
@@ -218,18 +220,43 @@ rolls back failed changes. Active uninstall state is stored separately from
 timestamped recovery history, so deleting old **Game Backups** cannot change
 whether a mod is installed or installable. Recovery retention is bounded.
 
+Stack Size Modifier treats an item without a `stackSize` field as vanilla
+`1`, adds the required field while installed, and removes that added field on
+uninstall. Existing values are multiplied from their original baseline—never
+from an already multiplied value—and the engine-safe result is capped at
+65,535. Its scanner follows the registered shape sets in both
+`Data/Objects/Database/shapesets.json` and
+`Survival/Objects/Database/shapesets.json`, including installed ScrapLab custom
+items. Saving Options does not touch the game; install or **Update** applies the
+profile. Before lowering a profile or removing the mod, split every oversized
+stack in inventories, hotbars, chests, machines, and creations so it fits the
+new limits.
+
 ### Custom parts
 
 - **Raid Detector** — UUID `a638a8aa-6f4f-41c2-9e31-702687066092`. Costs four
   Caged Farmers at the Hideout Trader and outputs logic while a scheduled or
-  active raid is within 256 meters.
-- **Tree Saplings** — three 20-stack items grow into random native trees in
-  5/7/10 minutes. Fertilizer runs remaining growth at 2.5× speed; E safely
+  active raid is within 256 meters. Its synchronized Boolean and numeric output
+  powers engines, controllers, and other native logic consumers together.
+- **Tree Saplings** — four 20-stack items grow into matching native tree
+  families. Small takes 5 minutes, Medium Leafy and Pine take 7, and Large
+  takes 10. Fertilizer runs remaining growth at 2.5× speed; E safely
   uproots a pot. Their Tool Forge-generated held mesh uses a Clay-compatible
   skinned DAE, the complete vanilla Clay/Bucket first- and third-person
   animation family, and a size-specific green, yellow, or orange runtime tint.
-  Native crowns have a 50% chance to drop the matching size, and the Hideout
-  sells five for one, two, or three Caged Farmers. Remove all sapling items and
+  Each of the 12 native leaf-bearing crowns makes one fair drop calculation;
+  the three medium spruce crowns produce Pine Saplings while the three leafy
+  crowns produce Medium Saplings. Normal falls have an 80% chance
+  regardless of its visible leaf-cluster count. Normal falls have an 80% chance
+  for one matching sapling; player-hammer falls guarantee it. Successful drops
+  have a 25% chance for a second sapling, then a 10% chance for a third. The
+  planted visuals expand smoothly to size-specific mature targets: Small 2x,
+  Medium and Pine 3x, and Large 4x the former final pot size. This is visual only; the
+  interaction collision and tree-clearance rules remain unchanged. With both
+  updated mods installed, `/growalltree` instantly matures every loaded pot in
+  the requesting player's current world while obstructed pots safely wait. The
+  Hideout sells five Small for one Carrot, five Medium or Pine for two Beetroots,
+  and five Large for two Bananas plus one Caged Farmer. Remove all sapling items and
   planted pots before disabling; fully grown native trees remain safe. Existing
   Chemical Fertilizer Splash installs expose a one-click registry update so
   chemical impacts can fertilize saplings without treating them as watered crops.
@@ -261,14 +288,27 @@ whether a mod is installed or installable. Recovery retention is bounded.
 - **Network Storage Chest** — UUID `bc7576a7-f226-459a-883c-e8460e955d63`.
   Craft one from a piped Small Chest, ten Component Kits, and twenty Circuit
   Boards. Browse connected storage with search, native colored-type filters,
-  and deterministic type/name sorting, then route its three-slot tray with
+  a Both/Local/Wireless source filter, and deterministic type/name sorting,
+  then route its three-slot tray with
   **Smart Sort** or **Nearest Empty**. Wireless Vacuum Pipe support is optional,
-  and connected players deposit through host-authoritative transactions. Busy
-  Craftbots and pumps are indexed in the background: unchanged scans are not
+  and connected players deposit through host-authoritative transactions.
+  Clicking a player-inventory card stages that card's complete current stack,
+  capped by the available tray capacity. The server re-reads the authoritative
+  slot before committing the transfer.
+  Busy Craftbots and pumps are indexed in the background: unchanged scans are not
   redrawn and changed totals are coalesced. Withdrawals prefer fuller local
   source stacks and commit against exact live slots, so unrelated changes in the
   same chest do not cancel the request. Short item, route, or transaction races
   retry safely under the original click without duplicating or losing items.
+  Two explicit **To Local** and **To Wireless** actions move up to one selected
+  stack directly between storage sides. Mixed items enable both actions; the
+  source filter remains display-only, and wireless partial stacks may be
+  combined across same-world and cross-world routes. Smart Sort selects the
+  best eligible destination across those routes.
+  Live card quantities update in place after
+  withdrawals, crafting, pumps, and local/wireless transfers; the bounded
+  revision scanner avoids full-grid redraws and ignores unrelated Wireless
+  Manager generation churn.
 
 ScrapLab's Craftbot recipes are grouped immediately after the ordinary Vacuum
 Pipe recipe instead of being appended to the bottom. Raid Detector and Tree
@@ -291,8 +331,10 @@ All custom icons share the verified **ScrapLab Icon Pack**.
   with greater speed, range, radius, battery capacity, and unit damage.
 - **Developer Commands** includes `/fly`; flight and damage protection apply
   only to the player who enabled it. The prototype
-  `/spawntree [random|small|medium|large]` places one native tree on the aimed
-  terrain. Use Every Player access only with people you trust.
+  `/spawntree [random|small|medium|pine|large]` places one native tree on the aimed
+  terrain. `/growalltree` finishes every loaded planted sapling in the current
+  world without bypassing growth-clearance checks. Use Every Player access only
+  with people you trust.
 
 > **Advanced drill warning:** remove or downgrade every level-4/5 drill before
 > disabling the mod or verifying game files.
@@ -355,7 +397,7 @@ The build uses the .NET Framework compiler included with Windows and produces:
 dist\ScrapLab.exe
 dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
-release\ScrapLab-2.11.1.zip
+release\ScrapLab-2.12.0.zip
 ```
 
 No runtime dependency download is required. To Authenticode-sign a release,

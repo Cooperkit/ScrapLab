@@ -34,6 +34,15 @@ local Config = {
 		color = sm.color.new( 0xe2db13ff ),
 		label = "MEDIUM"
 	},
+	pine = {
+		item = sm.uuid.new( "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2" ),
+		harvestable = sm.uuid.new( "1b792ffe-fe93-4cb8-bcee-2bd0390db8cb" ),
+		spacingRadius = 1.0,
+		height = 20.0,
+		scale = 1.0,
+		color = sm.color.new( 0x3f8f54ff ),
+		label = "PINE"
+	},
 	large = {
 		item = sm.uuid.new( "c9413781-5a0e-4025-a2cb-bc2090803e50" ),
 		harvestable = sm.uuid.new( "e5e3d28f-bdff-4862-92b9-7fc9ce688643" ),
@@ -48,6 +57,7 @@ local Config = {
 local SaplingHarvestables = {
 	["26427da8-4848-4f18-9786-2f75db6fd772"] = 0.75,
 	["99a01345-f1e6-404e-b669-7e6d805bae3a"] = 1.0,
+	["1b792ffe-fe93-4cb8-bcee-2bd0390db8cb"] = 1.0,
 	["e5e3d28f-bdff-4862-92b9-7fc9ce688643"] = 1.25
 }
 
@@ -377,6 +387,10 @@ function TreeSaplingSmallTool.server_onCreate( self ) self.svConfig = Config.sma
 TreeSaplingMediumTool = class( TreeSaplingToolBase )
 function TreeSaplingMediumTool.client_onCreate( self ) self:cl_initialize( "medium" ) end
 function TreeSaplingMediumTool.server_onCreate( self ) self.svConfig = Config.medium end
+
+TreeSaplingPineTool = class( TreeSaplingToolBase )
+function TreeSaplingPineTool.client_onCreate( self ) self:cl_initialize( "pine" ) end
+function TreeSaplingPineTool.server_onCreate( self ) self.svConfig = Config.pine end
 
 TreeSaplingLargeTool = class( TreeSaplingToolBase )
 function TreeSaplingLargeTool.client_onCreate( self ) self:cl_initialize( "large" ) end
