@@ -543,6 +543,17 @@ button{font:inherit}
 .command-access-ack input:checked+.command-access-box:after{content:'\2713';position:absolute;left:3px;top:-1px;color:#fff4d8;font:bold 15px/20px Arial}
 .developer-command-modal .hotfix-confirm:disabled{cursor:not-allowed;color:#8d8581;border-color:#5d5552;background:#353535;box-shadow:inset 0 1px #555,0 3px 0 #171717;text-shadow:none;opacity:.65}
 .developer-command-modal .hotfix-confirm:disabled:before,.developer-command-modal .hotfix-confirm:disabled span{display:none}
+.stack-size-modal{z-index:176}.stack-size-modal .hotfix-dialog{width:700px;border-color:#59bad2;box-shadow:inset 0 0 0 2px #214e59,0 22px 70px #000}
+.stack-size-modal .hotfix-head{background:linear-gradient(90deg,#173b46,#292b2c 58%,#403515)}.stack-size-modal .hotfix-title strong{color:#76d8ed}
+.stack-size-modal .hotfix-alert:before{background:#102f38;border-color:#69d1e8;box-shadow:0 0 0 2px #071719,0 0 15px rgba(105,209,232,.35)}
+.stack-size-mode{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:11px 13px;background:#192225;border:1px solid #45636b;border-radius:4px 13px 4px 13px;box-shadow:inset 0 1px #2e4146}
+.stack-size-mode-copy{min-width:0;padding-right:16px}.stack-size-mode-copy strong{display:block;color:#f3f5f1;font:11px Shentox,""Arial Black"",sans-serif;letter-spacing:.55px}.stack-size-mode-copy span{display:block;margin-top:4px;color:#91b9c2;font-size:10px;line-height:1.4}
+.stack-size-control{display:flex;align-items:center;min-height:56px;padding:9px 11px;background:#1a1d1e;border:1px solid #445052;border-radius:3px 11px 3px 11px;transition:opacity .18s,border-color .18s,background .18s}
+.stack-size-control.disabled{opacity:.38;background:#17191a;border-color:#34393a}.stack-size-control-copy{flex:1;min-width:0;padding-right:10px}.stack-size-control-copy strong{display:block;color:#edf1ef;font:10px Shentox,""Arial Black"",sans-serif;letter-spacing:.45px}.stack-size-control-copy span{display:block;margin-top:3px;color:#829a9f;font-size:9px;line-height:1.35}
+.stack-size-global{margin-bottom:9px;border-color:#527985;background:linear-gradient(110deg,#17292e,#1a1d1e 72%)}.stack-size-grid{display:flex;flex-wrap:wrap;margin:-4px}.stack-size-grid .stack-size-control{width:calc(50% - 8px);margin:4px}
+.stack-size-stepper{display:flex;align-items:center;flex:0 0 auto}.stack-size-stepper button{width:27px;height:28px;padding:0;color:#8fdaea;background:#202a2d;border:1px solid #4c6b72;cursor:pointer;font:bold 16px/24px Arial}.stack-size-stepper button:first-child{border-radius:4px 0 0 9px}.stack-size-stepper button:last-child{border-radius:0 9px 4px 0}.stack-size-stepper button:hover{color:#fff;background:#2a4650;border-color:#75cfe5}.stack-size-stepper button:disabled{cursor:not-allowed;opacity:.4}
+.stack-size-stepper input{width:48px;height:28px;margin:0;padding:0 3px;color:#fff5b0;background:#0f1415;border:1px solid #5a747a;border-left:0;border-right:0;text-align:center;font:13px Shentox,""Arial Black"",sans-serif;outline:0}.stack-size-stepper input:focus{color:#fff;border-color:#75d3e8;box-shadow:inset 0 0 7px rgba(78,190,216,.24)}.stack-size-stepper input:disabled{color:#687174;background:#141718}
+.stack-size-times{margin-left:5px;color:#6fcce3;font:9px Shentox,""Arial Narrow"",sans-serif}.stack-size-warning{margin-top:10px}.stack-size-modal .hotfix-confirm{min-width:205px}.stack-size-modal .hotfix-confirm:disabled{cursor:not-allowed;color:#788184;border-color:#4b5658;background:#303536;box-shadow:inset 0 1px #4b5254,0 3px 0 #141617;text-shadow:none;opacity:.62}.stack-size-modal .hotfix-confirm:disabled:before,.stack-size-modal .hotfix-confirm:disabled span{display:none}
 .cannon-danger-modal{z-index:180}
 .cannon-danger-modal .hotfix-dialog{width:690px;border-color:#ff4f2c;box-shadow:inset 0 0 0 2px #681d12,0 22px 75px #000,0 0 30px rgba(255,64,30,.18)}
 .cannon-danger-modal .hotfix-title strong{color:#ff7654}
@@ -943,7 +954,7 @@ button{font:inherit}
         </svg>
       </div>
       <div class=""secret-mods-heading""><strong id=""secretModsTitle"">SUPER SECRET MODS</strong><span>EXPERIMENTAL PATCH BAY · AUTHORIZED MECHANICS ONLY</span></div>
-      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 12 AVAILABLE</div>
+      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 14 AVAILABLE</div>
       <button type=""button"" class=""secret-mods-close"" aria-label=""Return to World Lab"" onclick=""closeSecretMods()"">WORLD LAB</button>
     </div>
     <div class=""secret-mods-body"">
@@ -975,7 +986,7 @@ button{font:inherit}
         </aside>
         <section class=""secret-catalog"">
       <div class=""secret-mods-catalog-head"">
-        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 12 AVAILABLE</span></div>
+        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 14 AVAILABLE</span></div>
         <div class=""secret-catalog-tools"">
           <button type=""button"" class=""secret-all-switch"" id=""allGameplayModsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Enable all compatible gameplay mods"" onclick=""toggleAllGameplayMods()""><span class=""secret-all-label"">ALL MODS</span><span class=""secret-all-track""><i></i></span><b class=""secret-all-skipped"" id=""allGameplayModsSkipped""></b></button>
           <div class=""secret-mod-search""><input type=""text"" id=""secretModSearch"" aria-label=""Filter secret mods"" placeholder=""SEARCH PATCH CATALOG..."" onkeyup=""filterSecretMods()"" /></div>
@@ -991,6 +1002,10 @@ button{font:inherit}
               <span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span>
             </button>
           </div>
+        </div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""customStackSizesRow"" data-category=""logistics survival"" data-search=""custom stack sizes inventory multiplier blocks wedges interactives parts consumables logistics creative survival challenge quality life"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">INVENTORY &middot; LOGISTICS &middot; QUALITY OF LIFE</span><strong>CUSTOM STACK SIZES</strong><span>Multiply vanilla item stacks across Creative, Survival, and Challenge, or tune blocks (including wedges), interactives, parts, and consumables separately. Tools stay unchanged.</span><em id=""customStackSizesState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""customStackSizesReason""></span></div>
+          <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""customStackSizesUpdate"" aria-label=""Update Custom Stack Sizes"" onclick=""updateCustomStackSizesMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-mod-options"" id=""customStackSizesOptions"" aria-label=""Open Custom Stack Sizes options"" onclick=""openCustomStackSizeOptions()"" disabled=""disabled"">OPTIONS</button><button type=""button"" class=""secret-switch"" id=""customStackSizesSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Custom Stack Sizes"" onclick=""toggleCustomStackSizesMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""resourceLocatorRow"" data-category=""mining"" data-search=""resource locator dots haybot spine wood stone metal connect tool utility"">
           <div class=""secret-mod-copy""><span class=""secret-mod-tag"">UTILITY &middot; CONNECT TOOL</span><strong>RESOURCE LOCATOR DOTS</strong><span id=""resourceLocatorDescription"">Reveal haybot spines and refineable resource cores with an inactive Connect Tool output.</span><em id=""resourceLocatorState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""resourceLocatorReason""></span></div>
@@ -1244,6 +1259,26 @@ button{font:inherit}
   </div>
 </div>
 
+<div class=""hotfix-modal developer-command-modal stack-size-modal"" id=""customStackSizeModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""customStackSizeTitle"" onclick=""customStackSizeBackdropClick(event)"">
+  <div class=""hotfix-dialog"">
+    <div class=""hotfix-hazard""></div>
+    <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""customStackSizeTitle"">CUSTOM STACK SIZE OPTIONS</strong><span>VANILLA ITEMS &middot; 1&times; TO 20&times; MULTIPLIERS</span></div></div>
+    <div class=""hotfix-body"">
+      <p class=""hotfix-intro"">Choose one multiplier for every vanilla item category across Creative, Survival, and Challenge, or unlock separate values. Values multiply the true vanilla limit, including implicit 5-stack parts and 500-stack blocks; wedges follow their associated block. Tools and ScrapLab custom items are never changed.</p>
+      <div class=""stack-size-mode""><div class=""stack-size-mode-copy""><strong>SEPARATE CATEGORY SIZES</strong><span>Off uses the Global multiplier. On unlocks a multiplier for each category.</span></div><button type=""button"" class=""secret-switch"" id=""stackSeparateSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Use separate category multipliers"" onclick=""toggleSeparateStackSizes()""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
+      <div class=""stack-size-control stack-size-global"" id=""stackGlobalControl""><div class=""stack-size-control-copy""><strong>GLOBAL MULTIPLIER</strong><span>Changing this value copies it to all four categories.</span></div><div class=""stack-size-stepper""><button type=""button"" id=""stackGlobalMinus"" onclick=""stepStackMultiplier('global',-1)"">&minus;</button><input id=""stackGlobalValue"" type=""number"" min=""1"" max=""20"" value=""5"" onchange=""editStackMultiplier('global',this.value)"" onkeyup=""editStackMultiplier('global',this.value)"" /><button type=""button"" id=""stackGlobalPlus"" onclick=""stepStackMultiplier('global',1)"">+</button><span class=""stack-size-times"">&times;</span></div></div>
+      <div class=""stack-size-grid"">
+        <div class=""stack-size-control disabled"" id=""stackBlocksControl""><div class=""stack-size-control-copy""><strong>BLOCKS</strong><span>Building blocks and wedges.</span></div><div class=""stack-size-stepper""><button type=""button"" id=""stackBlocksMinus"" onclick=""stepStackMultiplier('blocks',-1)"">&minus;</button><input id=""stackBlocksValue"" type=""number"" min=""1"" max=""20"" value=""5"" onchange=""editStackMultiplier('blocks',this.value)"" onkeyup=""editStackMultiplier('blocks',this.value)"" /><button type=""button"" id=""stackBlocksPlus"" onclick=""stepStackMultiplier('blocks',1)"">+</button><span class=""stack-size-times"">&times;</span></div></div>
+        <div class=""stack-size-control disabled"" id=""stackInteractivesControl""><div class=""stack-size-control-copy""><strong>INTERACTIVES</strong><span>Machines, seats, lights, containers, and fittings.</span></div><div class=""stack-size-stepper""><button type=""button"" id=""stackInteractivesMinus"" onclick=""stepStackMultiplier('interactives',-1)"">&minus;</button><input id=""stackInteractivesValue"" type=""number"" min=""1"" max=""20"" value=""5"" onchange=""editStackMultiplier('interactives',this.value)"" onkeyup=""editStackMultiplier('interactives',this.value)"" /><button type=""button"" id=""stackInteractivesPlus"" onclick=""stepStackMultiplier('interactives',1)"">+</button><span class=""stack-size-times"">&times;</span></div></div>
+        <div class=""stack-size-control disabled"" id=""stackPartsControl""><div class=""stack-size-control-copy""><strong>PARTS</strong><span>Resources, components, decorations, and other parts.</span></div><div class=""stack-size-stepper""><button type=""button"" id=""stackPartsMinus"" onclick=""stepStackMultiplier('parts',-1)"">&minus;</button><input id=""stackPartsValue"" type=""number"" min=""1"" max=""20"" value=""5"" onchange=""editStackMultiplier('parts',this.value)"" onkeyup=""editStackMultiplier('parts',this.value)"" /><button type=""button"" id=""stackPartsPlus"" onclick=""stepStackMultiplier('parts',1)"">+</button><span class=""stack-size-times"">&times;</span></div></div>
+        <div class=""stack-size-control disabled"" id=""stackConsumablesControl""><div class=""stack-size-control-copy""><strong>CONSUMABLES</strong><span>Food, fertilizer, seeds, and plantable items.</span></div><div class=""stack-size-stepper""><button type=""button"" id=""stackConsumablesMinus"" onclick=""stepStackMultiplier('consumables',-1)"">&minus;</button><input id=""stackConsumablesValue"" type=""number"" min=""1"" max=""20"" value=""5"" onchange=""editStackMultiplier('consumables',this.value)"" onkeyup=""editStackMultiplier('consumables',this.value)"" /><button type=""button"" id=""stackConsumablesPlus"" onclick=""stepStackMultiplier('consumables',1)"">+</button><span class=""stack-size-times"">&times;</span></div></div>
+      </div>
+      <div class=""hotfix-stop stack-size-warning"" id=""stackSizeDecreaseWarning"" style=""display:none"">LOWERING A MULTIPLIER CAN LEAVE EXISTING INVENTORY SLOTS ABOVE THEIR NEW LIMIT UNTIL THOSE ITEMS ARE MOVED, SPLIT, OR CONSUMED.</div>
+    </div>
+    <div class=""hotfix-foot""><div class=""hotfix-foot-note"" id=""customStackSizeFootNote"">Close Scrap Mechanic before applying stack multipliers.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeCustomStackSizeOptions()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""customStackSizeConfirmButton"" onclick=""applyCustomStackSizeOptions()""><span>!</span>INSTALL STACK SIZES</button></div></div>
+  </div>
+</div>
+
 <div class=""hotfix-modal dependency-modal"" id=""dependencyModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""dependencyTitle"" onclick=""dependencyBackdropClick(event)"">
   <div class=""hotfix-dialog"">
     <div class=""hotfix-hazard""></div>
@@ -1359,7 +1394,7 @@ button{font:inherit}
         <div class=""help-grid"">
           <div class=""help-item""><b>ADAPTIVE GAME UPDATES</b><p>After Steam installs a new build, secret-mod switches turn off until you intentionally re-enable them. If the protected code is still exact, ScrapLab safely refreshes the generated script cache without rewriting unchanged Lua.</p></div>
           <div class=""help-item""><b>ALL MODS CONTROL</b><p>The compact three-state switch beside catalog search installs or updates every compatible gameplay mod with one administrator approval. Mixed means compatible work remains; the skipped badge counts blocked mods without stopping safe independent patches.</p></div>
-          <div class=""help-item""><b>DEVELOPER COMMANDS STAY MANUAL</b><p>All Mods never installs, updates, removes, or changes Developer Commands access. Bulk removal leaves the Patch Bay armed, uses one combined custom-part acknowledgement, and stops before later removals if any restoration fails.</p></div>
+          <div class=""help-item""><b>DEVELOPER COMMANDS STAY MANUAL</b><p>All Mods never installs, updates, removes, or changes Developer Commands access. Bulk removal leaves the Patch Bay armed, uses one combined safety acknowledgement for custom parts and reduced stack limits, and stops before later removals if any restoration fails.</p></div>
           <div class=""help-item""><b>PROTECTED CODE</b><p>Formatting or comments inside required code block the patch. Unrelated updated code elsewhere is preserved. The normal cumulative raid/fertilizer hotfix remains strictly version-locked.</p></div>
           <div class=""help-item""><b>HYBRID RESTORATION</b><p>Unchanged adaptive installs restore their exact pre-install bytes. If unrelated edits were added later, ScrapLab removes only its intact snippets. Edited, duplicated, or partial patch snippets block removal safely.</p></div>
           <div class=""help-item""><b>HOTFIX INDEPENDENCE</b><p>Chemical Fertilizer removal restores the exact state from before that mod. If the separate cumulative fertilizer hotfix was installed, that normal hotfix remains installed.</p></div>
@@ -1791,6 +1826,14 @@ var secretDeveloperCommandsCanApply=true;
 var secretDeveloperCommandsReason='';
 var secretDeveloperCommandsMode='host';
 var developerCommandDraftMode='host';
+var secretCustomStackSizesInstalled=false;
+var secretCustomStackSizesNeedsUpdate=false;
+var secretCustomStackSizesError='';
+var secretCustomStackSizesCompatibility='';
+var secretCustomStackSizesCanApply=true;
+var secretCustomStackSizesReason='';
+var secretCustomStackSettings={separate:false,global:5,blocks:5,interactives:5,parts:5,consumables:5};
+var customStackDraft={separate:false,global:5,blocks:5,interactives:5,parts:5,consumables:5};
 var secretChemicalFertilizerInstalled=false;
 var secretChemicalFertilizerNeedsUpdate=false;
 var secretChemicalFertilizerCompatibility='';
@@ -1875,6 +1918,21 @@ function beginGamePatchOperation(action,enabled,mode,completed,errorMessage){
  pendingGamePatchOperation={id:requestId,completed:completed,error:errorMessage||'The patch helper did not return a result.'};
  var started=false;
  try{started=!!window.external.BeginGamePatchOperation(action,!!enabled,mode||'',requestId);}catch(e){}
+ if(!started){
+  var pending=pendingGamePatchOperation;pendingGamePatchOperation=null;
+  window.setTimeout(function(){pending.completed({Success:false,Error:pending.error});},0);
+  return false;
+ }
+ return true;
+}
+function beginCustomStackSizeOperation(enabled,settings,completed,errorMessage){
+ if(pendingGamePatchOperation)return false;
+ gamePatchRequestCounter++;
+ var requestId=String(gamePatchRequestCounter);
+ pendingGamePatchOperation={id:requestId,completed:completed,error:errorMessage||'The stack-size patch helper did not return a result.'};
+ var payload={SeparateCategories:!!settings.separate,GlobalMultiplier:settings.global,BlockMultiplier:settings.blocks,InteractiveMultiplier:settings.interactives,PartMultiplier:settings.parts,ConsumableMultiplier:settings.consumables};
+ var started=false;
+ try{started=!!window.external.BeginCustomStackSizeOperation(!!enabled,JSON.stringify(payload),requestId);}catch(e){}
  if(!started){
   var pending=pendingGamePatchOperation;pendingGamePatchOperation=null;
   window.setTimeout(function(){pending.completed({Success:false,Error:pending.error});},0);
@@ -2136,6 +2194,10 @@ function captureSecretCompatibility(kind,data){
   secretDeveloperCommandsCompatibility=state;
   secretDeveloperCommandsCanApply=canApply;
   secretDeveloperCommandsReason=reason;
+ }else if(kind==='stackSizes'){
+  secretCustomStackSizesCompatibility=state;
+  secretCustomStackSizesCanApply=canApply;
+  secretCustomStackSizesReason=reason;
  }else if(kind==='chemical'){
   secretChemicalFertilizerCompatibility=state;
   secretChemicalFertilizerCanApply=canApply;
@@ -2345,6 +2407,27 @@ function loadSecretModsState(){
   showSecretModFeedback('Could not read the host developer-command state.','bad');
  }
  try{
+  var stackSizeData=parseResult(window.external.GetCustomStackSizesModStatus());
+  if(stackSizeData.Success){
+   secretCustomStackSizesInstalled=!!stackSizeData.Installed;
+   secretCustomStackSizesNeedsUpdate=!!stackSizeData.NeedsUpdate;
+   secretCustomStackSizesError='';
+   secretCustomStackSettings=stackSettingsFromResult(stackSizeData.StackSettings);
+   captureSecretCompatibility('stackSizes',stackSizeData);
+   installedSecretMod=installedSecretMod||secretCustomStackSizesInstalled;
+  }else{
+   secretCustomStackSizesError=stackSizeData.Error||'Could not read the Custom Stack Sizes state.';
+   secretCustomStackSizesCanApply=false;
+   secretCustomStackSizesReason=secretCustomStackSizesError;
+   showSecretModFeedback(secretCustomStackSizesError,'bad');
+  }
+ }catch(e){
+  secretCustomStackSizesError='Could not read the Custom Stack Sizes state.';
+  secretCustomStackSizesCanApply=false;
+  secretCustomStackSizesReason=secretCustomStackSizesError;
+  showSecretModFeedback(secretCustomStackSizesError,'bad');
+ }
+ try{
   var chemicalData=parseResult(window.external.GetChemicalFertilizerModStatus());
   if(chemicalData.Success){
    secretChemicalFertilizerInstalled=!!chemicalData.Installed;
@@ -2540,6 +2623,21 @@ function renderSecretModsState(){
   commandsState.innerText=secretModBusy&&secretModBusyTarget==='commands'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretDeveloperCommandsError?'UNSUPPORTED FILE - NO CHANGES':(secretDeveloperCommandsNeedsUpdate?'UPDATE AVAILABLE':compatibilityStateLabel(secretDeveloperCommandsInstalled,secretDeveloperCommandsCompatibility,'NOT INSTALLED'))));
   renderCompatibilityReason('developerCommandsReason',secretDeveloperCommandsInstalled,secretDeveloperCommandsCanApply,secretDeveloperCommandsReason);
  }
+ var stackSizes=document.getElementById('customStackSizesSwitch');
+ var stackOptions=document.getElementById('customStackSizesOptions');
+ var stackUpdate=document.getElementById('customStackSizesUpdate');
+ var stackRow=document.getElementById('customStackSizesRow');
+ var stackState=document.getElementById('customStackSizesState');
+ if(stackSizes&&stackRow&&stackState){
+  stackSizes.className=secretCustomStackSizesInstalled?'secret-switch on':'secret-switch';
+  stackSizes.setAttribute('aria-checked',secretCustomStackSizesInstalled?'true':'false');
+  stackSizes.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!!secretCustomStackSizesError||!secretCustomStackSizesCanApply;
+  if(stackUpdate){stackUpdate.style.display=secretCustomStackSizesNeedsUpdate?'block':'none';stackUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!!secretCustomStackSizesError||!secretCustomStackSizesCanApply;}
+  if(stackOptions)stackOptions.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!!secretCustomStackSizesError||!secretCustomStackSizesCanApply;
+  stackRow.className='secret-mod-row secret-mod-card'+(secretCustomStackSizesInstalled?' enabled':'')+((!secretModsEnabled||secretCustomStackSizesError||!secretCustomStackSizesCanApply)?' locked':'');
+  stackState.innerText=secretModBusy&&secretModBusyTarget==='stackSizes'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretCustomStackSizesError?'STACK DEFINITIONS UNAVAILABLE':(secretCustomStackSizesNeedsUpdate?'UPDATE AVAILABLE':compatibilityStateLabel(secretCustomStackSizesInstalled,secretCustomStackSizesCompatibility,'NOT INSTALLED'))));
+  renderCompatibilityReason('customStackSizesReason',secretCustomStackSizesInstalled,secretCustomStackSizesCanApply,secretCustomStackSizesReason);
+ }
  var chemical=document.getElementById('chemicalFertilizerSwitch');
  var chemicalRow=document.getElementById('chemicalFertilizerRow');
  var chemicalState=document.getElementById('chemicalFertilizerState');
@@ -2567,9 +2665,9 @@ function renderSecretModsState(){
  var count=document.getElementById('secretModCount');
  var headCount=document.getElementById('secretModHeadCount');
   if(count){
-   var active=(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0);
-   count.innerText=active+' ACTIVE \u00b7 13 AVAILABLE';
-   if(headCount)headCount.innerText=active+' ACTIVE / 13 AVAILABLE';
+   var active=(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretCustomStackSizesInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0);
+   count.innerText=active+' ACTIVE \u00b7 14 AVAILABLE';
+   if(headCount)headCount.innerText=active+' ACTIVE / 14 AVAILABLE';
   }
   renderAllGameplayModsControl();
   filterSecretMods();
@@ -2582,6 +2680,7 @@ function renderSecretModsState(){
    {key:'better-engines',name:'Better Engines',installed:secretBetterEnginesInstalled,update:secretBetterEnginesNeedsUpdate,can:secretBetterEnginesCanApply,reason:secretBetterEnginesReason},
    {key:'better-freezer-beehive',name:'Better Freezer & Beehive',installed:secretBetterFreezerBeehiveInstalled,update:secretBetterFreezerBeehiveNeedsUpdate,can:secretBetterFreezerBeehiveCanApply,reason:secretBetterFreezerBeehiveReason},
    {key:'better-plasma-drills',name:'Better Plasma Drills',installed:secretBetterPlasmaDrillsInstalled,update:secretBetterPlasmaDrillsNeedsUpdate,can:secretBetterPlasmaDrillsCanApply,reason:secretBetterPlasmaDrillsReason},
+   {key:'custom-stack-sizes',name:'Custom Stack Sizes',installed:secretCustomStackSizesInstalled,update:secretCustomStackSizesNeedsUpdate,can:secretCustomStackSizesCanApply&&!secretCustomStackSizesError,reason:secretCustomStackSizesReason||secretCustomStackSizesError},
    {key:'chemical-fertilizer',name:'Chemical Fertilizer Splash',installed:secretChemicalFertilizerInstalled,update:secretChemicalFertilizerNeedsUpdate,can:secretChemicalFertilizerCanApply,reason:secretChemicalFertilizerReason},
    {key:'dual-fluid-cannon',name:'Dual-Fluid Water Cannon',installed:secretDualFluidCannonInstalled,update:secretDualFluidCannonNeedsUpdate,can:secretDualFluidCannonCanApply&&!secretDualFluidCannonError,reason:secretDualFluidCannonReason||secretDualFluidCannonError},
    {key:'raid-detector',name:'Raid Detector',installed:secretRaidDetectorInstalled,update:secretRaidDetectorNeedsUpdate,can:secretRaidDetectorCanApply,reason:secretRaidDetectorReason},
@@ -2661,6 +2760,7 @@ function renderSecretModsState(){
  }
 function installedSaveSensitiveGameplayMods(){
  var risks=[];
+  if(secretCustomStackSizesInstalled&&(stackEffectiveValue(secretCustomStackSettings,'blocks')>1||stackEffectiveValue(secretCustomStackSettings,'interactives')>1||stackEffectiveValue(secretCustomStackSettings,'parts')>1||stackEffectiveValue(secretCustomStackSettings,'consumables')>1))risks.push('Custom Stack Sizes - overfilled inventory slots may need to be moved or split after vanilla limits are restored.');
   if(secretTreeSaplingsInstalled)risks.push('Tree Saplings - remove every sapling item and planted pot; grown native trees are safe.');
   if(secretNetworkStorageChestInstalled)risks.push('Network Storage Chest - remove every custom chest part.');
   if(secretWirelessVacuumPipeInstalled)risks.push('Wireless Vacuum Pipe - remove every custom wireless pipe part.');
@@ -2938,6 +3038,7 @@ function applyGameplayModLocalState(key,installed){
  else if(key==='chemical-fertilizer'){secretChemicalFertilizerInstalled=installed;secretChemicalFertilizerNeedsUpdate=false;if(!installed){secretDualFluidCannonInstalled=false;secretDualFluidCannonNeedsUpdate=false;resetGameplayCompatibility('dual-fluid-cannon');}}
  else if(key==='dual-fluid-cannon'){secretDualFluidCannonInstalled=installed;secretDualFluidCannonNeedsUpdate=false;if(installed){secretChemicalFertilizerInstalled=true;secretChemicalFertilizerNeedsUpdate=false;resetGameplayCompatibility('chemical-fertilizer');}}
  else if(key==='developer-commands'){secretDeveloperCommandsInstalled=installed;secretDeveloperCommandsNeedsUpdate=false;}
+ else if(key==='custom-stack-sizes'){secretCustomStackSizesInstalled=installed;secretCustomStackSizesNeedsUpdate=false;}
  resetGameplayCompatibility(key);
 }
 function resetGameplayCompatibility(key){
@@ -2954,6 +3055,7 @@ function resetGameplayCompatibility(key){
  else if(key==='chemical-fertilizer'){secretChemicalFertilizerCompatibility='';secretChemicalFertilizerCanApply=true;secretChemicalFertilizerReason='';}
  else if(key==='dual-fluid-cannon'){secretDualFluidCannonCompatibility='';secretDualFluidCannonCanApply=true;secretDualFluidCannonReason='';secretDualFluidCannonError='';}
  else if(key==='developer-commands'){secretDeveloperCommandsCompatibility='';secretDeveloperCommandsCanApply=true;secretDeveloperCommandsReason='';secretDeveloperCommandsError='';}
+ else if(key==='custom-stack-sizes'){secretCustomStackSizesCompatibility='';secretCustomStackSizesCanApply=true;secretCustomStackSizesReason='';secretCustomStackSizesError='';}
 }
 function applyGameplayBatchState(data){
  var items=data&&data.BatchItems?data.BatchItems:[];
@@ -3128,6 +3230,102 @@ function applyDeveloperCommandOptions(){
  var mode=developerCommandDraftMode;
  closeDeveloperCommandConfirm();
  setDeveloperCommandsMod(true,mode);
+}
+function stackSettingsFromResult(value){
+ value=value||{};
+ var global=stackMultiplier(value.GlobalMultiplier||5);
+ var separate=!!value.SeparateCategories;
+ var settings={separate:separate,global:global,blocks:stackMultiplier(value.BlockMultiplier||global),interactives:stackMultiplier(value.InteractiveMultiplier||global),parts:stackMultiplier(value.PartMultiplier||global),consumables:stackMultiplier(value.ConsumableMultiplier||global)};
+ if(!separate){settings.blocks=global;settings.interactives=global;settings.parts=global;settings.consumables=global;}
+ return settings;
+}
+function cloneStackSettings(value){return {separate:!!value.separate,global:value.global,blocks:value.blocks,interactives:value.interactives,parts:value.parts,consumables:value.consumables};}
+function stackMultiplier(value){value=parseInt(value,10);if(isNaN(value))value=5;return Math.max(1,Math.min(20,value));}
+function stackSettingsEqual(left,right){return !!left.separate===!!right.separate&&left.global===right.global&&left.blocks===right.blocks&&left.interactives===right.interactives&&left.parts===right.parts&&left.consumables===right.consumables;}
+function stackEffectiveValue(settings,key){return settings.separate?settings[key]:settings.global;}
+function stackSettingsDecrease(){
+ if(!secretCustomStackSizesInstalled)return false;
+ var keys=['blocks','interactives','parts','consumables'];
+ for(var i=0;i<keys.length;i++)if(stackEffectiveValue(customStackDraft,keys[i])<stackEffectiveValue(secretCustomStackSettings,keys[i]))return true;
+ return false;
+}
+function toggleCustomStackSizesMod(){
+ if(operationBusy||!secretModsEnabled||secretModBusy)return;
+ if(secretCustomStackSizesInstalled){
+  if(!window.confirm('Remove Custom Stack Sizes and restore vanilla limits? Existing overfilled inventory slots may need to be moved or split in game.'))return;
+  setCustomStackSizesMod(false,secretCustomStackSettings);
+  return;
+ }
+ openCustomStackSizeOptions();
+}
+function updateCustomStackSizesMod(){
+ if(operationBusy||!secretModsEnabled||secretModBusy||!secretCustomStackSizesNeedsUpdate)return;
+ setCustomStackSizesMod(true,secretCustomStackSettings);
+}
+function setCustomStackSizesMod(enabled,settings){
+ if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Custom Stack Sizes.','bad');return false;}
+ settings=cloneStackSettings(settings||secretCustomStackSettings);
+ secretModBusy=true;secretModBusyTarget='stackSizes';operationBusy=true;
+ showSecretModFeedback(enabled?'APPLYING VANILLA STACK MULTIPLIERS...':'RESTORING VANILLA STACK LIMITS...','working');
+ renderSecretModsState();applyGameLock(gameRunning);
+ return beginCustomStackSizeOperation(enabled,settings,function(data){
+  secretModBusy=false;secretModBusyTarget='';operationBusy=false;
+  if(data.Cancelled){showSecretModFeedback('No stack sizes were changed because administrator permission was cancelled.','show');applyGameLock(gameRunning);renderSecretModsState();return;}
+  if(!data.Success){showSecretModFeedback(data.Error||'Custom Stack Sizes could not be changed.','bad');applyGameLock(gameRunning);renderSecretModsState();return;}
+  if(data.BackupPath)lastGameBackupPath=data.BackupPath;
+  secretCustomStackSizesInstalled=!!data.Installed;
+  secretCustomStackSizesNeedsUpdate=false;
+  secretCustomStackSizesError='';
+  if(data.StackSettings)secretCustomStackSettings=stackSettingsFromResult(data.StackSettings);
+  applyGameplayModLocalState('custom-stack-sizes',secretCustomStackSizesInstalled);
+  showSecretModFeedback(secretCustomStackSizesInstalled?'CUSTOM STACK SIZES INSTALLED - vanilla blocks, interactives, parts, and consumables now use the selected multipliers. Tools are unchanged.':'CUSTOM STACK SIZES REMOVED - verified vanilla limits were restored. Existing overfilled slots may need to be moved or split.','good');
+  applyGameLock(gameRunning);renderSecretModsState();
+ },'Custom Stack Sizes could not be changed.');
+}
+function openCustomStackSizeOptions(){
+ if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing stack-size options.','bad');return;}
+ customStackDraft=cloneStackSettings(secretCustomStackSizesInstalled?secretCustomStackSettings:{separate:false,global:5,blocks:5,interactives:5,parts:5,consumables:5});
+ renderCustomStackSizeOptions();
+ document.getElementById('customStackSizeModal').className='hotfix-modal developer-command-modal stack-size-modal show';
+ window.setTimeout(function(){document.getElementById(customStackDraft.separate?'stackBlocksValue':'stackGlobalValue').focus();},30);
+}
+function closeCustomStackSizeOptions(){document.getElementById('customStackSizeModal').className='hotfix-modal developer-command-modal stack-size-modal';}
+function customStackSizeBackdropClick(e){e=e||window.event;if((e.target||e.srcElement)===document.getElementById('customStackSizeModal'))closeCustomStackSizeOptions();}
+function toggleSeparateStackSizes(){
+ if(customStackDraft.separate){
+  customStackDraft.separate=false;customStackDraft.global=1;customStackDraft.blocks=1;customStackDraft.interactives=1;customStackDraft.parts=1;customStackDraft.consumables=1;
+ }else{
+  customStackDraft.separate=true;customStackDraft.blocks=customStackDraft.global;customStackDraft.interactives=customStackDraft.global;customStackDraft.parts=customStackDraft.global;customStackDraft.consumables=customStackDraft.global;
+ }
+ renderCustomStackSizeOptions();
+}
+function editStackMultiplier(key,value){
+ if(String(value)==='')return;
+ value=stackMultiplier(value);customStackDraft[key]=value;
+ if(key==='global'&&!customStackDraft.separate){customStackDraft.blocks=value;customStackDraft.interactives=value;customStackDraft.parts=value;customStackDraft.consumables=value;}
+ renderCustomStackSizeOptions();
+}
+function stepStackMultiplier(key,change){editStackMultiplier(key,customStackDraft[key]+change);}
+function renderCustomStackSizeOptions(){
+ var separate=!!customStackDraft.separate;
+ var toggle=document.getElementById('stackSeparateSwitch');toggle.className=separate?'secret-switch on':'secret-switch';toggle.setAttribute('aria-checked',separate?'true':'false');
+ var keys=['global','blocks','interactives','parts','consumables'];
+ var ids={global:'Global',blocks:'Blocks',interactives:'Interactives',parts:'Parts',consumables:'Consumables'};
+ for(var i=0;i<keys.length;i++){
+  var key=keys[i],suffix=ids[key],disabled=key==='global'?separate:!separate;
+  var input=document.getElementById('stack'+suffix+'Value');input.value=customStackDraft[key];input.disabled=disabled;
+  document.getElementById('stack'+suffix+'Minus').disabled=disabled||customStackDraft[key]<=1;
+  document.getElementById('stack'+suffix+'Plus').disabled=disabled||customStackDraft[key]>=20;
+  document.getElementById('stack'+suffix+'Control').className='stack-size-control'+(key==='global'?' stack-size-global':'')+(disabled?' disabled':'');
+ }
+ var decreasing=stackSettingsDecrease();document.getElementById('stackSizeDecreaseWarning').style.display=decreasing?'block':'none';
+ var unchanged=secretCustomStackSizesInstalled&&stackSettingsEqual(customStackDraft,secretCustomStackSettings);
+ var button=document.getElementById('customStackSizeConfirmButton');button.disabled=unchanged;button.innerHTML='<span>!</span>'+(secretCustomStackSizesInstalled?'APPLY MULTIPLIERS':'INSTALL STACK SIZES');
+ document.getElementById('customStackSizeFootNote').innerText=unchanged?'These multipliers are already installed.':(decreasing?'Lower limits can leave existing slots temporarily overfilled.':(separate?'Four category multipliers will be applied to vanilla items.':'The Global multiplier will be copied to all four categories.'));
+}
+function applyCustomStackSizeOptions(){
+ if(document.getElementById('customStackSizeConfirmButton').disabled)return;
+ var settings=cloneStackSettings(customStackDraft);closeCustomStackSizeOptions();setCustomStackSizesMod(true,settings);
 }
 function toggleChemicalFertilizerMod(){
  if(operationBusy||!secretModsEnabled||secretModBusy)return;
