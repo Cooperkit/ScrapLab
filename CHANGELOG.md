@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- Added Custom Stack Sizes to the secret-mod catalog and **All Mods** batch.
+  Its Developer Commands-style options panel supports a global 1x–20x
+  multiplier or separate values for vanilla blocks, interactives, parts, and
+  consumables. Tools and custom-item shape sets remain unchanged.
+
+- Added lossless, receipt-backed `.shapeset` rewriting for both explicit and
+  implicit stack limits, with 65,535 clamping, exact rollback, cache
+  invalidation, configuration receipts, and coordinated coexistence with
+  Better Plasma Drills.
+
+- Hotfixed Custom Stack Sizes definition coverage. Definition 2 now reads the
+  Creative/Data, Survival, and Challenge registries, treats every `wedgeList`
+  entry as a Block, deduplicates shared files, and upgrades definition-1
+  receipts from their preserved baselines without compounding active values.
+
+- Corrected Custom Stack Sizes' implicit vanilla baselines in definition 3.
+  Parts without an explicit `stackSize` now multiply from 5, blocks from 500,
+  and wedges inherit the associated block stack (with the 500 block default as
+  a safe fallback). Definition-1 and definition-2 receipts migrate from their
+  protected vanilla backups, and Steam-verified resets are recognized without
+  requiring a game build-number change.
+
+- Raised Custom Stack Sizes to definition 4. Every targeted non-tool shape now
+  receives an explicit `stackSize` tag, including at 1x, so the identity
+  configuration retains protected vanilla baselines instead of creating an
+  empty receipt. The stack patch now recognizes all 98 verified vanilla shape
+  sets from Steam build `24529696` / game `1.0.5.876`, allowing a clean Steam
+  reset to be reapplied while still rejecting unknown edits.
+
+- Custom Stack Sizes now starts disabled and presents global 5x as its
+  first-enable default. Legacy definition-1 through definition-3 receipts that
+  recorded an empty global 1x overlay are treated as disabled, so they no
+  longer make a fresh build appear to have the mod enabled.
+
 ## 2.11.1 - 2026-08-16
 
 - Raised Tree Saplings to definition 34. A native tree crown now has a 50%

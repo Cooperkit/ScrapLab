@@ -72,8 +72,17 @@ namespace RaidRescue
         internal static GamePatchResult Execute(
             string action, bool enabled, string mode)
         {
+            return Execute(action, enabled, mode, null);
+        }
+
+        internal static GamePatchResult Execute(
+            string action, bool enabled, string mode,
+            CustomStackSizeSettings stackSettings)
+        {
             if (!PatchHelperProtocol.IsKnownAction(action) ||
-                !PatchHelperProtocol.IsValidMode(action, mode ?? ""))
+                !PatchHelperProtocol.IsValidMode(action, mode ?? "") ||
+                !PatchHelperProtocol.IsValidStackSettings(
+                    action, enabled, stackSettings))
                 return Failure("The patch helper rejected invalid instructions.");
 
             lock (Sync)
@@ -86,7 +95,8 @@ namespace RaidRescue
                         ProtocolVersion = PatchHelperProtocol.Version,
                         Action = action,
                         Enabled = enabled,
-                        Mode = mode ?? ""
+                        Mode = mode ?? "",
+                        StackSettings = stackSettings
                     };
                     brokerWriter.WriteLine(Serializer().Serialize(request));
                     string response = brokerReader.ReadLine();

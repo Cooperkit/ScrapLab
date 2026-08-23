@@ -93,6 +93,7 @@ $patchSources = @(
     "Patching\BetterEnginesPatchService.cs",
     "Patching\BetterFreezerBeehivePatchService.cs",
     "Patching\BetterPlasmaDrillsPatchService.cs",
+    "Patching\CustomStackSizesPatchService.cs",
     "Patching\AtomicCustomPartPatchSupport.cs",
     "Patching\ScrapLabIconAtlasCoordinator.cs",
     "Patching\RaidDetectorPatchService.cs",

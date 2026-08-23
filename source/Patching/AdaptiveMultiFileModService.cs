@@ -848,10 +848,13 @@ namespace RaidRescue
                     (state.Definition.TrustedCleanVariant == null ||
                      !state.Definition.TrustedCleanVariant(
                         state.Document.NormalizedText)) &&
-                    !TreeSaplingsPatchService.IsTrustedOutput(
+                     !TreeSaplingsPatchService.IsTrustedOutput(
+                         state.Definition.RelativePath,
+                         state.CurrentHash) &&
+                    !CustomStackSizesPatchService.IsTrustedOutput(
                         state.Definition.RelativePath,
                         state.CurrentHash) &&
-                    !TreeSaplingsPatchService.HasIntactSharedPatch(
+                     !TreeSaplingsPatchService.HasIntactSharedPatch(
                         state.Definition.RelativePath,
                         state.Document.NormalizedText))
                 {

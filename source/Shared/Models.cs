@@ -163,6 +163,7 @@ namespace RaidRescue
         public bool Installed { get; set; }
         public bool NeedsUpdate { get; set; }
         public string Mode { get; set; }
+        public CustomStackSizeSettings StackSettings { get; set; }
         public string CompatibilityState { get; set; }
         public string SteamBuildId { get; set; }
         public bool Adaptive { get; set; }
@@ -182,6 +183,16 @@ namespace RaidRescue
         // owned cache basename here so the next launch cannot reuse stale
         // geometry.
         internal HashSet<string> MeshCachePrefixes;
+    }
+
+    public sealed class CustomStackSizeSettings
+    {
+        public bool SeparateCategories { get; set; }
+        public int GlobalMultiplier { get; set; }
+        public int BlockMultiplier { get; set; }
+        public int InteractiveMultiplier { get; set; }
+        public int PartMultiplier { get; set; }
+        public int ConsumableMultiplier { get; set; }
     }
 
     public sealed class GamePatchBatchItem

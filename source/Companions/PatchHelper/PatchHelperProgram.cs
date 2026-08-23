@@ -121,7 +121,10 @@ namespace RaidRescue
                 request.ProtocolVersion != PatchHelperProtocol.Version ||
                 !PatchHelperProtocol.IsKnownAction(request.Action) ||
                 !PatchHelperProtocol.IsValidMode(
-                    request.Action, request.Mode ?? ""))
+                    request.Action, request.Mode ?? "") ||
+                !PatchHelperProtocol.IsValidStackSettings(
+                    request.Action, request.Enabled,
+                    request.StackSettings))
                 return Failure(
                     "The patch helper rejected invalid instructions.");
 
@@ -160,6 +163,9 @@ namespace RaidRescue
                 case PatchHelperProtocol.DeveloperCommands:
                     return DeveloperCommandsPatchService.SetEnabled(
                         request.Enabled, request.Mode);
+                case PatchHelperProtocol.CustomStackSizes:
+                    return CustomStackSizesPatchService.SetEnabled(
+                        request.Enabled, request.StackSettings);
                 case PatchHelperProtocol.AllGameplayMods:
                     return GameplayModsBatchCoordinator.SetEnabled(
                         request.Enabled);
@@ -198,6 +204,8 @@ namespace RaidRescue
                     return DualFluidCannonPatchService.GetStatus();
                 case PatchHelperProtocol.DeveloperCommands:
                     return DeveloperCommandsPatchService.GetStatus();
+                case PatchHelperProtocol.CustomStackSizes:
+                    return CustomStackSizesPatchService.GetStatus();
                 default:
                     return Failure("The patch helper rejected an unknown status.");
             }

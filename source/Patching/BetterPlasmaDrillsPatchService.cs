@@ -67,7 +67,12 @@ namespace RaidRescue
 
         public static GamePatchResult SetEnabled(bool enabled)
         {
-            return AdaptiveMultiFileModService.SetEnabled(GetDefinition(), enabled);
+            return CustomStackSizesPatchService.RunWithOverlaySuspended(
+                delegate
+                {
+                    return AdaptiveMultiFileModService.SetEnabled(
+                        GetDefinition(), enabled);
+                });
         }
 
         internal static GamePatchResult SetEnabledAt(

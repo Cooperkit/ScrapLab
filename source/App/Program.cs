@@ -518,6 +518,43 @@ namespace RaidRescue
             return true;
         }
 
+        internal bool BeginCustomStackSizeOperation(
+            bool enabled, string configuration,
+            string requestId)
+        {
+            CustomStackSizeSettings settings = null;
+            try
+            {
+                if (!String.IsNullOrWhiteSpace(configuration))
+                {
+                    settings = new JavaScriptSerializer
+                    {
+                        MaxJsonLength = Int32.MaxValue
+                    }.Deserialize<CustomStackSizeSettings>(configuration);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+            if (!PatchHelperProtocol.IsValidStackSettings(
+                PatchHelperProtocol.CustomStackSizes, enabled, settings) ||
+                !IsValidPatchRequestId(requestId))
+                return false;
+            if (Interlocked.CompareExchange(
+                ref gamePatchOperationActive, 1, 0) != 0)
+                return false;
+
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                GamePatchResult result = PatchHelperClient.Execute(
+                    PatchHelperProtocol.CustomStackSizes,
+                    enabled, String.Empty, settings);
+                NotifyGamePatchScript(result, requestId);
+            });
+            return true;
+        }
+
         private static bool IsValidPatchRequestId(string value)
         {
             if (String.IsNullOrEmpty(value) || value.Length > 32)
@@ -810,6 +847,15 @@ namespace RaidRescue
                 requestId);
         }
 
+        public bool BeginCustomStackSizeOperation(
+            bool enabled, string configuration,
+            string requestId)
+        {
+            return owner.BeginCustomStackSizeOperation(
+                enabled, configuration ?? String.Empty,
+                requestId);
+        }
+
         public string ConsumeUpdateStartupStatus()
         {
             return Serialize(AppUpdateService.ConsumeStartupStatus());
@@ -1069,6 +1115,12 @@ namespace RaidRescue
         {
             return Serialize(PatchHelperClient.Execute(
                 PatchHelperProtocol.DeveloperCommands, enabled, mode ?? ""));
+        }
+
+        public string GetCustomStackSizesModStatus()
+        {
+            return Serialize(PatchHelperClient.GetStatus(
+                PatchHelperProtocol.CustomStackSizes));
         }
 
         public string SetAllGameplayMods(bool enabled)
