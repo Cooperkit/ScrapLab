@@ -78,6 +78,7 @@ namespace RaidRescue
         public string SteamBuildId { get; set; }
         public string GameVersion { get; set; }
         public string CreatedUtc { get; set; }
+        public string Configuration { get; set; }
         public List<AdaptivePatchReceiptFile> Files { get; set; }
     }
 
@@ -305,7 +306,31 @@ namespace RaidRescue
             try
             {
                 File.WriteAllBytes(temporary, bytes);
-                File.Replace(temporary, path, null, true);
+                bool replaced = false;
+                for (int attempt = 0; attempt < 5; attempt++)
+                {
+                    try
+                    {
+                        File.Replace(temporary, path, null, true);
+                        replaced = true;
+                        break;
+                    }
+                    catch (IOException)
+                    {
+                        if (attempt == 4) throw;
+                        System.Threading.Thread.Sleep(
+                            50 * (attempt + 1));
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        if (attempt == 4) throw;
+                        System.Threading.Thread.Sleep(
+                            50 * (attempt + 1));
+                    }
+                }
+                if (!replaced)
+                    throw new IOException(
+                        "The atomic file replacement did not complete.");
                 Action<string, string> completed =
                     ReplaceFileCompletedForTest;
                 if (completed != null)

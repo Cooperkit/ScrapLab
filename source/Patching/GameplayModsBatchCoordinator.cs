@@ -86,7 +86,10 @@ namespace RaidRescue
                     BetterFreezerBeehivePatchService.SetEnabled),
                 Operation("better-plasma-drills", "Better Plasma Drills",
                     BetterPlasmaDrillsPatchService.GetStatus,
-                    BetterPlasmaDrillsPatchService.SetEnabled)
+                    BetterPlasmaDrillsPatchService.SetEnabled),
+                Operation("custom-stack-sizes", "Custom Stack Sizes",
+                    CustomStackSizesPatchService.GetStatus,
+                    CustomStackSizesPatchService.SetEnabled)
             };
         }
 
@@ -115,6 +118,9 @@ namespace RaidRescue
         {
             return new List<GameplayModBatchOperation>
             {
+                Operation("custom-stack-sizes", "Custom Stack Sizes",
+                    CustomStackSizesPatchService.GetStatus,
+                    CustomStackSizesPatchService.SetEnabled),
                 Operation("network-storage-chest", "Network Storage Chest",
                     NetworkStorageChestPatchService.GetStatus,
                     NetworkStorageChestPatchService.SetEnabled),
