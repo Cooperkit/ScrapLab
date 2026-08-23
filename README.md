@@ -194,12 +194,13 @@ currently compatible gameplay mod with one administrator approval. Its mixed
 state means a compatible mod is missing or has an update ready; blocked mods
 are shown as skipped instead of preventing the rest of the batch. Developer
 Commands are always manual and are never changed by **All Mods**. Bulk removal
-uses one combined custom-part warning, preserves Developer Commands, leaves the
+uses one combined custom-part and stack-limit warning, preserves Developer Commands, leaves the
 Patch Bay armed, and stops before later removals if any mod cannot be restored.
 
 | Mod | Effect |
 | --- | --- |
 | **Developer Commands** | Enables `/fly`, `/spawntree`, `/unlimited`, and other dev commands with configurable access. |
+| **Custom Stack Sizes** | Applies 1x–20x multipliers globally or separately to vanilla blocks and wedges, interactives, parts, and consumables across Creative, Survival, and Challenge while leaving tools unchanged. |
 | **Resource Locator Dots** | Shows Connect Tool dots on refinable resource cores. |
 | **Full-Speed Carrying** | Restores normal movement and sprinting while carrying. |
 | **Better Engines** | Boosts engine power and top-tier fuel efficiency. |
@@ -217,6 +218,20 @@ Every workshop action checks compatibility, creates verified backups, and
 rolls back failed changes. Active uninstall state is stored separately from
 timestamped recovery history, so deleting old **Game Backups** cannot change
 whether a mod is installed or installable. Recovery retention is bounded.
+
+Custom Stack Sizes uses the normal **All Mods** workflow, starts disabled, and
+defaults to a global 5x multiplier the first time it is enabled through its
+blue **Options** button.
+Separate mode retains the current global value in all four category controls;
+switching back to global mode resets every multiplier to 1x. Every official
+Creative, Survival, and Challenge shape-set registry is covered, with wedges
+following the Blocks multiplier. Multiplication starts from the effective
+vanilla value: explicit limits stay authoritative, implicit parts start at 5,
+implicit blocks start at 500, and wedges inherit their associated block's
+limit. While enabled, every targeted definition receives an explicit
+`stackSize` tag even at 1x, preserving a complete verified rollback baseline.
+ScrapLab custom items, third-party shape-set subdirectories, and tool
+definitions are excluded.
 
 ### Custom parts
 
