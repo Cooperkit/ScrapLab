@@ -478,9 +478,10 @@ namespace RaidRescue
             state.ScriptBytes = GetResource(ScriptResource);
             state.LegacyScriptBytes = GetResource(LegacyScriptResource);
             state.PreviousScriptBytes = GetResource(PreviousScriptResource);
+            byte[] cleanShapeBytes = GetResource(ShapeResource);
             state.ShapeBytes =
                 StackSizeModifierPatchService.ComposeOwnedShapeBytes(
-                    ShapeRelative, GetResource(ShapeResource));
+                    ShapeRelative, cleanShapeBytes);
             state.ScriptPath = Path.Combine(gamePath, ScriptRelative);
             state.ShapePath = Path.Combine(gamePath, ShapeRelative);
             bool scriptMissing = !File.Exists(state.ScriptPath);
@@ -492,8 +493,10 @@ namespace RaidRescue
             bool scriptLegacy = !scriptMissing &&
                 (BytesEqual(installedScript, state.LegacyScriptBytes) ||
                  BytesEqual(installedScript, state.PreviousScriptBytes));
-            bool shapeExact = !shapeMissing && BytesEqual(
-                File.ReadAllBytes(state.ShapePath), state.ShapeBytes);
+            bool shapeExact = !shapeMissing &&
+                StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
+                    ShapeRelative, cleanShapeBytes,
+                    File.ReadAllBytes(state.ShapePath));
             state.LogicUpdateAvailable = scriptLegacy;
             state.OwnedInstalled = (scriptExact || scriptLegacy) && shapeExact;
             state.OwnedClean = (scriptMissing || scriptExact || scriptLegacy) &&

@@ -453,12 +453,15 @@ namespace RaidRescue
 
         private static void AddOwned(ProbeState state, string gamePath, string relative, string display, string resource)
         {
-            byte[] bytes = GetResource(resource);
+            byte[] cleanBytes = GetResource(resource);
+            byte[] bytes = cleanBytes;
             bytes = StackSizeModifierPatchService.ComposeOwnedShapeBytes(
                 relative, bytes);
             string path = Path.Combine(gamePath, relative); bool missing = !File.Exists(path);
             byte[] current = missing ? null : File.ReadAllBytes(path);
-            bool exact = !missing && BytesEqual(current, bytes);
+            bool exact = !missing &&
+                StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
+                    relative, cleanBytes, current);
             state.Owned.Add(new OwnedAsset { RelativePath = relative, DisplayName = display, ResourceName = resource, Path = path, Bytes = bytes,
                 Missing = missing, Exact = exact, LegacyExact = !missing && !exact && IsLegacyOwnedHash(relative, AdaptivePatchSupport.Sha256(current)) });
         }

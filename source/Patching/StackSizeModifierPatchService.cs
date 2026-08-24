@@ -203,6 +203,8 @@ namespace RaidRescue
                 }
                 if (!anyTracked)
                 {
+                    bool orphanedCatalogEntries =
+                        HasUntrackedEntries(files, receipt);
                     if (HasLegacyRuntimeState(receipt))
                     {
                         result.Success = true;
@@ -213,6 +215,18 @@ namespace RaidRescue
                             PatchCompatibilityState.DefinitionUpdate;
                         result.CompatibilityReason =
                             "The stack profile was restored, but retired diagnostic files remain. Re-enable Stack Size Modifier to remove them while applying the current profile.";
+                        return result;
+                    }
+                    if (orphanedCatalogEntries)
+                    {
+                        result.Success = true;
+                        result.Installed = false;
+                        result.NeedsUpdate = true;
+                        result.CanApply = true;
+                        result.CompatibilityState =
+                            PatchCompatibilityState.DefinitionUpdate;
+                        result.CompatibilityReason =
+                            "Steam restored the previously tracked shape sets, but newly registered ScrapLab items still need to be reconciled. Apply UPDATE before disabling the modifier.";
                         return result;
                     }
                     DeleteReceipt();
@@ -314,7 +328,8 @@ namespace RaidRescue
                         throw new InvalidDataException(issue);
                     if (!anyTracked)
                     {
-                        if (!HasLegacyRuntimeState(prior))
+                        if (!HasLegacyRuntimeState(prior) &&
+                            !HasUntrackedEntries(files, prior))
                         {
                             DeleteReceipt();
                             prior = null;
@@ -423,6 +438,62 @@ namespace RaidRescue
             {
                 return originalBytes;
             }
+        }
+
+        // Owned ScrapLab shape sets may outlive the active stack receipt when
+        // Steam Verify restores the official registries. Recognize only the
+        // byte-exact outputs that this patcher can generate from the trusted
+        // embedded asset. This keeps safe stack-only composition from being
+        // mistaken for a third-party edit without accepting arbitrary JSON.
+        internal static bool IsKnownOwnedShapeVariant(
+            string relativePath, byte[] originalBytes, byte[] candidateBytes)
+        {
+            if (originalBytes == null || candidateBytes == null)
+                return false;
+            if (String.IsNullOrEmpty(relativePath) ||
+                !relativePath.EndsWith(
+                    ".shapeset", StringComparison.OrdinalIgnoreCase))
+                return BytesEqual(originalBytes, candidateBytes);
+            try
+            {
+                StackReceipt active = LoadReceipt();
+                if (active != null &&
+                    StackSizeModifierPreferences.IsValid(active.Settings))
+                    return BytesEqual(
+                        ComposeOwnedShapeBytes(
+                            relativePath, originalBytes),
+                        candidateBytes);
+                if (BytesEqual(originalBytes, candidateBytes))
+                    return true;
+                for (int multiplier =
+                        StackSizeModifierPreferences.MinimumMultiplier;
+                    multiplier <=
+                        StackSizeModifierPreferences.MaximumMultiplier;
+                    multiplier++)
+                {
+                    ShapeFile file = ParseShapeFile(
+                        relativePath, relativePath, originalBytes);
+                    StackSizeModifierSettings settings =
+                        new StackSizeModifierSettings
+                        {
+                            SchemaVersion =
+                                StackSizeModifierPreferences.CurrentSchemaVersion,
+                            GlobalPreset = multiplier,
+                            Blocks = multiplier,
+                            Interactives = multiplier,
+                            Parts = multiplier,
+                            Consumables = multiplier
+                        };
+                    List<StackReceiptEntry> ignored;
+                    byte[] generated = Render(
+                        file, TransformInstall(
+                            file, settings, null, out ignored));
+                    if (BytesEqual(generated, candidateBytes))
+                        return true;
+                }
+            }
+            catch { }
+            return false;
         }
 
         internal static int ScaleDeclaredStack(
@@ -1907,6 +1978,17 @@ namespace RaidRescue
             long value = (long)Math.Max(1, original) *
                 Math.Max(1, multiplier);
             return (int)Math.Min(MaximumStackSize, value);
+        }
+
+        private static bool BytesEqual(byte[] left, byte[] right)
+        {
+            if (left == null || right == null ||
+                left.Length != right.Length)
+                return false;
+            int difference = 0;
+            for (int index = 0; index < left.Length; index++)
+                difference |= left[index] ^ right[index];
+            return difference == 0;
         }
 
         private static bool SettingsEqual(

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.13.2 - 2026-08-23
+
+- Fixed Steam Verify falsely marking Raid Detector, Tree Saplings, Wireless
+  Vacuum Pipe, and Network Storage Chest as partial patches when their owned
+  shape sets contained only a verified Stack Size Modifier value. ScrapLab now
+  recognizes only byte-exact stack outputs derived from its embedded assets,
+  still rejects every unrelated edit, and preserves stack patch state while a
+  newly registered ScrapLab item awaits catalog reconciliation.
+
 ## 2.13.1 - 2026-08-23
 
 - Fixed the release bundle version boundary. `ScrapLab.exe`,

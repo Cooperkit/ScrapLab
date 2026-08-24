@@ -1026,6 +1026,7 @@ namespace RaidRescue
             ProbeState state, string gamePath, string relative,
             string display, string resource)
         {
+            byte[] cleanBytes = GetResource(resource);
             OwnedAsset owned = new OwnedAsset
             {
                 RelativePath = relative,
@@ -1033,11 +1034,13 @@ namespace RaidRescue
                 ResourceName = resource,
                 Path = Path.Combine(gamePath, relative),
                 Bytes = StackSizeModifierPatchService.ComposeOwnedShapeBytes(
-                    relative, GetResource(resource))
+                    relative, cleanBytes)
             };
             owned.Missing = !File.Exists(owned.Path);
-            owned.Exact = !owned.Missing && BytesEqual(
-                File.ReadAllBytes(owned.Path), owned.Bytes);
+            owned.Exact = !owned.Missing &&
+                StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
+                    relative, cleanBytes,
+                    File.ReadAllBytes(owned.Path));
             owned.LegacyExact = !owned.Missing && !owned.Exact &&
                 IsLegacyOwnedHash(relative,
                     AdaptivePatchSupport.Sha256(owned.Path));
