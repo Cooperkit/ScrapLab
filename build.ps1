@@ -3,6 +3,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $root "source"
 $output = Join-Path $root "dist"
+$version = "2.13.1"
 
 function Get-SourcePath([string]$RelativePath) {
     $path = Join-Path $source $RelativePath
@@ -245,6 +246,21 @@ $builtFiles = @(
     "ScrapLab.Updater.exe"
 )
 
+$expectedFileVersion = [Version]("$version.0")
+foreach ($name in $builtFiles) {
+    $builtPath = Join-Path $output $name
+    $reportedVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo(
+        $builtPath).FileVersion
+    $parsedVersion = $null
+    if (-not [Version]::TryParse($reportedVersion, [ref]$parsedVersion) -or
+        $parsedVersion.Major -ne $expectedFileVersion.Major -or
+        $parsedVersion.Minor -ne $expectedFileVersion.Minor -or
+        $parsedVersion.Build -ne $expectedFileVersion.Build) {
+        throw "$name reports version '$reportedVersion'; expected '$version'. " +
+            "All release companions must use the same version."
+    }
+}
+
 $signingThumbprint = $env:SCRAPLAB_SIGN_CERT_SHA1
 if ([string]::IsNullOrWhiteSpace($signingThumbprint)) {
     $signingThumbprint = $env:RAID_RESCUE_SIGN_CERT_SHA1
@@ -272,7 +288,6 @@ foreach ($name in $builtFiles) {
     Write-Host "Built $($file.FullName) ($($file.Length) bytes)"
 }
 
-$version = "2.13.0"
 $releaseRoot = Join-Path $root "release"
 $bundle = Join-Path $releaseRoot "ScrapLab-$version"
 New-Item -ItemType Directory -Path $bundle -Force | Out-Null

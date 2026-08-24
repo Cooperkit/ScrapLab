@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.13.1 - 2026-08-23
+
+- Fixed the release bundle version boundary. `ScrapLab.exe`,
+  `ScrapLab.PatchHelper.exe`, and `ScrapLab.Updater.exe` now report the same
+  application version, restoring Patch Bay access in the complete portable
+  bundle. The build now refuses to package any future companion-version
+  mismatch, and the companion regression verifies the version triplet.
+
 ## 2.13.0 - 2026-08-23
 
 - Raised **Stack Size Modifier** to definition 4 and removed the retired
