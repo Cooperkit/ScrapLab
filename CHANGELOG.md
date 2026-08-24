@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 2.13.0 - 2026-08-23
+
+- Raised **Stack Size Modifier** to definition 4 and removed the retired
+  `/slstacktest` commands, SurvivalGame loader, generated manifest, and owned
+  diagnostic Lua. Updating an older installation removes those files
+  atomically while leaving the configured stack profile active.
+- Raised **Stack Size Modifier** to definition 3 and corrected the implicit
+  vanilla baseline. Registered shapes without an explicit `stackSize` use the
+  engine's five-item capacity; one is only the API fallback for unknown UUIDs
+  and tools. Fieldless shack pieces, barriers, Totebot Heads, decor, wedges,
+  and other registered shapes now multiply from 5 instead of being rewritten
+  to the unchanged value 5. Definition-1/2 receipts migrate in place while
+  retaining whether the added property must be removed on uninstall.
+- Coverage now includes every registered `wedgeList` alongside blocks and
+  parts, canonicalizes duplicate UUID registrations, audits installed ScrapLab
+  items, and blocks malformed, missing, conflicting, or unclassified catalog
+  entries before any write. Tools, hidden engine shapes, and engine-fixed
+  creature packages remain explicit exemptions.
+- Added the offline **World Creation Cleaner**. Its cancellable scanner groups
+  joint-connected rigid bodies across every stored world, expands compressed
+  blocks and Chapter 2 wedges, inventories placed parts, detects stored-item
+  risk, and resolves names and icons from the installed game. The virtualized
+  full-page workspace supports detailed inspection, strict size filters,
+  multi-selection, and reviewed filter-based cleanup. Internal native
+  structures remain permanently protected, ambiguous static groups require
+  one-at-a-time confirmation, and every deletion is fingerprint-bound,
+  dependency-closed, backup-first, atomic, and post-write verified.
+
 ## 2.12.0 - 2026-08-23
 
 - Added the configurable **Stack Size Modifier** gameplay patch. Its independent

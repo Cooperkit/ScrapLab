@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Xml;
 
@@ -76,6 +77,31 @@ namespace RaidRescue
                     Name = entry.Name,
                     Description = entry.Description,
                     IconDataUrl = entry.IconDataUrl,
+                    RecoveryValue = entry.RecoveryValue,
+                    RecoveryTier = entry.RecoveryTier
+                };
+            }
+        }
+
+        internal static ItemCatalogEntry FindMetadata(string uuid)
+        {
+            EnsureLoaded();
+            lock (Sync)
+            {
+                ItemCatalogEntry entry;
+                if (!Items.TryGetValue(uuid ?? String.Empty, out entry))
+                {
+                    return new ItemCatalogEntry
+                    {
+                        Name = "Unknown item",
+                        Description = "Scrap Mechanic did not provide a local name for this item."
+                    };
+                }
+                return new ItemCatalogEntry
+                {
+                    Name = entry.Name,
+                    Description = entry.Description,
+                    IconDataUrl = String.Empty,
                     RecoveryValue = entry.RecoveryValue,
                     RecoveryTier = entry.RecoveryTier
                 };
@@ -400,44 +426,24 @@ namespace RaidRescue
             try
             {
                 string json = File.ReadAllText(path);
-                int objectStart = json.IndexOf('{');
-                if (objectStart < 0)
-                    return;
-                json = json.Substring(objectStart);
-
-                object parsed = new JavaScriptSerializer
+                MatchCollection entries = Regex.Matches(json,
+                    "\\\"(?<uuid>[0-9a-fA-F-]{36})\\\"\\s*:\\s*\\{(?<body>.*?)\\}",
+                    RegexOptions.Singleline | RegexOptions.CultureInvariant);
+                foreach (Match entry in entries)
                 {
-                    MaxJsonLength = Int32.MaxValue
-                }.DeserializeObject(json);
-                Dictionary<string, object> root =
-                    parsed as Dictionary<string, object>;
-                if (root == null)
-                    return;
-
-                foreach (KeyValuePair<string, object> pair in root)
-                {
-                    Dictionary<string, object> values =
-                        pair.Value as Dictionary<string, object>;
-                    if (values == null)
-                        continue;
-
-                    object titleValue;
-                    object descriptionValue;
-                    string title = values.TryGetValue("title", out titleValue)
-                        ? titleValue as string
-                        : null;
-                    string description =
-                        values.TryGetValue("description", out descriptionValue)
-                        ? descriptionValue as string
-                        : null;
+                    string body = entry.Groups["body"].Value;
+                    string title = ReadJsonStringField(body, "title");
+                    string description = ReadJsonStringField(
+                        body, "description");
                     if (String.IsNullOrWhiteSpace(title))
                         continue;
 
+                    string uuid = entry.Groups["uuid"].Value;
                     ItemCatalogEntry existing;
-                    if (!Items.TryGetValue(pair.Key, out existing))
+                    if (!Items.TryGetValue(uuid, out existing))
                     {
                         existing = new ItemCatalogEntry();
-                        Items[pair.Key] = existing;
+                        Items[uuid] = existing;
                     }
                     existing.Name = title.Trim();
                     if (!String.IsNullOrWhiteSpace(description))
@@ -449,6 +455,21 @@ namespace RaidRescue
                 // A missing or future language format should not block save
                 // analysis. UUID fallback labels remain available.
             }
+        }
+
+        private static string ReadJsonStringField(string body, string field)
+        {
+            Match match = Regex.Match(body,
+                "\\\"" + Regex.Escape(field) +
+                "\\\"\\s*:\\s*\\\"(?<value>(?:\\\\.|[^\\\"])*)\\\"",
+                RegexOptions.Singleline | RegexOptions.CultureInvariant);
+            if (!match.Success) return null;
+            try
+            {
+                return new JavaScriptSerializer().Deserialize<string>(
+                    "\"" + match.Groups["value"].Value + "\"");
+            }
+            catch { return match.Groups["value"].Value; }
         }
 
         private static void ReadIconMap(string path)

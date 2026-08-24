@@ -63,11 +63,12 @@ button{font:inherit}
  cursor:pointer}
 .scroll-thumb:hover,.scroll-thumb.dragging{border-color:#ffe98d;background:linear-gradient(90deg,#e7a51d,#ffe269 48%,#cf8b12);
  box-shadow:inset 1px 0 #fff8c4,0 0 8px rgba(255,194,34,.48)}
-.app-scroll,.save-menu,.item-summary-list,.gameplay-batch-list,.help-body,.secret-category-nav,.secret-mods-list{
+.app-scroll,.save-menu,.item-summary-list,.gameplay-batch-list,.help-body,.secret-category-nav,.secret-mods-list,.creation-result-scroll,.creation-inspector-scroll,.creation-review-list{
  -ms-overflow-style:none;scrollbar-width:none}
 .app-scroll::-webkit-scrollbar,.save-menu::-webkit-scrollbar,.item-summary-list::-webkit-scrollbar,
 .gameplay-batch-list::-webkit-scrollbar,.help-body::-webkit-scrollbar,.secret-category-nav::-webkit-scrollbar,
-.secret-mods-list::-webkit-scrollbar{width:0!important;height:0!important;background:transparent!important}
+.secret-mods-list::-webkit-scrollbar,.creation-result-scroll::-webkit-scrollbar,.creation-inspector-scroll::-webkit-scrollbar,
+.creation-review-list::-webkit-scrollbar{width:0!important;height:0!important;background:transparent!important}
 .machinery-scroll-track{display:none;position:fixed;width:13px;box-sizing:border-box;background:#111314;border:1px solid #060707;
  border-radius:7px;box-shadow:inset 0 0 0 2px #242728,0 1px #4b4f50;user-select:none}
 .machinery-scroll-track.show{display:block}.machinery-scroll-thumb{position:absolute;left:2px;top:2px;width:7px;min-height:34px;
@@ -328,6 +329,67 @@ button{font:inherit}
 .perf-cell-categories{min-width:0;flex:1}.perf-cell-categories b{display:block;color:#d6dcda;font:8px Shentox,""Arial Narrow"",sans-serif;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.perf-explorer-page{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;
  color:#839092;background:#171d1f;border-top:1px solid #35464a;font-size:8px}.perf-explorer-page .btn{height:28px;min-width:92px;margin-left:6px}
+.creation-station{margin-top:14px;border-top:1px solid #4a4d4e;padding-top:12px}
+.creation-station-card{position:relative;min-height:104px;padding:15px 185px 14px 72px;overflow:hidden;
+ background:linear-gradient(105deg,#17262b,#20292b 57%,#352d18);border:1px solid #4a8492;border-left:5px solid #6dd8ed;
+ border-radius:4px 16px 4px 16px;box-shadow:inset 0 1px #39545a,0 3px 10px rgba(0,0,0,.38)}
+.creation-station-card:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;
+ background:repeating-linear-gradient(135deg,#67d3e8 0,#67d3e8 18px,#1b2021 18px,#1b2021 36px)}
+.creation-station-mark{position:absolute;left:19px;top:28px;width:38px;height:38px;transform:rotate(45deg);
+ background:#17343b;border:2px solid #69d5ea;border-radius:4px;box-shadow:0 0 0 2px #0c1213,0 0 12px rgba(105,213,234,.2)}
+.creation-station-mark span{display:block;width:34px;height:34px;color:#ffd046;text-align:center;font:17px/34px Shentox,""Arial Black"",sans-serif;transform:rotate(-45deg)}
+.creation-station-copy b{display:block;color:#74ddef;font:9px Shentox,""Arial Narrow"",sans-serif;letter-spacing:1.2px}
+.creation-station-copy strong{display:block;margin-top:3px;color:#fff;font:15px Shentox,""Arial Black"",sans-serif;letter-spacing:.55px}
+.creation-station-copy p{margin:6px 0 0;color:#a9b4b5;font-size:9px;line-height:1.45}.creation-station-actions{position:absolute;right:14px;top:33px;display:flex;flex-direction:column;width:158px}
+.creation-station-actions .btn{height:32px;margin-bottom:6px}.creation-station-counts{display:flex;flex-wrap:wrap;margin:9px -3px 0}
+.creation-station-count{min-width:105px;margin:3px;padding:5px 7px;background:#151a1c;border:1px solid #38535a;border-radius:2px 7px 2px 7px}
+.creation-station-count b{display:block;color:#ffd046;font:12px Shentox,""Arial Black"",sans-serif}.creation-station-count span{display:block;color:#819093;font:7px Shentox,""Arial Narrow"",sans-serif;letter-spacing:.5px}
+.creation-progress{margin-top:10px}.creation-progress-head{display:flex;align-items:center;justify-content:space-between;color:#dff9ff;font:8px Shentox,""Arial Narrow"",sans-serif}
+.creation-progress-track{height:7px;margin-top:5px;overflow:hidden;background:#0d1112;border:1px solid #34464a}.creation-progress-fill{height:100%;background:linear-gradient(90deg,#4aabbf,#7be4f5);box-shadow:0 0 8px rgba(105,215,237,.45);transition:width .18s linear}
+.creation-layer{display:none;position:fixed;z-index:98;left:0;right:0;top:38px;bottom:0;overflow:hidden;background:#111719}
+.creation-layer.show{display:block;animation:patchBayPageIn .23s cubic-bezier(.18,.82,.3,1) both}
+.creation-panel{position:absolute;left:12px;right:12px;top:10px;bottom:10px;overflow:hidden;background:#24282a;border:2px solid #62cce1;border-radius:5px 18px 5px 18px;box-shadow:inset 0 0 0 2px #173b43,0 18px 55px #000}
+.creation-page-hazard{height:11px;background:repeating-linear-gradient(135deg,#65d0e5 0,#65d0e5 18px,#171b1c 18px,#171b1c 36px)}
+.creation-page-head{height:62px;display:flex;align-items:center;padding:0 15px;background:linear-gradient(90deg,#173b44,#232829 62%,#3b321b);border-bottom:1px solid #080a0a}
+.creation-page-mark{width:39px;height:39px;flex:0 0 39px;margin-right:13px;transform:rotate(45deg);background:#132c32;border:2px solid #75def2;border-radius:4px;box-shadow:0 0 0 2px #080c0d}
+.creation-page-mark span{display:block;width:35px;height:35px;color:#ffd046;text-align:center;font:16px/35px Shentox,""Arial Black"",sans-serif;transform:rotate(-45deg)}
+.creation-page-title{min-width:0;flex:1}.creation-page-title strong{display:block;color:#fff;font:16px Shentox,""Arial Black"",sans-serif;letter-spacing:1px}.creation-page-title span{display:block;margin-top:3px;color:#7bd9eb;font:8px Shentox,""Arial Narrow"",sans-serif;letter-spacing:.8px}
+.creation-page-meta{margin-right:12px;text-align:right}.creation-page-meta b{display:block;color:#ffd046;font:11px Shentox,""Arial Black"",sans-serif}.creation-page-meta span{display:block;color:#899596;font-size:8px}
+.creation-return{height:31px;min-width:105px;color:#d9fbff;background:#1a363d;border:1px solid #58aebf;border-radius:3px 9px 3px 9px;cursor:pointer;font:9px Shentox,""Arial Black"",sans-serif}
+.creation-page-body{position:absolute;left:0;right:0;top:73px;bottom:0;padding:9px 12px 66px}.creation-toolbar{display:flex;align-items:center;height:39px;margin-bottom:7px}
+.creation-field{height:34px;margin-right:6px;padding:0 10px;color:#edf3f1;background:#131819;border:1px solid #526164;border-radius:3px 9px 3px 9px;outline:none;font:9px Shentox,""Arial Narrow"",sans-serif}
+input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130px;appearance:none;-webkit-appearance:none;padding-right:24px;background-image:linear-gradient(45deg,transparent 50%,#ffd046 50%),linear-gradient(135deg,#ffd046 50%,transparent 50%),linear-gradient(#131819,#131819);background-position:calc(100% - 13px) 14px,calc(100% - 8px) 14px,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat}select.creation-field::-ms-expand{display:none}
+.creation-filter-toggle{height:34px;min-width:94px;color:#c9f6ff;background:#1a3035;border:1px solid #497984;border-radius:3px 9px 3px 9px;cursor:pointer;font:8px Shentox,""Arial Black"",sans-serif}
+.creation-filter-toggle.active{color:#171d1e;background:#6ed8eb;border-color:#b7f4ff}.creation-advanced{display:none;height:76px;margin:-1px 0 7px;padding:5px 7px;background:#171d1f;border:1px solid #384e53;border-radius:2px 9px 2px 9px}
+.creation-advanced.show{display:flex;align-items:center;align-content:center;flex-wrap:wrap}.creation-mini-label{display:flex;align-items:center;margin-right:7px;color:#7f8c8e;font:7px Shentox,""Arial Narrow"",sans-serif}.creation-mini-label input{width:45px;height:27px;margin-left:5px;padding:0 5px;color:#fff;background:#101415;border:1px solid #48585b;text-align:center;font:9px Consolas,monospace}
+.creation-check{display:flex;align-items:center;margin-right:9px;color:#a6b2b3;font:8px Shentox,""Arial Narrow"",sans-serif}.creation-check input{margin-right:5px;accent-color:#ffd046}
+.creation-work{display:flex;position:absolute;left:12px;right:12px;top:57px;bottom:65px}.creation-work.filters-open{top:140px}.creation-list-panel{position:relative;width:64%;margin-right:8px;overflow:hidden;background:#181d1f;border:1px solid #43585d;border-radius:3px 11px 3px 11px}
+.creation-list-head{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#8edff0;background:#20292b;border-bottom:1px solid #34484c;font:8px Shentox,""Arial Black"",sans-serif}.creation-result-scroll{position:absolute;left:0;right:0;top:28px;bottom:0;overflow-y:scroll;overflow-x:hidden;-ms-overflow-style:none;scrollbar-width:none}.creation-result-scroll::-webkit-scrollbar{width:0;height:0}
+.creation-virtual-space{position:relative;width:100%}.creation-rows-window{position:absolute;left:0;right:0}.creation-row{position:relative;height:72px;margin:4px 7px;padding:7px 7px 7px 59px;overflow:hidden;background:linear-gradient(90deg,#202628,#1b2021);border:1px solid #465458;border-left:4px solid #5cc9df;border-radius:3px 10px 3px 10px;cursor:pointer}
+.creation-row:hover,.creation-row.selected{border-color:#ffd046;background:linear-gradient(90deg,#293135,#262818)}.creation-row.protected{border-left-color:#697274;opacity:.72}.creation-row.uncertain{border-left-color:#e69035}
+.creation-row-check{position:absolute;left:7px;top:26px;width:16px;height:16px;accent-color:#ffd046}.creation-row-lock{position:absolute;left:9px;top:25px;color:#8b9495;font-size:14px}.creation-row-icon{position:absolute;left:29px;top:12px;width:38px;height:38px;padding:2px;background:#111617;border:1px solid #8b6b18;border-radius:2px 8px 2px 8px}.creation-row-icon img{display:block;width:32px;height:32px;object-fit:contain}.creation-row-icon span{display:block;color:#ffd046;text-align:center;font:15px/32px Shentox,""Arial Black"",sans-serif}
+.creation-row-main{display:flex;align-items:flex-start;justify-content:space-between;min-width:0;padding-left:16px}.creation-row-name{min-width:0}.creation-row-name b{display:block;color:#fff;font:10px Shentox,""Arial Black"",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.creation-row-name span{display:block;margin-top:3px;color:#70d1e5;font:7px Shentox,""Arial Narrow"",sans-serif}.creation-row-world{text-align:right;color:#9da6a6;font:7px Consolas,monospace;white-space:nowrap}
+.creation-row-metrics{display:flex;margin:7px -2px 0;padding-left:16px}.creation-row-metrics span{margin:0 2px;padding:3px 5px;color:#9ca7a8;background:#121617;border:1px solid #384447;font-size:7px}.creation-row-metrics b{color:#f1f2ed;font-family:Consolas,monospace}.creation-row-storage{color:#ffb06e!important;border-color:#84451e!important}
+.creation-inspector{width:36%;overflow:hidden;background:#1b2022;border:1px solid #465a5f;border-radius:3px 11px 3px 11px}.creation-inspector-head{height:53px;padding:9px 10px;background:linear-gradient(90deg,#20353a,#29291f);border-bottom:1px solid #405257}.creation-inspector-head b{display:block;color:#fff;font:11px Shentox,""Arial Black"",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.creation-inspector-head span{display:block;margin-top:4px;color:#7fd9eb;font:8px Shentox,""Arial Narrow"",sans-serif}
+.creation-tabs{display:flex;height:29px}.creation-tab{flex:1;color:#899596;background:#171c1d;border:0;border-right:1px solid #343e40;border-bottom:1px solid #343e40;cursor:pointer;font:7px Shentox,""Arial Black"",sans-serif}.creation-tab.active{color:#1a2021;background:#ffd046}.creation-inspector-scroll{height:calc(100% - 82px);overflow-y:scroll;overflow-x:hidden;padding:8px 10px;-ms-overflow-style:none;scrollbar-width:none}.creation-inspector-scroll::-webkit-scrollbar{width:0;height:0}
+.creation-empty-inspector{padding:28px 10px;color:#758184;text-align:center;font:9px Shentox,""Arial Narrow"",sans-serif}.creation-detail-grid{display:flex;flex-wrap:wrap;margin:-3px}.creation-detail-stat{width:50%;padding:3px}.creation-detail-stat>div{padding:7px;background:#14191a;border:1px solid #354346}.creation-detail-stat b{display:block;color:#6fd4e8;font:7px Shentox,""Arial Narrow"",sans-serif}.creation-detail-stat span{display:block;margin-top:3px;color:#fff;font:10px Consolas,monospace}.creation-safety-line,.creation-item-line{margin-top:5px;padding:7px 8px;background:#151a1b;border:1px solid #394649;border-left:3px solid #6acfe3;color:#9fa9aa;font-size:8px;line-height:1.4}.creation-safety-line.bad{border-left-color:#e65b36;color:#ffc2b2}.creation-item-line{display:flex;align-items:center}.creation-item-line img{width:30px;height:30px;margin-right:7px;object-fit:contain}.creation-item-line b{display:block;color:#fff}.creation-item-line span{margin-left:auto;color:#ffd046;font:10px Shentox,""Arial Black"",sans-serif}
+.creation-selection-tray{position:absolute;left:12px;right:12px;bottom:10px;height:47px;display:flex;align-items:center;padding:7px 9px;background:linear-gradient(90deg,#172227,#24291f);border:1px solid #526367;border-left:5px solid #ffd046;border-radius:3px 11px 3px 11px}.creation-selection-copy{min-width:0;flex:1}.creation-selection-copy b{display:block;color:#ffd046;font:10px Shentox,""Arial Black"",sans-serif}.creation-selection-copy span{display:block;margin-top:2px;color:#859193;font-size:8px}.creation-selection-tray .btn{height:30px;margin-left:6px;min-width:105px}.creation-review-btn{color:#fff4d0;border-color:#b98818;background:linear-gradient(#735817,#40300f)}
+.hotfix-modal.creation-cleanup-modal{z-index:215}.creation-cleanup-modal .hotfix-dialog{width:680px;border-color:#ef5731}.creation-cleanup-stats{display:flex;flex-wrap:wrap;margin:-3px 0 8px}.creation-cleanup-stat{width:25%;padding:3px}.creation-cleanup-stat div{padding:8px;background:#171b1c;border:1px solid #4a5558}.creation-cleanup-stat b{display:block;color:#f36e4d;font:8px Shentox,""Arial Narrow"",sans-serif}.creation-cleanup-stat span{display:block;margin-top:3px;color:#fff;font:14px Shentox,""Arial Black"",sans-serif}.creation-review-list{max-height:155px;overflow-y:auto;margin:7px 0;padding:5px;background:#141819;border:1px solid #3d484b}.creation-review-list div{padding:5px 7px;border-bottom:1px solid #30383a;color:#adb5b5;font-size:8px}.creation-review-list b{color:#fff}.creation-cleanup-ack{display:block;margin-top:7px;padding:8px;background:#2b2414;border:1px solid #80611b;color:#f2d889;font-size:9px}.creation-cleanup-ack input{margin-right:7px;accent-color:#ffd046}
+/* Creation Cleaner readability and selection controls. Keep this block after the base
+   cleaner rules so compact legacy font declarations cannot override it. */
+.creation-station-copy b{font-size:10px}.creation-station-copy strong{font-size:16px}.creation-station-copy p{font-size:10px}.creation-station-count span{font-size:9px}.creation-progress-head{font-size:10px}
+.creation-page-title strong{font-size:18px}.creation-page-title span{font-size:10px}.creation-page-meta b{font-size:12px}.creation-page-meta span{font-size:10px}.creation-return{font-size:10px}
+.creation-field{font-size:10px}.creation-filter-toggle{font-size:10px}.creation-mini-label{font-size:9px}.creation-mini-label input{font-size:10px}.creation-check{font-size:9px}
+.creation-list-head{font-size:9px}.creation-row{height:78px}.creation-row-name b{font-size:11px}.creation-row-name span{font-size:9px}.creation-row-world{font-size:9px;line-height:1.35}.creation-row-metrics{margin-top:8px}.creation-row-metrics span{font-size:8px}
+.creation-inspector-head b{font-size:12px}.creation-inspector-head span{font-size:9px}.creation-tab{font-size:9px}.creation-empty-inspector{font-size:10px}.creation-detail-stat b{font-size:9px}.creation-detail-stat span{font-size:11px}.creation-safety-line,.creation-item-line{font-size:9px}.creation-item-line span{font-size:11px}
+.creation-selection-copy b{font-size:11px}.creation-selection-copy span{font-size:9px}.creation-selection-tray .btn{font-size:9px}.creation-cleanup-stat b{font-size:9px}.creation-review-list div{font-size:9px}.creation-cleanup-ack{font-size:10px}
+.creation-row-check{position:absolute;left:7px;top:29px;width:18px;height:18px;margin:0;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;background:linear-gradient(145deg,#101516,#252c2e);border:2px solid #647276;border-radius:2px 6px 2px 6px;box-shadow:inset 0 0 0 2px #0b0f10,0 1px 0 #3c484b;transition:border-color .12s ease,background .12s ease,box-shadow .12s ease,transform .12s ease}
+.creation-row-check:hover{border-color:#8bddec;box-shadow:inset 0 0 0 2px #0b0f10,0 0 8px rgba(91,205,226,.42)}
+.creation-row-check:focus{border-color:#fff0a0;box-shadow:inset 0 0 0 2px #0b0f10,0 0 0 2px #31474c,0 0 9px rgba(255,208,70,.48)}
+.creation-row-check:checked{border-color:#ffd046;background:linear-gradient(145deg,#73550d,#ffd046 58%,#fff0a0);box-shadow:inset 0 0 0 2px #2b2107,0 0 9px rgba(255,208,70,.5);transform:translateY(-1px)}
+.creation-row-check:checked:after{content:'\2713';display:block;color:#171a1a;text-align:center;font:14px/14px Arial,sans-serif;font-weight:900}
+.creation-row-lock{top:28px}
+@media (prefers-reduced-motion:reduce){.creation-row-check{transition:none}}
 .drop-zone{margin-top:14px;border-top:1px solid #4a4d4e;padding-top:12px}
 .drop-zone-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
  background:linear-gradient(100deg,#17333d,#222728 58%,#352c18);border:1px solid #407384;border-left:5px solid #69cce5;
@@ -980,15 +1042,32 @@ button{font:inherit}
   </div>
 
   <div class=""panel diagnostics"" id=""diagnosticsPanel"">
-    <div class=""panel-title""><strong>WORLD DIAGNOSTICS</strong><span>PERFORMANCE &middot; RAID RECOVERY &middot; LOOSE ITEMS</span></div>
+    <div class=""panel-title""><strong>WORLD DIAGNOSTICS</strong><span>PERFORMANCE &middot; CREATIONS &middot; RAID RECOVERY &middot; LOOSE ITEMS</span></div>
     <div class=""diagnostic-body"" id=""result"">
       <div class=""empty""><div class=""diamond""><span>?</span></div><h4>NO WORLD ANALYZED</h4><p>Select a Survival world and run the world diagnostic.</p></div>
     </div>
   </div>
-  <div class=""footer"">BACKUP-FIRST UTILITY &middot; PLAYER INVENTORIES / BUILDS / QUESTS / PLAYERS ARE NEVER EDITED</div>
+  <div class=""footer"">ONLY USER-CONFIRMED CREATIONS ARE EDITED &middot; VERIFIED BACKUP FIRST</div>
 </div>
 </div>
 <div class=""scroll-track"" id=""scrollTrack""><div class=""scroll-thumb"" id=""scrollThumb""></div></div>
+
+<div class=""creation-layer"" id=""creationLayer"">
+  <main class=""creation-panel"" aria-labelledby=""creationPageTitle"">
+    <div class=""creation-page-hazard""></div>
+    <div class=""creation-page-head""><div class=""creation-page-mark""><span>C</span></div><div class=""creation-page-title""><strong id=""creationPageTitle"">WORLD CREATION CLEANER</strong><span>OFFLINE CONSTRUCTION AUDIT &middot; BACKUP-FIRST REMOVAL</span></div><div class=""creation-page-meta""><b id=""creationPageSave"">NO SAVE</b><span id=""creationPageStatus"">SCAN REQUIRED</span></div><button type=""button"" class=""creation-return"" onclick=""closeCreationCleaner()"">WORLD LAB</button></div>
+    <div class=""creation-page-body"">
+      <div class=""creation-toolbar""><input type=""text"" class=""creation-field"" id=""creationSearch"" placeholder=""SEARCH CREATIONS, ITEMS, OR UUIDS..."" onkeyup=""queueCreationFilter()""/><select class=""creation-field"" id=""creationWorld"" onchange=""creationFiltersChanged()""><option value=""0"">ALL WORLDS</option></select><select class=""creation-field"" id=""creationClass"" onchange=""creationFiltersChanged()""><option value=""ALL"">ALL TYPES</option><option>LOOSE PHYSICAL PART</option><option>LIKELY PLAYER CREATION</option><option>ANCHORED CONSTRUCTION</option><option>UNCERTAIN</option><option>PROTECTED WORLD STRUCTURE</option></select><select class=""creation-field"" id=""creationSort"" onchange=""creationFiltersChanged()""><option value=""relevance"">CLEANUP RELEVANCE</option><option value=""blocks-asc"">BLOCKS: LOW TO HIGH</option><option value=""blocks-desc"">BLOCKS: HIGH TO LOW</option><option value=""parts-asc"">PARTS: LOW TO HIGH</option><option value=""parts-desc"">PARTS: HIGH TO LOW</option><option value=""name"">NAME</option><option value=""world"">WORLD + POSITION</option></select><button type=""button"" class=""creation-filter-toggle"" id=""creationFilterToggle"" onclick=""toggleCreationFilters()"">FILTERS</button></div>
+      <div class=""creation-advanced"" id=""creationAdvanced""><label class=""creation-mini-label"">BLOCKS MIN<input id=""creationMinBlocks"" type=""text"" onkeyup=""queueCreationFilter()""/></label><label class=""creation-mini-label"">BLOCKS &lt;<input id=""creationBelowBlocks"" type=""text"" onkeyup=""queueCreationFilter()""/></label><label class=""creation-mini-label"">PARTS MIN<input id=""creationMinParts"" type=""text"" onkeyup=""queueCreationFilter()""/></label><label class=""creation-mini-label"">PARTS &lt;<input id=""creationBelowParts"" type=""text"" onkeyup=""queueCreationFilter()""/></label><label class=""creation-mini-label"">BODIES MAX<input id=""creationMaxBodies"" type=""text"" onkeyup=""queueCreationFilter()""/></label><label class=""creation-mini-label"">JOINTS MAX<input id=""creationMaxJoints"" type=""text"" onkeyup=""queueCreationFilter()""/></label><select class=""creation-field"" id=""creationPhysical"" onchange=""creationFiltersChanged()""><option value=""ALL"">ANY PHYSICS</option><option value=""DYNAMIC"">DYNAMIC</option><option value=""ANCHORED"">ANCHORED</option></select><select class=""creation-field"" id=""creationStorage"" onchange=""creationFiltersChanged()""><option value=""-1"">ANY STORAGE</option><option value=""1"">HAS STORAGE</option><option value=""0"">NO STORAGE</option></select><label class=""creation-check""><input type=""checkbox"" id=""creationUnknown"" onchange=""creationFiltersChanged()""/>UNKNOWN UUID</label><label class=""creation-check""><input type=""checkbox"" id=""creationProtected"" onchange=""creationFiltersChanged()""/>PROTECTED / UNCERTAIN</label></div>
+      <div class=""creation-work"" id=""creationWork""><section class=""creation-list-panel""><div class=""creation-list-head""><span id=""creationListCount"">0 RESULTS</span><span>PROTECTED STRUCTURES ARE VIEW-ONLY</span></div><div class=""creation-result-scroll"" id=""creationResultScroll"" onscroll=""creationListScrolled()""><div class=""creation-virtual-space"" id=""creationVirtualSpace""><div class=""creation-rows-window"" id=""creationRowsWindow""></div></div></div></section><aside class=""creation-inspector""><div class=""creation-inspector-head""><b id=""creationInspectorName"">SELECT A CREATION</b><span id=""creationInspectorState"">OVERVIEW, BUILD ITEMS, AND SAFETY EVIDENCE</span></div><div class=""creation-tabs""><button type=""button"" class=""creation-tab active"" id=""creationTabOverview"" onclick=""setCreationInspectorTab('overview')"">OVERVIEW</button><button type=""button"" class=""creation-tab"" id=""creationTabItems"" onclick=""setCreationInspectorTab('items')"">BUILD ITEMS</button><button type=""button"" class=""creation-tab"" id=""creationTabSafety"" onclick=""setCreationInspectorTab('safety')"">SAFETY</button></div><div class=""creation-inspector-scroll"" id=""creationInspectorScroll""><div class=""creation-empty-inspector"">SELECT A ROW TO INSPECT ITS PHYSICAL BUILD CONTENTS.</div></div></aside></div>
+      <div class=""creation-selection-tray""><div class=""creation-selection-copy""><b id=""creationSelectionCount"">0 CREATIONS SELECTED</b><span>Uncertain results require one-at-a-time review. System structures cannot be selected.</span></div><button type=""button"" class=""btn"" id=""creationClearSelection"" onclick=""clearCreationSelection()"" disabled>CLEAR</button><button type=""button"" class=""btn creation-review-btn"" id=""creationReviewSelected"" onclick=""reviewCreationSelection(false)"" disabled>REVIEW SELECTED</button><button type=""button"" class=""btn btn-danger"" id=""creationBuildFilterSet"" onclick=""reviewCreationSelection(true)"">BUILD SET FROM FILTERS</button></div>
+    </div>
+  </main>
+</div>
+
+<div class=""hotfix-modal creation-cleanup-modal"" id=""creationCleanupModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""creationCleanupTitle"">
+ <div class=""hotfix-dialog""><div class=""hotfix-hazard""></div><div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""creationCleanupTitle"">DELETE REVIEWED CREATIONS?</strong><span>DATABASE BACKUP &middot; DEPENDENCY-CLOSED TRANSACTION</span></div></div><div class=""hotfix-body""><div class=""creation-cleanup-stats"" id=""creationCleanupStats""></div><div class=""creation-review-list"" id=""creationReviewList""></div><div id=""creationCleanupWarnings""></div><label class=""creation-cleanup-ack"" id=""creationStorageAckWrap"" style=""display:none""><input type=""checkbox"" id=""creationStorageAck"" onchange=""updateCreationCleanupConfirm()""/>I UNDERSTAND THE STORED ITEMS WILL BE LOST</label><label class=""creation-cleanup-ack"" id=""creationUncertainAckWrap"" style=""display:none""><input type=""checkbox"" id=""creationUncertainAck"" onchange=""updateCreationCleanupConfirm()""/>I REVIEWED THIS UNCERTAIN CREATION AND ACCEPT THE RISK</label><div class=""hotfix-stop"">SCRAP MECHANIC MUST REMAIN CLOSED UNTIL DATABASE VERIFICATION FINISHES.</div></div><div class=""hotfix-foot""><div class=""hotfix-foot-note"">Recovery requires restoring the timestamped verified backup.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeCreationCleanupReview()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""creationCleanupConfirm"" onclick=""beginCreationCleanup()""><span>!</span>DELETE REVIEWED CREATIONS</button></div></div></div>
+</div>
 
 <div class=""secret-mods-layer"" id=""secretModsLayer"">
   <main class=""secret-mods-panel"" aria-labelledby=""secretModsTitle"">
@@ -1054,7 +1133,7 @@ button{font:inherit}
           </div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""stackSizeModifierRow"" data-category=""survival"" data-search=""stack size modifier inventory capacity blocks interactives parts consumables multiplier options survival storage data shapesets modded items"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">INVENTORY &middot; CAPACITY</span><strong>STACK SIZE MODIFIER</strong><span>Multiply registered Data, Survival, and ScrapLab item stacks by category from 1x through 20x.</span><em id=""stackSizeModifierState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""stackSizeModifierReason""></span></div>
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">INVENTORY &middot; CAPACITY</span><strong>STACK SIZE MODIFIER</strong><span>Scale every registered block, wedge, interactive, part, consumable, and ScrapLab item.</span><em id=""stackSizeModifierState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""stackSizeModifierReason""></span></div>
           <div class=""secret-mod-actions"">
             <button type=""button"" class=""secret-mod-options"" id=""stackSizeModifierUpdate"" aria-label=""Apply Stack Size Modifier configuration update"" onclick=""updateStackSizeModifierMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-mod-options"" id=""stackSizeModifierOptions"" aria-label=""Open Stack Size Modifier options"" onclick=""openStackSizeModifierOptions()"">OPTIONS</button>
@@ -1336,7 +1415,7 @@ button{font:inherit}
           <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackBlocksMinus"" aria-label=""Decrease Blocks multiplier"" onclick=""adjustStackSizeMultiplier('blocks',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackBlocksShell""><input class=""stack-value-input"" id=""stackBlocksInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Blocks stack multiplier"" onfocus=""beginStackSizeInput('blocks')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('blocks')"" onkeydown=""stackSizeInputKey(event,'blocks')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackBlocksPlus"" aria-label=""Increase Blocks multiplier"" onclick=""adjustStackSizeMultiplier('blocks',1)"">+</button></div>
         </section>
         <section class=""stack-size-module interactives"" aria-labelledby=""stackInteractivesLabel"">
-          <div class=""stack-size-module-head""><div><strong id=""stackInteractivesLabel"">INTERACTIVES</strong><span>Machines, seats, containers, and tools.</span></div><i class=""stack-size-type-dot""></i></div>
+          <div class=""stack-size-module-head""><div><strong id=""stackInteractivesLabel"">INTERACTIVES</strong><span>Machines, seats, containers, and controls.</span></div><i class=""stack-size-type-dot""></i></div>
           <div class=""stack-stepper""><button type=""button"" class=""stack-step-button"" id=""stackInteractivesMinus"" aria-label=""Decrease Interactives multiplier"" onclick=""adjustStackSizeMultiplier('interactives',-1)"">&minus;</button><label class=""stack-value-shell"" id=""stackInteractivesShell""><input class=""stack-value-input"" id=""stackInteractivesInput"" type=""text"" inputmode=""numeric"" maxlength=""2"" aria-label=""Interactives stack multiplier"" onfocus=""beginStackSizeInput('interactives')"" oninput=""filterStackSizeInput(this)"" onblur=""commitStackSizeInput('interactives')"" onkeydown=""stackSizeInputKey(event,'interactives')"" /><span class=""stack-value-unit"">&times;</span></label><button type=""button"" class=""stack-step-button"" id=""stackInteractivesPlus"" aria-label=""Increase Interactives multiplier"" onclick=""adjustStackSizeMultiplier('interactives',1)"">+</button></div>
         </section>
         <section class=""stack-size-module parts"" aria-labelledby=""stackPartsLabel"">
@@ -1467,6 +1546,21 @@ button{font:inherit}
       </div>
 
       <div class=""help-section"">
+        <div class=""help-section-title"">WORLD CREATION CLEANER</div>
+        <div class=""help-grid"">
+          <div class=""help-item""><b>PHYSICAL CREATIONS</b><p>The scanner groups rigid bodies joined by bearings, pistons, and joints. It counts placed blocks, wedges, and parts; inventory contents are reported only as a loss warning.</p></div>
+          <div class=""help-item""><b>ON-DEMAND OFFLINE SCAN</b><p>Close Scrap Mechanic, analyze the save, then choose <strong>Scan Creations</strong>. Results cover every stored world without loading all raw shape data into the interface.</p></div>
+          <div class=""help-item""><b>CLASSIFICATION SAFETY</b><p>Likely player builds, explicitly anchored candidates, and loose physical parts appear by default. Uncertain results are available through the advanced safety filter and require individual review. Confirmed world structures are permanently view-only.</p></div>
+          <div class=""help-item""><b>SEARCH AND FILTERS</b><p>Filter by world, class, physics, block or part count, storage, unknown UUIDs, or contained item. Build Cleanup Set from Filters always opens a review and excludes protected or uncertain groups.</p></div>
+          <div class=""help-item""><b>STORED ITEM LOSS</b><p>Removing a chest or machine removes its attached inventory records. Non-empty storage requires a second explicit acknowledgement before deletion can start.</p></div>
+          <div class=""help-item""><b>DROPPED ITEMS ARE SEPARATE</b><p>The creation cleaner handles placed physical bodies and loose physical parts. Ordinary dropped inventory pickups remain exclusively in the Dropped Items scanner below it.</p></div>
+          <div class=""help-item""><b>STALE-SAVE PROTECTION</b><p>The scan is bound to the save path, size, timestamp, version, and SHA-256. If anything changes before cleanup, ScrapLab rejects the operation and requires a new scan.</p></div>
+          <div class=""help-item""><b>BACKUP-FIRST TRANSACTION</b><p>ScrapLab verifies a timestamped database backup, deletes the proven dependency closure in one SQLite transaction, checks for unexpected orphans, then reopens the save read-only.</p></div>
+        </div>
+        <div class=""help-danger""><b>CREATION CLEANUP CANNOT BE UNDONE IN GAME.</b> Inspect the item list and storage warning carefully. Keep the verified backup until the edited world loads and saves normally.</div>
+      </div>
+
+      <div class=""help-section"">
         <div class=""help-section-title"">UNDERSTANDING RAID DIAGNOSTICS</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>DATABASE HEALTH / SAVE VERSION</b><p><strong>Healthy</strong> means SQLite passed its integrity check. Unsupported legacy saves are never edited.</p></div>
@@ -1506,8 +1600,8 @@ button{font:inherit}
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; STACK SIZE MODIFIER</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>FOUR INDEPENDENT TYPES</b><p>Set Blocks, Interactives, Parts, and Consumables from 1&times; through 20&times;. Global is a bulk preset; changing one category creates a custom mix without changing the others.</p></div>
-          <div class=""help-item""><b>DATA + SURVIVAL</b><p>ScrapLab follows the registered shape sets in both game databases, including compatible ScrapLab custom parts and items installed later.</p></div>
-          <div class=""help-item""><b>MISSING LIMITS</b><p>An item with no <strong>stackSize</strong> field has a vanilla limit of one. ScrapLab adds the multiplied field while active and removes it again during verified restoration.</p></div>
+          <div class=""help-item""><b>COMPLETE REGISTERED CATALOG</b><p>ScrapLab follows blockList, wedgeList, and partList through the Data and Survival registries, including ChallengeData overrides and compatible ScrapLab items installed later. Visible tools and hidden engine shapes are validated exemptions.</p></div>
+          <div class=""help-item""><b>MISSING LIMITS</b><p>A registered shape with no <strong>stackSize</strong> field uses Scrap Mechanic's vanilla five-item capacity. The one-item API fallback applies only to unknown UUIDs and tools. ScrapLab multiplies the real five-item baseline and removes its added field during verified restoration.</p></div>
           <div class=""help-item""><b>NO COMPOUNDING</b><p>Every configuration update starts from the recorded original value, not the currently multiplied value. Final limits are capped at the engine-safe maximum of 65,535.</p></div>
           <div class=""help-item""><b>OPTIONS VS. UPDATE</b><p>Saving Options changes only ScrapLab's local profile and works while the game is open. Close the game and press <strong>Update</strong> on the card to apply a changed profile.</p></div>
           <div class=""help-item""><b>SAFE RESTORATION</b><p>Original numbers are restored and ScrapLab-added fields are removed without rewriting unrelated JSON changes. Edited managed values block the operation before any write.</p></div>
@@ -1870,6 +1964,29 @@ var performanceExplorerOffset=0;
 var performanceExplorerLimit=25;
 var performanceExportMessage='';
 var performanceExportFailed=false;
+var creationOperationId='';
+var creationPollTimer=0;
+var creationStatus=null;
+var creationSummary=null;
+var creationPath='';
+var creationActive=false;
+var creationPage=null;
+var creationPageOffset=0;
+var creationPageLimit=64;
+var creationRowHeight=86;
+var creationFilterTimer=0;
+var creationFetchTimer=0;
+var creationFiltersOpen=false;
+var creationSelected={};
+var creationSelectedCount=0;
+var creationDetail=null;
+var creationDetailKey='';
+var creationInspectorTab='overview';
+var creationContainsUuid='';
+var creationCleanupPreview=null;
+var creationCleanupOperationId='';
+var creationCleanupPollTimer=0;
+var creationReopenAfterScan=false;
 var busyProgressValue=0;
 var busyProgressTimer=0;
 var busyHideTimer=0;
@@ -2029,7 +2146,7 @@ var tutorialSteps=[
 function beginWindowDrag(){window.external.BeginDrag();}
 function minimizeWindow(){window.external.Minimize();}
 function closeWindow(){
- if(updateInstallBusy||pendingGamePatchOperation)return;
+ if(updateInstallBusy||pendingGamePatchOperation||(operationBusy&&creationCleanupOperationId))return;
  if(isStackSizeModifierOpen()){requestCloseStackSizeModifierOptions(true);return;}
  window.external.CloseWindow();
 }
@@ -2070,7 +2187,7 @@ function loadAppUpdateState(){
 function escPlain(value){return value===null||typeof value==='undefined'?'':String(value);}
 function updateUiBlocked(){
  if(operationBusy||tutorialActive||updateInstallBusy)return true;
- var ids=['updateModal','onboardModal','helpModal','hotfixModal','itemClearModal','itemSummaryModal','dependencyModal','developerCommandModal','treeSaplingsDangerModal','networkStorageChestDangerModal','wirelessVacuumPipeDangerModal','raidDetectorDangerModal','plasmaDangerModal','cannonDangerModal','gameplayBatchInstallModal','gameplayBatchDangerModal','gameplayBatchResultModal','secretModsLayer'];
+ var ids=['updateModal','onboardModal','helpModal','hotfixModal','itemClearModal','itemSummaryModal','dependencyModal','developerCommandModal','treeSaplingsDangerModal','networkStorageChestDangerModal','wirelessVacuumPipeDangerModal','raidDetectorDangerModal','plasmaDangerModal','cannonDangerModal','gameplayBatchInstallModal','gameplayBatchDangerModal','gameplayBatchResultModal','creationCleanupModal','creationLayer','secretModsLayer'];
  for(var i=0;i<ids.length;i++){
   var node=document.getElementById(ids[i]);
   if(node&&String(node.className).indexOf('show')>=0)return true;
@@ -2740,10 +2857,11 @@ function renderSecretModsState(){
   stackSizeSwitch.setAttribute('aria-checked',secretStackSizeModifierInstalled?'true':'false');
   if(stackSizeUpdate){stackSizeUpdate.style.display=secretStackSizeModifierNeedsUpdate?'block':'none';stackSizeUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretStackSizeModifierCanApply;}
   stackSizeRow.className='secret-mod-row secret-mod-card'+(secretStackSizeModifierInstalled?' enabled':'')+((!secretModsEnabled||!secretStackSizeModifierCanApply)?' locked':'');
-  stackSizeState.innerText=secretModBusy&&secretModBusyTarget==='stackSize'?'APPLYING STACK PROFILE...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(!secretStackSizeModifierCanApply?compatibilityStateLabel(false,secretStackSizeModifierCompatibility,'STACK PATCH CONFLICT'):(secretStackSizeModifierNeedsUpdate?'CONFIGURATION UPDATE AVAILABLE':compatibilityStateLabel(secretStackSizeModifierInstalled,secretStackSizeModifierCompatibility,'NOT INSTALLED'))));
+  var stackCatalogChanged=secretStackSizeModifierNeedsUpdate&&String(secretStackSizeModifierReason||'').toLowerCase().indexOf('item catalog')>=0;
+  stackSizeState.innerText=secretModBusy&&secretModBusyTarget==='stackSize'?'APPLYING STACK PROFILE...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(!secretStackSizeModifierCanApply?compatibilityStateLabel(false,secretStackSizeModifierCompatibility,'STACK PATCH CONFLICT'):(secretStackSizeModifierNeedsUpdate?(stackCatalogChanged?'UPDATE REQUIRED - ITEM CATALOG CHANGED':'STACK COVERAGE UPDATE AVAILABLE'):compatibilityStateLabel(secretStackSizeModifierInstalled,secretStackSizeModifierCompatibility,'NOT INSTALLED'))));
   if(stackSizeReason){
    var stackReason=stackSizeModifierWarning||secretStackSizeModifierReason||'';
-   var stackShow=!!stackReason&&(!secretStackSizeModifierInstalled||!secretStackSizeModifierCanApply);
+   var stackShow=!!stackReason&&(!secretStackSizeModifierInstalled||!secretStackSizeModifierCanApply||secretStackSizeModifierNeedsUpdate);
    stackSizeReason.className=stackShow?'secret-compat-reason show':'secret-compat-reason';
    stackSizeReason.innerText=stackShow?stackReason:'';
   }
@@ -4149,10 +4267,12 @@ function registerMachineryScrollbar(id,zIndex){
  track.setAttribute('aria-orientation','vertical');track.setAttribute('aria-valuemin','0');
  thumb.className='machinery-scroll-thumb';track.appendChild(thumb);document.body.appendChild(track);
  var entry={pane:pane,track:track,thumb:thumb};machineryScrollbars.push(entry);
- pane.onscroll=function(){
+ /* Use an event listener instead of assigning onscroll. Several virtualized views
+    already own an inline/property handler that requests their next data window. */
+ pane.addEventListener('scroll',function(){
   if(!smoothScrollRunning||smoothScrollPane!==pane)smoothScrollTarget=pane.scrollTop;
   markScrollActive();updateMachineryScrollbar(entry);
- };
+ });
  pane.onmousewheel=function(e){return smoothWheelInput(pane,e,true);};
  pane.onmouseenter=function(){updateMachineryScrollbar(entry);};
  thumb.onmousedown=function(e){
@@ -4203,6 +4323,9 @@ function setupMachineryScrollbars(){
  registerMachineryScrollbar('secretModsList',105);
  registerMachineryScrollbar('gameplayBatchPreviewList',205);
  registerMachineryScrollbar('gameplayBatchResultList',205);
+ registerMachineryScrollbar('creationResultScroll',120);
+ registerMachineryScrollbar('creationInspectorScroll',120);
+ registerMachineryScrollbar('creationReviewList',225);
  scheduleMachineryScrollbars();
 }
 function setupScrollBar(){
@@ -4361,8 +4484,10 @@ function boot(){
    if(key===27&&document.getElementById('cannonDangerModal').className.indexOf('show')>=0){closeCannonDangerConfirm();return false;}
    if(key===27&&document.getElementById('stackSizeDiscardModal').className.indexOf('show')>=0){closeStackSizeDiscardConfirm();return false;}
    if(key===27&&document.getElementById('stackSizeModifierModal').className.indexOf('show')>=0){requestCloseStackSizeModifierOptions(false);return false;}
-   if(key===27&&document.getElementById('developerCommandModal').className.indexOf('show')>=0){closeDeveloperCommandConfirm();return false;}
-   if(key===27&&document.getElementById('dependencyModal').className.indexOf('show')>=0){closeDependencyConfirm();return false;}
+  if(key===27&&document.getElementById('developerCommandModal').className.indexOf('show')>=0){closeDeveloperCommandConfirm();return false;}
+  if(key===27&&document.getElementById('dependencyModal').className.indexOf('show')>=0){closeDependencyConfirm();return false;}
+  if(key===27&&document.getElementById('creationCleanupModal').className.indexOf('show')>=0){closeCreationCleanupReview();return false;}
+  if(key===27&&document.getElementById('creationLayer').className.indexOf('show')>=0){closeCreationCleaner();return false;}
   if(key===27&&document.getElementById('secretModsLayer').className.indexOf('show')>=0){closeSecretMods();return false;}
   if(key===27)closeHotfixConfirm();
  };
@@ -4426,12 +4551,14 @@ function refreshWorldActionLocks(){
  var clearRaids=document.getElementById('clearAllBtn');
  var clearExpired=document.getElementById('clearExpiredItemsBtn');
  var clearDropped=document.getElementById('clearDroppedItemsBtn');
+ var scanCreations=document.getElementById('scanCreationsBtn');
  if(scanItems)scanItems.disabled=locked;
  if(scanPerformance)scanPerformance.disabled=locked;
  if(repairCrops)repairCrops.disabled=locked||!lastAnalysis||!lastAnalysis.CanRepairOrphanedCrops;
  if(clearRaids)clearRaids.disabled=locked||!lastAnalysis||!lastAnalysis.CanClear;
  if(clearExpired)clearExpired.disabled=locked||!lastAnalysis||!lastAnalysis.CanClearExpiredDroppedItems;
  if(clearDropped)clearDropped.disabled=locked||!lastAnalysis||!lastAnalysis.CanClearDroppedItems;
+ if(scanCreations)scanCreations.disabled=locked;
 }
 function ensureGameClosed(){
  var running=true;
@@ -4528,6 +4655,7 @@ function upsertSave(item){
 function selectSave(item){
  if(!item)return;
  if(performancePath&&!samePath(performancePath,item.Path||''))clearPerformanceState(false);
+ if(creationPath&&!samePath(creationPath,item.Path||''))clearCreationState(true);
  currentPath=item.Path||'';
  setSaveDisplay(item.Name,saveMeta(item));
  document.getElementById('pathText').innerText=currentPath||'No file selected';
@@ -4973,6 +5101,7 @@ function renderAnalysis(data){
  }else{
   html+='<div class=""empty""><div class=""diamond""><span>&#10003;</span></div><h4>RAID STORAGE CLEAR</h4><p>No persisted raid-manager entries were found in this world.</p></div>';
  }
+ html+=creationCleanerSection(data);
  html+=droppedItemsSection(data);
  html+=performanceSection(data);
   var orphaned=Number(data.OrphanedRaidCropCount||0);
@@ -4987,6 +5116,138 @@ function renderAnalysis(data){
 }
 function stat(label,value,cls,small){
  return '<div class=""stat""><div class=""label"">'+esc(label)+'</div><div class=""value '+(small?'small ':'')+esc(cls||'')+'"">'+esc(value)+'</div></div>';
+}
+function creationCleanerSection(){
+ var state=creationStatus?String(creationStatus.State||'').toLowerCase():'idle';
+ var html='<div class=""creation-station"" id=""creationCleanerStation""><div class=""creation-station-card""><div class=""creation-station-mark""><span>C</span></div><div class=""creation-station-copy""><b>OFFLINE CONSTRUCTION AUDIT</b><strong>WORLD CREATION CLEANER</strong>';
+ if(creationActive||state==='queued'||state==='running'||state==='cancelling'){
+  var progress=creationStatus&&creationStatus.Progress?creationStatus.Progress:{};
+  var percent=Math.max(0,Math.min(100,Number(progress.OverallPercent)||0));
+  html+='<p>'+esc(progress.Message||'Reading physical creation records.')+'</p><div class=""creation-progress""><div class=""creation-progress-head""><span>'+esc(progress.StageLabel||'SCANNING')+'</span><b>'+esc(percent)+'%</b></div><div class=""creation-progress-track""><div class=""creation-progress-fill"" style=""width:'+percent+'%""></div></div></div></div><div class=""creation-station-actions""><button type=""button"" class=""btn"" onclick=""cancelCreationScan()"" '+(creationStatus&&creationStatus.CanCancel?'':'disabled=""disabled""')+'>CANCEL SCAN</button></div>';
+ }else if(creationSummary){
+  html+='<p>Creation groups are indexed across '+esc(creationSummary.WorldCount)+' stored worlds. Open the cleaner to search, inspect, and build a reviewed cleanup set.</p><div class=""creation-station-counts"">'+creationStationCount(creationSummary.LikelyCreations+creationSummary.AnchoredCreations,'PLAYER CANDIDATES')+creationStationCount(creationSummary.LooseParts,'LOOSE PARTS')+creationStationCount(creationSummary.UncertainCreations+creationSummary.ProtectedCreations,'PROTECTED / UNCERTAIN')+creationStationCount(formatCreationNumber(creationSummary.TotalBlocks),'BLOCKS')+creationStationCount(formatCreationNumber(creationSummary.TotalParts),'PLACED PARTS')+'</div></div><div class=""creation-station-actions""><button type=""button"" class=""btn btn-primary"" onclick=""openCreationCleaner()"">OPEN CLEANER</button><button type=""button"" class=""btn"" onclick=""beginCreationScan()"">RESCAN</button></div>';
+ }else{
+  var error=creationStatus&&creationStatus.Error?creationStatus.Error:'';
+  html+='<p>'+(error?'<span class=""bad"">'+esc(error)+'</span>':'Inspect player-built creations and loose physical parts without mixing them with dropped inventory pickups.')+'</p></div><div class=""creation-station-actions""><button type=""button"" class=""btn btn-primary"" id=""scanCreationsBtn"" onclick=""beginCreationScan()"" '+(operationBusy||gameRunning?'disabled=""disabled""':'')+'>SCAN CREATIONS</button></div>';
+ }
+ return html+'</div></div>';
+}
+function creationStationCount(value,label){return '<div class=""creation-station-count""><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>';}
+function formatCreationNumber(value){var n=Number(value)||0;return n.toLocaleString?n.toLocaleString():String(n);}
+function clearCreationState(cancelRunning){
+ if(creationPollTimer){window.clearTimeout(creationPollTimer);creationPollTimer=0;}
+ if(creationFetchTimer){window.clearTimeout(creationFetchTimer);creationFetchTimer=0;}
+ if(creationFilterTimer){window.clearTimeout(creationFilterTimer);creationFilterTimer=0;}
+ if(cancelRunning&&creationActive&&creationOperationId){try{window.external.CancelCreationScan(creationOperationId);}catch(ignore){}}
+ if(creationActive)operationBusy=false;
+ creationOperationId='';creationStatus=null;creationSummary=null;creationPath='';creationActive=false;creationPage=null;creationPageOffset=0;creationSelected={};creationSelectedCount=0;creationDetail=null;creationDetailKey='';creationContainsUuid='';creationCleanupPreview=null;
+ closeCreationCleaner();applyGameLock(gameRunning);
+}
+function beginCreationScan(){
+ if(!currentPath||!lastAnalysis||!lastAnalysis.Success){showError('Choose and analyze a survival world first.');return;}
+ if(!ensureGameClosed()||operationBusy)return;
+ creationPath=currentPath;creationActive=true;creationSummary=null;creationPage=null;creationSelected={};creationSelectedCount=0;creationDetail=null;creationDetailKey='';operationBusy=true;
+ creationStatus={State:'queued',Terminal:false,CanCancel:true,Progress:{Stage:0,StageCount:7,StageLabel:'QUEUED',OverallPercent:0,Message:'Waiting for the scanner thread.'}};
+ renderAnalysis(lastAnalysis);applyGameLock(gameRunning);
+ var started;try{started=parseResult(window.external.BeginCreationScan(currentPath));}catch(e){started={Success:false,Error:e.message||'The creation scanner did not start.'};}
+ if(!started.Success){creationActive=false;operationBusy=false;creationStatus={State:'failed',Terminal:true,Error:started.Error||'The creation scanner did not start.'};renderAnalysis(lastAnalysis);applyGameLock(gameRunning);return;}
+ creationOperationId=started.OperationId||'';pollCreationScan();
+}
+function pollCreationScan(){
+ if(!creationActive||!creationOperationId)return;
+ var status;try{status=parseResult(window.external.GetCreationScanStatus(creationOperationId));}catch(e){status={Success:false,Terminal:true,State:'failed',Error:e.message};}
+ if(!status.Success){creationActive=false;operationBusy=false;creationStatus={State:'failed',Terminal:true,Error:status.Error||'The creation scan was lost.'};renderAnalysis(lastAnalysis);applyGameLock(gameRunning);return;}
+ creationStatus=status;
+ if(status.Terminal){creationActive=false;operationBusy=false;creationSummary=status.State==='completed'?status.Result:null;renderAnalysis(lastAnalysis);applyGameLock(gameRunning);if(creationSummary&&creationReopenAfterScan){creationReopenAfterScan=false;openCreationCleaner();}return;}
+ var station=document.getElementById('creationCleanerStation');if(station)station.outerHTML=creationCleanerSection();
+ creationPollTimer=window.setTimeout(pollCreationScan,180);
+}
+function cancelCreationScan(){if(!creationActive||!creationOperationId)return;try{window.external.CancelCreationScan(creationOperationId);}catch(ignore){}if(creationStatus){creationStatus.State='cancelling';creationStatus.CanCancel=false;}renderAnalysis(lastAnalysis);}
+function openCreationCleaner(){
+ if(!creationSummary||!creationOperationId)return;
+ closeSaveMenu();document.getElementById('creationLayer').className='creation-layer show';
+ document.getElementById('creationPageSave').innerText=creationSummary.SaveName||fileName(creationPath);
+ document.getElementById('creationPageStatus').innerText=formatCreationNumber(creationSummary.TotalCreations)+' GROUPS · '+formatCreationNumber(creationSummary.WorldCount)+' WORLDS';
+ populateCreationWorlds();loadCreationPage(true);scheduleMachineryScrollbars();window.setTimeout(scheduleMachineryScrollbars,250);
+}
+function closeCreationCleaner(){var layer=document.getElementById('creationLayer');if(layer)layer.className='creation-layer';closeCreationCleanupReview();scheduleMachineryScrollbars();}
+function populateCreationWorlds(){
+ var select=document.getElementById('creationWorld'),current=select.value||'0',html='<option value=""0"">ALL WORLDS</option>',worlds=creationSummary&&creationSummary.Worlds?creationSummary.Worlds:[];
+ for(var i=0;i<worlds.length;i++)html+='<option value=""'+esc(worlds[i].WorldId)+'"">'+esc(worlds[i].Name)+' ('+esc(worlds[i].CreationCount)+')</option>';
+ select.innerHTML=html;select.value=current;
+}
+function toggleCreationFilters(){creationFiltersOpen=!creationFiltersOpen;document.getElementById('creationAdvanced').className='creation-advanced'+(creationFiltersOpen?' show':'');document.getElementById('creationWork').className='creation-work'+(creationFiltersOpen?' filters-open':'');document.getElementById('creationFilterToggle').className='creation-filter-toggle'+(creationFiltersOpen?' active':'');scheduleMachineryScrollbars();}
+function creationNumberInput(id){var value=String(document.getElementById(id).value||'').replace(/[^0-9]/g,'');return value===''?-1:Number(value);}
+function readCreationQuery(){
+ var belowBlocks=creationNumberInput('creationBelowBlocks'),belowParts=creationNumberInput('creationBelowParts');
+ return {Search:document.getElementById('creationSearch').value||'',WorldId:Number(document.getElementById('creationWorld').value)||0,Classification:document.getElementById('creationClass').value||'ALL',PhysicalState:document.getElementById('creationPhysical').value||'ALL',LooseOnly:false,ShowProtected:!!document.getElementById('creationProtected').checked,MinBlocks:creationNumberInput('creationMinBlocks'),MaxBlocks:belowBlocks<0?-1:Math.max(-1,belowBlocks-1),MinParts:creationNumberInput('creationMinParts'),MaxParts:belowParts<0?-1:Math.max(-1,belowParts-1),MinBodies:-1,MaxBodies:creationNumberInput('creationMaxBodies'),MinJoints:-1,MaxJoints:creationNumberInput('creationMaxJoints'),StorageMode:Number(document.getElementById('creationStorage').value),UnknownMode:document.getElementById('creationUnknown').checked?1:-1,ContainsUuid:creationContainsUuid,Sort:document.getElementById('creationSort').value||'relevance'};
+}
+function queueCreationFilter(){creationContainsUuid='';document.getElementById('creationSearch').placeholder='SEARCH CREATIONS, ITEMS, OR UUIDS...';if(creationFilterTimer)window.clearTimeout(creationFilterTimer);creationFilterTimer=window.setTimeout(creationFiltersChanged,160);}
+function creationFiltersChanged(){creationPageOffset=0;var pane=document.getElementById('creationResultScroll');if(pane)pane.scrollTop=0;loadCreationPage(true);}
+function loadCreationPage(force){
+ if(!creationOperationId)return;var pane=document.getElementById('creationResultScroll');var top=pane?pane.scrollTop:0;var desired=Math.max(0,Math.floor(top/creationRowHeight)-8);if(!force&&creationPage&&desired>=creationPage.Offset+8&&desired+32<creationPage.Offset+creationPage.Items.length)return;
+ try{creationPage=parseResult(window.external.GetCreationPage(creationOperationId,JSON.stringify(readCreationQuery()),desired,creationPageLimit));}catch(e){creationPage={Success:false,Error:e.message,Total:0,Items:[]};}
+ if(!creationPage.Success){document.getElementById('creationRowsWindow').innerHTML='<div class=""creation-empty-inspector"">'+esc(creationPage.Error||'Could not load creation results.')+'</div>';return;}
+ creationPageOffset=creationPage.Offset||0;renderCreationRows();
+}
+function creationListScrolled(){scheduleMachineryScrollbars();if(creationFetchTimer)window.clearTimeout(creationFetchTimer);creationFetchTimer=window.setTimeout(function(){loadCreationPage(false);},55);}
+function renderCreationRows(){
+ var page=creationPage||{Total:0,Offset:0,Items:[]},space=document.getElementById('creationVirtualSpace'),windowRows=document.getElementById('creationRowsWindow'),rangeStart=page.Total?Number(page.Offset)+1:0,rangeEnd=Math.min(Number(page.Total)||0,Number(page.Offset)+(page.Items?page.Items.length:0));space.style.height=Math.max(1,page.Total*creationRowHeight)+'px';windowRows.style.top=(page.Offset*creationRowHeight)+'px';document.getElementById('creationListCount').innerText='RESULTS '+formatCreationNumber(rangeStart)+'–'+formatCreationNumber(rangeEnd)+' OF '+formatCreationNumber(page.Total);var html='',items=page.Items||[];
+ for(var i=0;i<items.length;i++){var item=items[i],key=encodeURIComponent(item.Key||''),checked=!!creationSelected[item.Key],protectedRow=!item.CanDelete,uncertain=!!item.IndividualOnly,icon=item.RepresentativeIconDataUrl?'<img src=""'+esc(item.RepresentativeIconDataUrl)+'"" alt=""""/>':'<span>'+esc(String(item.Name||'?').charAt(0))+'</span>';
+  html+='<div class=""creation-row'+(protectedRow?' protected':'')+(uncertain?' uncertain':'')+(creationDetailKey===item.Key?' selected':'')+'"" onclick=""inspectCreation(\''+key+'\')"">'+(protectedRow||uncertain?'<span class=""creation-row-lock"">'+(protectedRow?'&#128274;':'!')+'</span>':'<input type=""checkbox"" class=""creation-row-check"" '+(checked?'checked=""checked""':'')+' onclick=""return toggleCreationSelection(event,\''+key+'\')""/>')+'<div class=""creation-row-icon"">'+icon+'</div><div class=""creation-row-main""><div class=""creation-row-name""><b>'+esc(item.Name)+'</b><span>'+esc(item.Classification)+' · '+esc(item.Confidence)+'</span></div><div class=""creation-row-world"">'+esc(item.WorldName)+'<br/>'+esc(shortPosition(item.Position))+'</div></div><div class=""creation-row-metrics""><span><b>'+esc(formatCreationNumber(item.BlockCount))+'</b> BLOCKS</span><span><b>'+esc(formatCreationNumber(Number(item.PartCount)+Number(item.WedgeCount)))+'</b> PARTS</span><span><b>'+esc(item.BodyCount)+'</b> BODIES</span><span><b>'+esc(item.JointCount)+'</b> JOINTS</span><span>'+esc(item.Anchored?'ANCHORED':'DYNAMIC')+'</span>'+(item.NonEmptyContainers?'<span class=""creation-row-storage"">STORAGE: '+esc(item.StoredItemQuantity)+'</span>':'')+'</div></div>';
+ }
+ windowRows.innerHTML=html||'<div class=""creation-empty-inspector"">NO CREATIONS MATCH THESE FILTERS.</div>';scheduleMachineryScrollbars();
+}
+function toggleCreationSelection(e,key){e=e||window.event;if(e.stopPropagation)e.stopPropagation();e.cancelBubble=true;var decoded=decodeURIComponent(key);if(creationSelected[decoded]){delete creationSelected[decoded];creationSelectedCount--;}else{creationSelected[decoded]=true;creationSelectedCount++;}updateCreationSelectionTray();return false;}
+function clearCreationSelection(){creationSelected={};creationSelectedCount=0;updateCreationSelectionTray();renderCreationRows();}
+function updateCreationSelectionTray(){document.getElementById('creationSelectionCount').innerText=creationSelectedCount+' CREATION'+(creationSelectedCount===1?'':'S')+' SELECTED';document.getElementById('creationClearSelection').disabled=creationSelectedCount===0;document.getElementById('creationReviewSelected').disabled=creationSelectedCount===0;}
+function inspectCreation(encoded){
+ var key=decodeURIComponent(encoded);creationDetailKey=key;try{creationDetail=parseResult(window.external.GetCreationDetail(creationOperationId,key));}catch(e){creationDetail=null;}creationInspectorTab='overview';renderCreationInspector();renderCreationRows();
+}
+function setCreationInspectorTab(tab){creationInspectorTab=tab;renderCreationInspector();}
+function renderCreationInspector(){
+ var detail=creationDetail,body=document.getElementById('creationInspectorScroll');var tabs=['overview','items','safety'];for(var i=0;i<tabs.length;i++)document.getElementById('creationTab'+tabs[i].charAt(0).toUpperCase()+tabs[i].slice(1)).className='creation-tab'+(creationInspectorTab===tabs[i]?' active':'');
+ if(!detail||!detail.Key){document.getElementById('creationInspectorName').innerText='SELECT A CREATION';body.innerHTML='<div class=""creation-empty-inspector"">SELECT A ROW TO INSPECT ITS PHYSICAL BUILD CONTENTS.</div>';return;}
+ document.getElementById('creationInspectorName').innerText=detail.Name||'PHYSICAL CREATION';document.getElementById('creationInspectorState').innerText=(detail.Classification||'')+' · '+(detail.Confidence||'');var html='';
+ if(creationInspectorTab==='overview'){html='<div class=""creation-detail-grid"">'+creationDetailStat('WORLD',detail.WorldName)+creationDetailStat('POSITION',shortPosition(detail.Position))+creationDetailStat('BLOCKS',formatCreationNumber(detail.BlockCount))+creationDetailStat('PARTS',formatCreationNumber(Number(detail.PartCount)+Number(detail.WedgeCount)))+creationDetailStat('BODIES',detail.BodyCount)+creationDetailStat('JOINTS',detail.JointCount)+creationDetailStat('STATE',detail.Anchored?'ANCHORED':'DYNAMIC')+creationDetailStat('CONTROLLERS',detail.ControllerCount)+'</div>';
+ }else if(creationInspectorTab==='items'){var items=detail.Items||[];for(var j=0;j<items.length;j++){var item=items[j],icon=item.IconDataUrl?'<img src=""'+esc(item.IconDataUrl)+'"" alt=""""/>':'';html+='<div class=""creation-item-line"" title=""Show only creations containing this item"" onclick=""filterCreationItem(\''+encodeURIComponent(item.Uuid||'')+'\')"">'+icon+'<div><b>'+esc(item.Name)+'</b><small>'+esc(item.Kind)+' · '+esc(item.Uuid)+'</small></div><span>&times;'+esc(formatCreationNumber(item.Quantity))+'</span></div>';}if(!html)html='<div class=""creation-empty-inspector"">NO BUILD ITEMS WERE DECODED.</div>';
+ }else{var evidence=detail.SafetyEvidence||[];html+='<div class=""creation-safety-line '+(detail.CanDelete?'':'bad')+'"">'+esc(detail.CanDelete?(detail.IndividualOnly?'INDIVIDUAL REVIEW REQUIRED':'ELIGIBLE FOR REVIEWED CLEANUP'):(detail.ProtectionReason||'THIS STRUCTURE IS VIEW-ONLY'))+'</div>';if(detail.NonEmptyContainers)html+='<div class=""creation-safety-line bad"">'+esc(detail.NonEmptyContainers)+' non-empty container(s), '+esc(detail.OccupiedStorageSlots)+' occupied slot(s), and '+esc(detail.StoredItemQuantity)+' stored item(s) will be lost.</div>';for(var k=0;k<evidence.length;k++)html+='<div class=""creation-safety-line"">'+esc(evidence[k])+'</div>';if(detail.CanDelete)html+='<button type=""button"" class=""btn btn-danger"" style=""width:100%;margin-top:9px"" onclick=""reviewCreationKey()"">REVIEW THIS CREATION</button>';
+ }
+ body.innerHTML=html;body.scrollTop=0;scheduleMachineryScrollbars();
+}
+function creationDetailStat(label,value){return '<div class=""creation-detail-stat""><div><b>'+esc(label)+'</b><span>'+esc(value)+'</span></div></div>';}
+function filterCreationItem(encoded){creationContainsUuid=decodeURIComponent(encoded);var input=document.getElementById('creationSearch');input.value='';input.placeholder='CONTAINS ITEM: '+creationContainsUuid;creationFiltersChanged();}
+function reviewCreationKey(){if(!creationDetailKey)return;buildCreationPreview({UseFiltered:false,Keys:[creationDetailKey],Query:null});}
+function reviewCreationSelection(filtered){var keys=[];if(!filtered)for(var key in creationSelected)if(creationSelected.hasOwnProperty(key)&&creationSelected[key])keys.push(key);buildCreationPreview({UseFiltered:!!filtered,Keys:keys,Query:filtered?readCreationQuery():null});}
+function buildCreationPreview(request){
+ if(operationBusy){showUpdateToast('CLEANUP SET WAITING','Another ScrapLab operation is still finishing. Try again in a moment.','bad',5500);return;}
+ if(!ensureGameClosed()){showUpdateToast('CLOSE SCRAP MECHANIC','Creation review and cleanup are offline operations. Close the game completely, then try again.','bad',7000);return;}
+ var filtered=!!request.UseFiltered,button=document.getElementById(filtered?'creationBuildFilterSet':'creationReviewSelected'),oldText=button?button.innerText:'',pageStatus=document.getElementById('creationPageStatus');
+ if(button){button.disabled=true;button.innerText=filtered?'BUILDING REVIEW...':'CHECKING SELECTION...';}
+ if(pageStatus)pageStatus.innerText='BUILDING SAFE CLEANUP REVIEW...';
+ window.setTimeout(function(){
+  var preview;try{preview=parseResult(window.external.BuildCreationCleanupPreview(creationOperationId,JSON.stringify(request)));}catch(e){preview={Success:false,Error:e.message};}
+  if(button){button.disabled=false;button.innerText=oldText;}
+  if(pageStatus&&creationSummary)pageStatus.innerText=formatCreationNumber(creationSummary.TotalCreations)+' GROUPS · '+formatCreationNumber(creationSummary.WorldCount)+' WORLDS';
+  if(!preview.Success){showUpdateToast('CLEANUP SET BLOCKED',preview.Error||'No safely removable creations match the current filters.','bad',7500);return;}
+  creationCleanupPreview=preview;renderCreationCleanupReview();
+ },35);
+}
+function renderCreationCleanupReview(){
+ var p=creationCleanupPreview;if(!p)return;document.getElementById('creationCleanupTitle').innerText='DELETE '+p.CreationCount+' REVIEWED CREATION'+(p.CreationCount===1?'?':'S?');document.getElementById('creationCleanupStats').innerHTML=creationCleanupStat('CREATIONS',p.CreationCount)+creationCleanupStat('BODIES',p.BodyCount)+creationCleanupStat('JOINTS',p.JointCount)+creationCleanupStat('BLOCKS',formatCreationNumber(p.BlockCount))+creationCleanupStat('PARTS',formatCreationNumber(p.PartCount))+creationCleanupStat('WORLDS',p.Worlds?p.Worlds.length:0)+creationCleanupStat('STORED ITEMS',formatCreationNumber(p.StoredItemQuantity))+creationCleanupStat('EXCLUDED',p.ExcludedCount);
+ var names=p.Names||[],html='';for(var i=0;i<names.length;i++)html+='<div><b>'+esc(names[i])+'</b><button type=""button"" style=""float:right;color:#ff9b7f;background:#351812;border:1px solid #9b3c27;cursor:pointer"" onclick=""removeCreationPreviewKey('+i+')"">REMOVE</button></div>';if(p.CreationCount>names.length)html+='<div>...AND '+esc(p.CreationCount-names.length)+' MORE REVIEWED CREATIONS</div>';document.getElementById('creationReviewList').innerHTML=html;document.getElementById('creationCleanupWarnings').innerHTML=(p.UnknownUuidCreations?'<div class=""banner banner-warn"">'+esc(p.UnknownUuidCreations)+' selected creation(s) contain unknown or modded UUIDs.</div>':'')+(p.NonEmptyContainers?'<div class=""banner banner-error"">'+esc(p.NonEmptyContainers)+' non-empty storage container(s) will be deleted.</div>':'');
+ document.getElementById('creationStorageAck').checked=false;document.getElementById('creationUncertainAck').checked=false;document.getElementById('creationStorageAckWrap').style.display=p.RequiresStorageAcknowledgement?'block':'none';document.getElementById('creationUncertainAckWrap').style.display=p.RequiresUncertainAcknowledgement?'block':'none';document.getElementById('creationCleanupConfirm').innerHTML='<span>!</span>DELETE '+p.CreationCount+' SELECTED CREATION'+(p.CreationCount===1?'':'S');updateCreationCleanupConfirm();document.getElementById('creationCleanupModal').className='hotfix-modal creation-cleanup-modal show';scheduleMachineryScrollbars();
+}
+function creationCleanupStat(label,value){return '<div class=""creation-cleanup-stat""><div><b>'+esc(label)+'</b><span>'+esc(value)+'</span></div></div>';}
+function removeCreationPreviewKey(index){var p=creationCleanupPreview;if(!p||!p.CreationKeys)return;var keys=[];for(var i=0;i<p.CreationKeys.length;i++)if(i!==index)keys.push(p.CreationKeys[i]);closeCreationCleanupReview();if(keys.length)buildCreationPreview({UseFiltered:false,Keys:keys,Query:null});}
+function updateCreationCleanupConfirm(){var p=creationCleanupPreview,enabled=!!p&&(!p.RequiresStorageAcknowledgement||document.getElementById('creationStorageAck').checked)&&(!p.RequiresUncertainAcknowledgement||document.getElementById('creationUncertainAck').checked);document.getElementById('creationCleanupConfirm').disabled=!enabled;}
+function closeCreationCleanupReview(){var modal=document.getElementById('creationCleanupModal');if(modal)modal.className='hotfix-modal creation-cleanup-modal';creationCleanupPreview=null;scheduleMachineryScrollbars();}
+function beginCreationCleanup(){
+ if(!creationCleanupPreview||!ensureGameClosed())return;var ack={StorageLoss:!!document.getElementById('creationStorageAck').checked,UncertainRisk:!!document.getElementById('creationUncertainAck').checked};var start;try{start=parseResult(window.external.BeginCreationCleanup(creationCleanupPreview.Token,JSON.stringify(ack)));}catch(e){start={Success:false,Error:e.message};}if(!start.Success){showUpdateToast('CLEANUP BLOCKED',start.Error||'Cleanup could not start.','bad',7000);return;}creationCleanupOperationId=start.OperationId||'';closeCreationCleanupReview();busy(true,'VERIFYING CREATION CLEANUP','Creating a checksum-verified backup and resolving every selected dependency.');pollCreationCleanup();
+}
+function pollCreationCleanup(){
+ var status;try{status=parseResult(window.external.GetCreationCleanupStatus(creationCleanupOperationId));}catch(e){status={Success:false,Terminal:true,Error:e.message};}if(!status.Success){creationCleanupOperationId='';busy(false);showUpdateToast('CLEANUP FAILED',status.Error||'The cleanup operation was lost.','bad',8000);return;}var progress=status.Progress||{};setBusyProgress(Number(progress.OverallPercent)||0,progress.StageLabel||'VERIFYING');document.getElementById('busyText').innerText=progress.Message||'Verifying the selected creation records.';
+ if(!status.Terminal){creationCleanupPollTimer=window.setTimeout(pollCreationCleanup,180);return;}var result=status.Result||{};creationCleanupOperationId='';busy(false);if(!result.Success){showUpdateToast('CLEANUP FAILED',(result.Error||status.Error||'The save was not changed.')+(result.BackupPath?' Backup: '+result.BackupPath:''),'bad',10000);return;}lastBackupPath=result.BackupPath||'';showUpdateToast('CREATION CLEANUP VERIFIED',result.CreationsRemoved+' creation(s) removed. Backup: '+result.BackupPath,'good',10000);closeCreationCleaner();creationOperationId='';creationSummary=null;creationStatus=null;creationPath='';creationSelected={};creationSelectedCount=0;creationDetail=null;creationDetailKey='';creationReopenAfterScan=true;window.setTimeout(beginCreationScan,420);
 }
 function droppedItemsSection(data){
  if(!data.DroppedItemsScanned){

@@ -36,18 +36,21 @@ a complete timestamped backup before the original database is changed.
 | --- | --- |
 | **World Diagnostics** | Database health, save version, game tick, decoded world names, stored raids, and actionable warnings. |
 | **Performance Scanner** | Read-only cell-density analysis, evidence-backed hotspot ranking, coverage reporting, cancellation, World Explorer paging, and privacy-safe JSON export. |
+| **World Creation Cleaner** | Inspect every stored world's physical creations, filter by size or contents, and remove only reviewed dependency-closed groups with a verified backup. |
 | **Loose Item Scanner** | Item icons, quantities, values, world names, positions, and despawn state for decoded ground pickups. |
 | **Pickup Cleanup** | Remove one pickup, only expired pickups, or every safely decoded loose pickup after confirmation and backup verification. |
 | **Raid Recovery** | Release crops registered to persisted raids, clear the stored raid schedule, and repair crops stranded by an older clear. |
 | **Mod Workshop** | Install or remove optional quality-of-life Lua patches with exact-code guards, verified backups, rollback, and Steam-update detection. |
 
-ScrapLab deliberately leaves player inventories, containers, quests, terrain,
-creations, buildings, and unrelated world objects alone.
+ScrapLab leaves player inventories, quests, terrain, and unrelated world objects
+alone. Physical creations are edited only when the user explicitly reviews and
+confirms them in World Creation Cleaner; protected system structures cannot be
+selected.
 
 ## Download
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
-2. Download `ScrapLab-2.12.0.zip` or the newest complete ZIP.
+2. Download `ScrapLab-2.13.0.zip` or the newest complete ZIP.
 3. Extract the ZIP into its own folder.
 4. Keep these three files together:
    - `ScrapLab.exe`
@@ -130,6 +133,25 @@ Hotspot results are leads for investigation, not promises of FPS improvement.
 A dense cell can be legitimate, and unsupported record types may still affect
 performance.
 
+## World Creation Cleaner
+
+Choose **Scan Creations** while Scrap Mechanic is closed to group bodies joined
+by bearings, pistons, and other joints across every world in the selected save.
+The dedicated cleaner page provides item search, world and safety filters,
+strict block/part limits, virtualized results, complete build-item counts, and
+warnings for non-empty containers or machines.
+
+- Native internal structures are permanently view-only.
+- Ambiguous static or modded groups are hidden behind the advanced
+  **Protected / Uncertain** filter and may be reviewed only one at a time.
+- Multi-selection and cleanup-from-filters include only confidently removable
+  groups and always open a review screen.
+- Cleanup revalidates the save fingerprint and dependency graph, creates a
+  SHA-256-verified database backup, and commits all selected removals in one
+  SQLite transaction.
+- Dropped inventory pickups remain separate and are never included in creation
+  cleanup.
+
 ## Loose items
 
 Loose pickups do not load during the normal world analysis. Choose
@@ -177,6 +199,7 @@ New backups look like:
 
 ```text
 MySurvivalWorld.scraplab-backup-20260731-143522-184.db
+MySurvivalWorld.scraplab-creation-backup-20260823-194512-031.db
 ```
 
 To restore one, close the game, preserve the repaired file somewhere else,
@@ -201,7 +224,7 @@ mod cannot be restored.
 | Mod | Effect |
 | --- | --- |
 | **Developer Commands** | Enables `/fly`, `/spawntree`, `/growalltree`, `/unlimited`, and other dev commands with configurable access. |
-| **Stack Size Modifier** | Independently scales Blocks, Interactives, Parts, and Consumables from 1x–20x across Data, Survival, and installed ScrapLab items. |
+| **Stack Size Modifier** | Scales Blocks (including wedges), Interactives, Parts, and Consumables from 1x–20x. |
 | **Resource Locator Dots** | Shows Connect Tool dots on refinable resource cores. |
 | **Full-Speed Carrying** | Restores normal movement and sprinting while carrying. |
 | **Better Engines** | Boosts engine power and top-tier fuel efficiency. |
@@ -220,15 +243,18 @@ rolls back failed changes. Active uninstall state is stored separately from
 timestamped recovery history, so deleting old **Game Backups** cannot change
 whether a mod is installed or installable. Recovery retention is bounded.
 
-Stack Size Modifier treats an item without a `stackSize` field as vanilla
-`1`, adds the required field while installed, and removes that added field on
+Stack Size Modifier treats a registered shape without a `stackSize` field as
+Scrap Mechanic's vanilla `5`-item capacity. The `1` returned by the item API is
+reserved for unknown UUIDs and tools. ScrapLab adds the required field while installed and removes that added field on
 uninstall. Existing values are multiplied from their original baseline—never
 from an already multiplied value—and the engine-safe result is capped at
-65,535. Its scanner follows the registered shape sets in both
+65,535. Its scanner follows `blockList`, `wedgeList`, and `partList` in the registered shape sets in both
 `Data/Objects/Database/shapesets.json` and
 `Survival/Objects/Database/shapesets.json`, including installed ScrapLab custom
-items. Saving Options does not touch the game; install or **Update** applies the
-profile. Before lowering a profile or removing the mod, split every oversized
+items and registered ChallengeData overrides. Visible tools and hidden engine
+shapes are validated exemptions and stay at their original limits. Saving Options does not touch the game; install or **Update**
+applies the profile. A changed item catalog requires an Update before removal,
+so newly registered items cannot be silently left scaled. Before lowering a profile or removing the mod, split every oversized
 stack in inventories, hotbars, chests, machines, and creations so it fits the
 new limits.
 
@@ -397,7 +423,7 @@ The build uses the .NET Framework compiler included with Windows and produces:
 dist\ScrapLab.exe
 dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
-release\ScrapLab-2.12.0.zip
+release\ScrapLab-2.13.0.zip
 ```
 
 No runtime dependency download is required. To Authenticode-sign a release,
@@ -406,7 +432,8 @@ set `SCRAPLAB_SIGN_CERT_SHA1` to the certificate thumbprint and make
 also accepted for existing build machines.
 
 Regression coverage includes database integrity, Lua-storage rewrites,
-dropped-item safety, adaptive patch transactions, companion boundaries, Raid
+dropped-item safety, creation grouping and protected-structure classification,
+disposable-copy creation cleanup, adaptive patch transactions, companion boundaries, Raid
 Detector atlas pixel isolation and byte-exact restoration, update validation,
 product migration, performance aggregation and ranking, operation
 cancellation, World Explorer paging, and privacy-safe export.

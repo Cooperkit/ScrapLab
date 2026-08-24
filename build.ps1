@@ -55,6 +55,8 @@ $mainSources = @(
     "World\SqliteNative.cs",
     "World\ItemCatalog.cs",
     "World\RaidService.cs",
+    "World\CreationCleaner.cs",
+    "World\CreationOperationManager.cs",
     "Performance\PerformanceScanner.cs",
     "Performance\PerformanceHotspotRanker.cs",
     "Performance\PerformanceScanOperationManager.cs",
@@ -270,7 +272,7 @@ foreach ($name in $builtFiles) {
     Write-Host "Built $($file.FullName) ($($file.Length) bytes)"
 }
 
-$version = "2.12.0"
+$version = "2.13.0"
 $releaseRoot = Join-Path $root "release"
 $bundle = Join-Path $releaseRoot "ScrapLab-$version"
 New-Item -ItemType Directory -Path $bundle -Force | Out-Null

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 namespace RaidRescue
@@ -11,10 +10,20 @@ namespace RaidRescue
     internal static class StackSizeModifierPatchService
     {
         private const string ModKey = "StackSizeModifier";
-        private const string DefinitionVersion = "1";
+        private const string DefinitionVersion = "4";
+        private const string PreviousDefinitionVersion = "3";
+        private const string CoverageDefinitionVersion = "2";
+        private const string LegacyDefinitionVersion = "1";
+        private const int ImplicitShapeStackSize = 5;
         private const int MaximumStackSize = 65535;
         private const string ReceiptFileName =
             "StackSizeModifier.active.json";
+        private const string SurvivalGameRelative =
+            @"Survival\Scripts\game\SurvivalGame.lua";
+        private const string LegacyAuditLoader =
+            "\n-- SCRAPLAB STACK SIZE AUDIT v1\n" +
+            "dofile( \"$SURVIVAL_DATA/Scripts/ScrapLab/Diagnostics/StackSizeAudit.lua\" )\n" +
+            "-- END SCRAPLAB STACK SIZE AUDIT v1\n";
 
         private sealed class StackReceipt
         {
@@ -24,6 +33,21 @@ namespace RaidRescue
             public string CreatedUtc { get; set; }
             public StackSizeModifierSettings Settings { get; set; }
             public List<StackReceiptFile> Files { get; set; }
+            public int RequiredCount { get; set; }
+            public int ExemptCount { get; set; }
+            public int DuplicateSourceCount { get; set; }
+            public string CatalogHash { get; set; }
+            public string AuditFormatVersion { get; set; }
+            public List<StackRuntimeFile> RuntimeFiles { get; set; }
+        }
+
+        private sealed class StackRuntimeFile
+        {
+            public string RelativePath { get; set; }
+            public string SourceHash { get; set; }
+            public string OutputHash { get; set; }
+            public bool SourceExisted { get; set; }
+            public string BackupPath { get; set; }
         }
 
         private sealed class StackReceiptFile
@@ -42,6 +66,7 @@ namespace RaidRescue
             public bool OriginalHadStackSize { get; set; }
             public int OriginalStackSize { get; set; }
             public int InstalledStackSize { get; set; }
+            public string ExemptReason { get; set; }
         }
 
         private sealed class ShapeFile
@@ -54,6 +79,18 @@ namespace RaidRescue
             public bool HasBom;
             public string Newline;
             public List<ShapeEntry> Entries = new List<ShapeEntry>();
+            public List<ShapeExemption> Exemptions =
+                new List<ShapeExemption>();
+            public int ExemptCount;
+        }
+
+        private sealed class ShapeExemption
+        {
+            public string Uuid;
+            public string Name;
+            public string ListName;
+            public string Reason;
+            public int StackSize;
         }
 
         private sealed class ShapeEntry
@@ -61,10 +98,13 @@ namespace RaidRescue
             public string Uuid;
             public string Name;
             public string Category;
+            public string ExemptReason;
+            public string ListName;
             public int ObjectStart;
             public int ObjectEnd;
             public bool HasStackSize;
             public int StackSize;
+            public int CanonicalBase = -1;
             public int StackValueStart;
             public int StackValueLength;
             public int StackPropertyStart;
@@ -98,6 +138,17 @@ namespace RaidRescue
             public string SourceHash;
             public string BackupPath;
             public List<StackReceiptEntry> Entries;
+        }
+
+        private sealed class RuntimePlan
+        {
+            public string RelativePath;
+            public string Path;
+            public bool SourceExisted;
+            public byte[] SourceBytes;
+            public byte[] OutputBytes;
+            public string SourceHash;
+            public string OutputHash;
         }
 
         private static readonly Dictionary<string, int> KnownCustomBases =
@@ -136,6 +187,7 @@ namespace RaidRescue
                 }
 
                 List<ShapeFile> files = Discover(gamePath);
+                CanonicalizeCatalog(files);
                 string problem;
                 bool anyTracked;
                 if (!ValidateInstalled(files, receipt,
@@ -151,6 +203,18 @@ namespace RaidRescue
                 }
                 if (!anyTracked)
                 {
+                    if (HasLegacyRuntimeState(receipt))
+                    {
+                        result.Success = true;
+                        result.Installed = false;
+                        result.NeedsUpdate = true;
+                        result.CanApply = true;
+                        result.CompatibilityState =
+                            PatchCompatibilityState.DefinitionUpdate;
+                        result.CompatibilityReason =
+                            "The stack profile was restored, but retired diagnostic files remain. Re-enable Stack Size Modifier to remove them while applying the current profile.";
+                        return result;
+                    }
                     DeleteReceipt();
                     result.Success = true;
                     result.Installed = false;
@@ -163,9 +227,18 @@ namespace RaidRescue
                 }
 
                 StackSizeModifierSettings desired = RequireSettings();
-                bool needsUpdate =
-                    !SettingsEqual(receipt.Settings, desired) ||
-                    HasUntrackedEntries(files, receipt);
+                string catalogHash = CatalogHash(files, receipt);
+                bool definitionChanged = !String.Equals(
+                    receipt.DefinitionVersion, DefinitionVersion,
+                    StringComparison.Ordinal);
+                bool settingsChanged = !SettingsEqual(
+                    receipt.Settings, desired);
+                bool untracked = HasUntrackedEntries(files, receipt);
+                bool catalogChanged = !String.Equals(
+                    receipt.CatalogHash, catalogHash,
+                    StringComparison.OrdinalIgnoreCase);
+                bool needsUpdate = definitionChanged || settingsChanged ||
+                    untracked || catalogChanged;
                 result.Success = true;
                 result.Installed = true;
                 result.AlreadyPatched = !needsUpdate;
@@ -174,8 +247,12 @@ namespace RaidRescue
                 result.CompatibilityState = needsUpdate
                     ? PatchCompatibilityState.DefinitionUpdate
                     : PatchCompatibilityState.AdaptiveInstalled;
-                result.CompatibilityReason = needsUpdate
-                    ? "The saved multipliers or registered modded items changed. Apply the configuration update."
+                result.CompatibilityReason = definitionChanged
+                    ? "Stack Size Modifier definition 4 is available. Apply UPDATE to remove the retired in-game stack test commands and their runtime files."
+                    : untracked || catalogChanged
+                    ? "The registered item catalog changed. Apply UPDATE so every visible item is covered before disabling the mod."
+                    : settingsChanged
+                    ? "The saved multiplier profile changed. Apply UPDATE to use the new limits."
                     : ProfileDescription(receipt.Settings) +
                         " is active across registered Data, Survival, and ScrapLab items.";
                 result.Mode = SettingsMode(receipt.Settings);
@@ -223,6 +300,7 @@ namespace RaidRescue
                         build.Error);
 
                 List<ShapeFile> files = Discover(gamePath);
+                CanonicalizeCatalog(files);
                 if (files.Count == 0)
                     throw new InvalidDataException(
                         "No registered Data or Survival shape sets were found.");
@@ -236,10 +314,19 @@ namespace RaidRescue
                         throw new InvalidDataException(issue);
                     if (!anyTracked)
                     {
-                        DeleteReceipt();
-                        prior = null;
+                        if (!HasLegacyRuntimeState(prior))
+                        {
+                            DeleteReceipt();
+                            prior = null;
+                        }
                     }
                 }
+                if (!enabled && prior != null &&
+                    HasUntrackedEntries(files, prior))
+                    throw new InvalidDataException(
+                        "The registered item catalog changed after Stack Size " +
+                        "Modifier was installed. Apply its UPDATE first so " +
+                        "every new item is recorded before disabling it.");
 
                 List<FilePlan> plans = enabled
                     ? BuildInstallPlans(
@@ -257,16 +344,22 @@ namespace RaidRescue
                     return result;
                 }
 
-                ApplyPlans(plans, enabled ? "install" : "remove");
+                // Definition 4 deliberately has no in-game diagnostic. Updating
+                // an older installation removes its loader and owned files in
+                // the same atomic transaction as the stack profile migration.
+                List<RuntimePlan> runtimePlans =
+                    BuildRuntimeRemovePlans(gamePath, prior);
+                ApplyTransaction(plans, runtimePlans,
+                    enabled ? "install" : "remove");
                 if (enabled)
                 {
                     StackReceipt receipt = BuildReceipt(
                         plans, build, result.GameVersion,
-                        RequireSettings());
+                        RequireSettings(), files, runtimePlans);
                     try { SaveReceipt(receipt); }
                     catch
                     {
-                        RollbackPlans(plans);
+                        RollbackTransaction(plans, runtimePlans);
                         throw;
                     }
                 }
@@ -278,7 +371,8 @@ namespace RaidRescue
                 result.AlreadyPatched = enabled;
                 result.NeedsUpdate = false;
                 result.CanApply = true;
-                result.FilesPatched = CountChanged(plans);
+                result.FilesPatched = CountChanged(plans) +
+                    CountChanged(runtimePlans);
                 result.CompatibilityState = enabled
                     ? PatchCompatibilityState.AdaptiveInstalled
                     : PatchCompatibilityState.KnownClean;
@@ -353,6 +447,7 @@ namespace RaidRescue
         {
             Dictionary<string, StackReceiptEntry> bases =
                 ReceiptEntryMap(prior);
+            ValidateDuplicateBases(files, bases);
             Dictionary<string, StackReceiptFile> priorFiles =
                 ReceiptFileMap(prior);
             List<FilePlan> plans = new List<FilePlan>();
@@ -399,6 +494,106 @@ namespace RaidRescue
                 });
             }
             return plans;
+        }
+
+        private static void CanonicalizeCatalog(List<ShapeFile> files)
+        {
+            Dictionary<string, List<ShapeEntry>> groups =
+                new Dictionary<string, List<ShapeEntry>>(
+                    StringComparer.OrdinalIgnoreCase);
+            foreach (ShapeFile file in files)
+            {
+                foreach (ShapeEntry entry in file.Entries)
+                {
+                    List<ShapeEntry> group;
+                    if (!groups.TryGetValue(entry.Uuid, out group))
+                    {
+                        group = new List<ShapeEntry>();
+                        groups[entry.Uuid] = group;
+                    }
+                    group.Add(entry);
+                }
+            }
+            foreach (KeyValuePair<string, List<ShapeEntry>> pair in groups)
+            {
+                bool blocks = false;
+                bool consumables = false;
+                bool interactives = false;
+                foreach (ShapeEntry entry in pair.Value)
+                {
+                    blocks |= String.Equals(entry.Category, "blocks",
+                        StringComparison.OrdinalIgnoreCase);
+                    consumables |= String.Equals(entry.Category, "consumables",
+                        StringComparison.OrdinalIgnoreCase);
+                    interactives |= String.Equals(entry.Category, "interactives",
+                        StringComparison.OrdinalIgnoreCase);
+                }
+                if (blocks && pair.Value.Exists(delegate(ShapeEntry value)
+                    { return !String.Equals(value.Category, "blocks",
+                        StringComparison.OrdinalIgnoreCase); }))
+                    throw new InvalidDataException(
+                        "Registered UUID " + pair.Key +
+                        " conflicts between block and part catalogs.");
+                string category = blocks ? "blocks" :
+                    (consumables ? "consumables" :
+                    (interactives ? "interactives" : "parts"));
+                foreach (ShapeEntry entry in pair.Value)
+                    entry.Category = category;
+            }
+        }
+
+        private static void ValidateDuplicateBases(
+            List<ShapeFile> files,
+            Dictionary<string, StackReceiptEntry> prior)
+        {
+            Dictionary<string, int> explicitBases =
+                new Dictionary<string, int>(
+                    StringComparer.OrdinalIgnoreCase);
+            foreach (ShapeFile file in files)
+                foreach (ShapeEntry entry in file.Entries)
+                {
+                    StackReceiptEntry old;
+                    int value = 0;
+                    bool hasExplicitBase = false;
+                    if (prior != null && prior.TryGetValue(
+                            EntryKey(file.RelativePath, entry.Uuid), out old))
+                    {
+                        // Definitions 1 and 2 recorded a synthetic base of one
+                        // when vanilla omitted stackSize. Scrap Mechanic only
+                        // returns one for unknown UUIDs and tools; a registered
+                        // shape without the property uses the engine default of
+                        // five. Reconstruct that real baseline while preserving
+                        // OriginalHadStackSize for byte-exact removal.
+                        hasExplicitBase = true;
+                        value = OriginalBase(old);
+                    }
+                    else if (KnownCustomBases.TryGetValue(entry.Uuid,
+                            out value))
+                        hasExplicitBase = true;
+                    else if (entry.HasStackSize)
+                    {
+                        hasExplicitBase = true;
+                        value = entry.StackSize;
+                    }
+                    if (!hasExplicitBase)
+                        continue;
+                    int existing;
+                    if (explicitBases.TryGetValue(entry.Uuid, out existing) &&
+                        existing != value)
+                        throw new InvalidDataException(
+                            "Registered UUID " + entry.Uuid +
+                            " has conflicting explicit vanilla stack sizes (" +
+                            existing + " and " + value + ").");
+                    explicitBases[entry.Uuid] = value;
+                }
+            foreach (ShapeFile file in files)
+                foreach (ShapeEntry entry in file.Entries)
+                {
+                    int value;
+                    entry.CanonicalBase = explicitBases.TryGetValue(
+                        entry.Uuid, out value) ? value :
+                        ImplicitShapeStackSize;
+                }
         }
 
         private static List<FilePlan> BuildRemovePlans(
@@ -450,7 +645,7 @@ namespace RaidRescue
                 if (old != null)
                 {
                     originalHad = old.OriginalHadStackSize;
-                    original = old.OriginalStackSize;
+                    original = OriginalBase(old);
                 }
                 else
                 {
@@ -464,11 +659,15 @@ namespace RaidRescue
                     {
                         originalHad = entry.HasStackSize;
                         original = entry.HasStackSize
-                            ? entry.StackSize : 1;
+                            ? entry.StackSize : ImplicitShapeStackSize;
                     }
                 }
-                int installed = Scale(
-                    original, Multiplier(settings, entry.Category));
+                int installed = !String.IsNullOrEmpty(entry.ExemptReason)
+                    ? original
+                    : Scale(
+                        entry.CanonicalBase >= 0
+                            ? entry.CanonicalBase : original,
+                        Multiplier(settings, entry.Category));
                 if (entry.HasStackSize)
                 {
                     if (entry.StackSize != installed)
@@ -504,7 +703,8 @@ namespace RaidRescue
                     Category = entry.Category,
                     OriginalHadStackSize = originalHad,
                     OriginalStackSize = original,
-                    InstalledStackSize = installed
+                    InstalledStackSize = installed,
+                    ExemptReason = entry.ExemptReason
                 });
             }
             return ApplyEdits(file.Text, edits);
@@ -647,26 +847,41 @@ namespace RaidRescue
             Dictionary<string, string> paths =
                 new Dictionary<string, string>(
                     StringComparer.OrdinalIgnoreCase);
-            Regex reference = new Regex(
-                "\"(\\$[A-Z_]+/Objects/Database/ShapeSets/[^\"]+\\.shapeset)\"",
-                RegexOptions.CultureInvariant);
             foreach (string registry in registries)
             {
                 if (!File.Exists(registry))
                     throw new FileNotFoundException(
                         Path.GetFileName(Path.GetDirectoryName(registry)) +
                         " shapesets.json was not found.", registry);
-                string text = File.ReadAllText(
-                    registry, new UTF8Encoding(false, true));
-                foreach (Match match in reference.Matches(text))
+                Dictionary<string, object> root =
+                    new JavaScriptSerializer().DeserializeObject(
+                        File.ReadAllText(registry,
+                            new UTF8Encoding(false, true)))
+                    as Dictionary<string, object>;
+                object listValue;
+                object[] references;
+                if (root == null ||
+                    !root.TryGetValue("shapeSetList", out listValue) ||
+                    (references = listValue as object[]) == null)
+                    throw new InvalidDataException(
+                        registry + " has an unreadable shapeSetList.");
+                foreach (object item in references)
                 {
+                    string registered = item as string;
+                    if (String.IsNullOrWhiteSpace(registered))
+                        throw new InvalidDataException(
+                            registry + " contains an unreadable shape-set registration.");
                     string relative;
                     string full;
                     if (!ResolveReference(
-                        gamePath, match.Groups[1].Value,
-                        out relative, out full) ||
-                        !File.Exists(full))
-                        continue;
+                        gamePath, registered,
+                        out relative, out full))
+                        throw new InvalidDataException(
+                            "Unsupported registered shape set: " + registered + ".");
+                    if (!File.Exists(full))
+                        throw new FileNotFoundException(
+                            "A registered shape set is missing: " + registered + ".",
+                            full);
                     paths[relative] = full;
                 }
             }
@@ -677,7 +892,7 @@ namespace RaidRescue
                 ShapeFile file = ParseShapeFile(
                     pair.Key, pair.Value,
                     File.ReadAllBytes(pair.Value));
-                if (file.Entries.Count > 0)
+                if (file.Entries.Count > 0 || file.ExemptCount > 0)
                     files.Add(file);
             }
             files.Sort(delegate(ShapeFile left, ShapeFile right)
@@ -694,6 +909,7 @@ namespace RaidRescue
         {
             const string game = "$GAME_DATA/";
             const string survival = "$SURVIVAL_DATA/";
+            const string challenge = "$CHALLENGE_DATA/";
             if (reference.StartsWith(game, StringComparison.Ordinal))
                 relative = Path.Combine("Data",
                     reference.Substring(game.Length)
@@ -702,6 +918,11 @@ namespace RaidRescue
                 survival, StringComparison.Ordinal))
                 relative = Path.Combine("Survival",
                     reference.Substring(survival.Length)
+                        .Replace('/', Path.DirectorySeparatorChar));
+            else if (reference.StartsWith(
+                challenge, StringComparison.Ordinal))
+                relative = Path.Combine("ChallengeData",
+                    reference.Substring(challenge.Length)
                         .Replace('/', Path.DirectorySeparatorChar));
             else
             {
@@ -741,6 +962,7 @@ namespace RaidRescue
                     ? "\r\n" : "\n"
             };
             ParseList(file, "blockList", "blocks");
+            ParseList(file, "wedgeList", "blocks");
             ParseList(file, "partList", null);
             HashSet<string> unique = new HashSet<string>(
                 StringComparer.OrdinalIgnoreCase);
@@ -795,13 +1017,44 @@ namespace RaidRescue
                 object nameValue;
                 string name = data.TryGetValue("name", out nameValue)
                     ? Convert.ToString(nameValue) : String.Empty;
-                if (!hidden && IsUuid(uuid) &&
-                    !IsTool(file.RelativePath, name))
+                bool tool = IsTool(file.RelativePath, name);
+                bool engineFixed = IsEngineFixedStack(data);
+                if (hidden || tool)
+                {
+                    file.ExemptCount++;
+                    if (IsUuid(uuid))
+                    {
+                        object stack;
+                        int stackSize = tool ? 1 : ImplicitShapeStackSize;
+                        if (data.TryGetValue("stackSize", out stack))
+                            stackSize = Convert.ToInt32(stack);
+                        file.Exemptions.Add(new ShapeExemption
+                        {
+                            Uuid = uuid,
+                            Name = name,
+                            ListName = listName,
+                            Reason = hidden ? "hidden" : "tool",
+                            StackSize = stackSize
+                        });
+                    }
+                }
+                if (!IsUuid(uuid))
+                    throw new InvalidDataException(
+                        Path.GetFileName(file.RelativePath) +
+                        " contains a registered " + listName +
+                        " entry with a missing or invalid UUID.");
+                if (!hidden && IsUuid(uuid) && !tool)
                 {
                     string category = fixedCategory ??
                         Classify(file.RelativePath, data, name);
                     ShapeEntry entry = ReadShapeEntry(
                         file, index, end + 1, uuid, name, category);
+                    entry.ListName = listName;
+                    if (engineFixed)
+                    {
+                        entry.ExemptReason = "engine-fixed-character-package";
+                        file.ExemptCount++;
+                    }
                     file.Entries.Add(entry);
                 }
                 index = end + 1;
@@ -1018,6 +1271,20 @@ namespace RaidRescue
                     "obj_tool_", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool IsEngineFixedStack(
+            Dictionary<string, object> data)
+        {
+            object scriptedValue;
+            Dictionary<string, object> scripted;
+            object classValue;
+            return data != null &&
+                data.TryGetValue("scripted", out scriptedValue) &&
+                (scripted = scriptedValue as Dictionary<string, object>) != null &&
+                scripted.TryGetValue("classname", out classValue) &&
+                String.Equals(Convert.ToString(classValue), "Package",
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
         private static int FindMatching(
             string text, int start, char open, char close)
         {
@@ -1091,10 +1358,132 @@ namespace RaidRescue
             return output;
         }
 
-        private static void ApplyPlans(
-            List<FilePlan> plans, string operation)
+        private static List<RuntimePlan> BuildRuntimeRemovePlans(
+            string gamePath, StackReceipt receipt)
+        {
+            List<RuntimePlan> plans = new List<RuntimePlan>();
+            if (receipt == null || receipt.RuntimeFiles == null)
+                return plans;
+            foreach (StackRuntimeFile tracked in receipt.RuntimeFiles)
+            {
+                string path = Path.Combine(gamePath, tracked.RelativePath);
+                bool exists = File.Exists(path);
+                byte[] source = exists ? File.ReadAllBytes(path) : null;
+                if (String.Equals(tracked.RelativePath,
+                    SurvivalGameRelative,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!exists)
+                        throw new FileNotFoundException(
+                            "SurvivalGame.lua disappeared.", path);
+                    TextDocument document = ReadTextDocument(source,
+                        "SurvivalGame.lua");
+                    string marker = LegacyAuditLoader.TrimStart('\n');
+                    int markerCount = AdaptivePatchSupport.Count(
+                        document.Text, marker);
+                    if (markerCount > 1)
+                        throw new InvalidDataException(
+                            "The retired Stack Size Audit loader is duplicated or edited.");
+                    if (markerCount == 0)
+                        continue; // Steam already restored SurvivalGame.lua.
+                    string outputText = document.Text.Replace(marker, "");
+                    outputText = outputText.Replace(
+                        document.Newline + document.Newline +
+                        "-- SCRAPLAB STACK SIZE AUDIT v1",
+                        document.Newline +
+                        "-- SCRAPLAB STACK SIZE AUDIT v1");
+                    plans.Add(NewRuntimePlan(tracked.RelativePath,
+                        path, true, source,
+                        RenderTextDocument(document, outputText)));
+                }
+                else
+                {
+                    if (!exists)
+                        continue; // The owned diagnostic was already removed.
+                    if (!String.Equals(
+                        AdaptivePatchSupport.Sha256(source),
+                        tracked.OutputHash,
+                        StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException(
+                            Path.GetFileName(path) +
+                            " is missing or was edited after installation.");
+                    plans.Add(NewRuntimePlan(tracked.RelativePath,
+                        path, true, source, null));
+                }
+            }
+            return plans;
+        }
+
+        private static bool HasLegacyRuntimeState(StackReceipt receipt)
+        {
+            return receipt != null && receipt.RuntimeFiles != null &&
+                receipt.RuntimeFiles.Count > 0;
+        }
+
+        private static RuntimePlan NewRuntimePlan(
+            string relative, string path, bool sourceExisted,
+            byte[] source, byte[] output)
+        {
+            return new RuntimePlan
+            {
+                RelativePath = relative,
+                Path = path,
+                SourceExisted = sourceExisted,
+                SourceBytes = source,
+                OutputBytes = output,
+                SourceHash = sourceExisted
+                    ? AdaptivePatchSupport.Sha256(source) : String.Empty,
+                OutputHash = output == null
+                    ? String.Empty : AdaptivePatchSupport.Sha256(output)
+            };
+        }
+
+        private sealed class TextDocument
+        {
+            public string Text;
+            public bool Bom;
+            public string Newline;
+        }
+
+        private static TextDocument ReadTextDocument(
+            byte[] bytes, string name)
+        {
+            bool bom = bytes.Length >= 3 && bytes[0] == 0xEF &&
+                bytes[1] == 0xBB && bytes[2] == 0xBF;
+            string text = new UTF8Encoding(false, true).GetString(
+                bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
+            bool crlf = text.IndexOf("\r\n",
+                StringComparison.Ordinal) >= 0;
+            string withoutCrlf = text.Replace("\r\n", "");
+            if (withoutCrlf.IndexOf('\r') >= 0 ||
+                (crlf && withoutCrlf.IndexOf('\n') >= 0))
+                throw new InvalidDataException(
+                    name + " uses mixed newline styles.");
+            return new TextDocument
+            {
+                Text = text,
+                Bom = bom,
+                Newline = crlf ? "\r\n" : "\n"
+            };
+        }
+
+        private static byte[] RenderTextDocument(
+            TextDocument document, string text)
+        {
+            byte[] body = new UTF8Encoding(false).GetBytes(text);
+            if (!document.Bom) return body;
+            byte[] output = new byte[body.Length + 3];
+            output[0] = 0xEF; output[1] = 0xBB; output[2] = 0xBF;
+            Buffer.BlockCopy(body, 0, output, 3, body.Length);
+            return output;
+        }
+
+        private static void ApplyTransaction(
+            List<FilePlan> plans, List<RuntimePlan> runtimePlans,
+            string operation)
         {
             List<FilePlan> changed = new List<FilePlan>();
+            List<RuntimePlan> runtimeChanged = new List<RuntimePlan>();
             try
             {
                 foreach (FilePlan plan in plans)
@@ -1115,11 +1504,95 @@ namespace RaidRescue
                             Path.GetFileName(plan.File.Path) +
                             " failed final checksum verification.");
                 }
+                foreach (RuntimePlan plan in runtimePlans)
+                {
+                    if (String.Equals(plan.SourceHash, plan.OutputHash,
+                        StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (plan.OutputBytes == null)
+                    {
+                        if (File.Exists(plan.Path)) File.Delete(plan.Path);
+                    }
+                    else
+                    {
+                        Directory.CreateDirectory(
+                            Path.GetDirectoryName(plan.Path));
+                        ReplaceRuntimeFile(
+                            plan.Path, plan.OutputBytes,
+                            ModKey + "-" + operation);
+                    }
+                    runtimeChanged.Add(plan);
+                    string actual = File.Exists(plan.Path)
+                        ? AdaptivePatchSupport.Sha256(plan.Path)
+                        : String.Empty;
+                    if (!String.Equals(actual, plan.OutputHash,
+                        StringComparison.OrdinalIgnoreCase))
+                        throw new IOException(
+                            Path.GetFileName(plan.Path) +
+                            " failed final checksum verification.");
+                }
             }
             catch
             {
+                RollbackRuntimePlans(runtimeChanged);
                 RollbackPlans(changed);
                 throw;
+            }
+        }
+
+        private static void ReplaceRuntimeFile(
+            string path, byte[] bytes, string operation)
+        {
+            if (File.Exists(path))
+            {
+                AdaptivePatchSupport.ReplaceFile(path, bytes, operation);
+                return;
+            }
+            string temporary = path + ".scraplab-" + operation + "-" +
+                Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllBytes(temporary, bytes);
+                File.Move(temporary, path);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(temporary)) File.Delete(temporary);
+                }
+                catch { }
+            }
+        }
+
+        private static void RollbackTransaction(
+            List<FilePlan> plans, List<RuntimePlan> runtimePlans)
+        {
+            RollbackRuntimePlans(runtimePlans);
+            RollbackPlans(plans);
+        }
+
+        private static void RollbackRuntimePlans(
+            List<RuntimePlan> plans)
+        {
+            for (int index = plans.Count - 1; index >= 0; index--)
+            {
+                RuntimePlan plan = plans[index];
+                if (plan.SourceExisted)
+                {
+                    Directory.CreateDirectory(
+                        Path.GetDirectoryName(plan.Path));
+                    File.WriteAllBytes(plan.Path, plan.SourceBytes);
+                }
+                else if (File.Exists(plan.Path)) File.Delete(plan.Path);
+                string actual = File.Exists(plan.Path)
+                    ? AdaptivePatchSupport.Sha256(plan.Path)
+                    : String.Empty;
+                if (!String.Equals(actual, plan.SourceHash,
+                    StringComparison.OrdinalIgnoreCase))
+                    throw new IOException(
+                        "Stack Size Modifier rollback could not restore " +
+                        Path.GetFileName(plan.Path) + ".");
             }
         }
 
@@ -1173,7 +1646,8 @@ namespace RaidRescue
 
         private static StackReceipt BuildReceipt(
             List<FilePlan> plans, SteamBuildInfo build,
-            string gameVersion, StackSizeModifierSettings settings)
+            string gameVersion, StackSizeModifierSettings settings,
+            List<ShapeFile> files, List<RuntimePlan> runtimePlans)
         {
             StackReceipt receipt = new StackReceipt
             {
@@ -1182,7 +1656,8 @@ namespace RaidRescue
                 GameVersion = gameVersion,
                 CreatedUtc = DateTime.UtcNow.ToString("O"),
                 Settings = CloneSettings(settings),
-                Files = new List<StackReceiptFile>()
+                Files = new List<StackReceiptFile>(),
+                RuntimeFiles = new List<StackRuntimeFile>()
             };
             foreach (FilePlan plan in plans)
             {
@@ -1196,7 +1671,90 @@ namespace RaidRescue
                     Entries = plan.Entries
                 });
             }
+            receipt.RequiredCount = UniqueEntryCount(files);
+            receipt.ExemptCount = ExemptCount(files);
+            receipt.DuplicateSourceCount = DuplicateSourceCount(files);
+            receipt.CatalogHash = CatalogHash(files, receipt);
             return receipt;
+        }
+
+        private static int UniqueEntryCount(List<ShapeFile> files)
+        {
+            HashSet<string> values = new HashSet<string>(
+                StringComparer.OrdinalIgnoreCase);
+            foreach (ShapeFile file in files)
+                foreach (ShapeEntry entry in file.Entries)
+                    if (String.IsNullOrEmpty(entry.ExemptReason))
+                        values.Add(entry.Uuid);
+            return values.Count;
+        }
+
+        private static int ExemptCount(List<ShapeFile> files)
+        {
+            int count = 0;
+            foreach (ShapeFile file in files) count += file.ExemptCount;
+            return count;
+        }
+
+        private static int DuplicateSourceCount(List<ShapeFile> files)
+        {
+            int total = 0;
+            Dictionary<string, int> values =
+                new Dictionary<string, int>(
+                    StringComparer.OrdinalIgnoreCase);
+            foreach (ShapeFile file in files)
+            {
+                foreach (ShapeEntry entry in file.Entries)
+                {
+                    int count;
+                    values.TryGetValue(entry.Uuid, out count);
+                    values[entry.Uuid] = count + 1;
+                }
+                foreach (ShapeExemption exemption in file.Exemptions)
+                {
+                    int count;
+                    values.TryGetValue(exemption.Uuid, out count);
+                    values[exemption.Uuid] = count + 1;
+                }
+            }
+            foreach (int count in values.Values)
+                if (count > 1) total += count - 1;
+            return total;
+        }
+
+        private static string CatalogHash(
+            List<ShapeFile> files, StackReceipt receipt)
+        {
+            Dictionary<string, StackReceiptEntry> prior =
+                ReceiptEntryMap(receipt);
+            List<string> lines = new List<string>();
+            foreach (ShapeFile file in files)
+            {
+                foreach (ShapeEntry entry in file.Entries)
+                {
+                    StackReceiptEntry old;
+                    int original;
+                    if (prior.TryGetValue(
+                            EntryKey(file.RelativePath, entry.Uuid), out old))
+                        original = OriginalBase(old);
+                    else if (!KnownCustomBases.TryGetValue(
+                            entry.Uuid, out original))
+                        original = entry.HasStackSize
+                            ? entry.StackSize : ImplicitShapeStackSize;
+                    lines.Add(file.RelativePath.Replace('\\', '/') + "|" +
+                        entry.Uuid.ToLowerInvariant() + "|" +
+                        entry.Category.ToLowerInvariant() + "|" + original);
+                }
+                foreach (ShapeExemption exemption in file.Exemptions)
+                    lines.Add(file.RelativePath.Replace('\\', '/') + "|" +
+                        exemption.Uuid.ToLowerInvariant() + "|exempt:" +
+                        exemption.Reason.ToLowerInvariant() + "|" +
+                        exemption.StackSize);
+            }
+            lines.Sort(StringComparer.OrdinalIgnoreCase);
+            return AdaptivePatchSupport.Sha256(
+                new UTF8Encoding(false).GetBytes(
+                    String.Join("\n", lines.ToArray())));
         }
 
         private static StackReceipt LoadReceipt()
@@ -1213,8 +1771,14 @@ namespace RaidRescue
                     File.ReadAllText(path,
                         new UTF8Encoding(false, true)));
                 if (receipt == null || receipt.Files == null ||
-                    !String.Equals(receipt.DefinitionVersion,
-                        DefinitionVersion, StringComparison.Ordinal) ||
+                    (!String.Equals(receipt.DefinitionVersion,
+                        DefinitionVersion, StringComparison.Ordinal) &&
+                     !String.Equals(receipt.DefinitionVersion,
+                        PreviousDefinitionVersion, StringComparison.Ordinal) &&
+                     !String.Equals(receipt.DefinitionVersion,
+                        CoverageDefinitionVersion, StringComparison.Ordinal) &&
+                     !String.Equals(receipt.DefinitionVersion,
+                        LegacyDefinitionVersion, StringComparison.Ordinal)) ||
                     !StackSizeModifierPreferences.IsValid(receipt.Settings))
                     throw new InvalidDataException(
                         "The active Stack Size Modifier receipt is incomplete or unsupported.");
@@ -1224,7 +1788,8 @@ namespace RaidRescue
             catch (Exception exception)
             {
                 throw new InvalidDataException(
-                    "The active Stack Size Modifier receipt is unreadable. No game files were changed.",
+                    "The active Stack Size Modifier receipt is unreadable. " +
+                    exception.Message + " No game files were changed.",
                     exception);
             }
         }
@@ -1326,6 +1891,15 @@ namespace RaidRescue
             if (String.Equals(category, "consumables",
                 StringComparison.OrdinalIgnoreCase)) return settings.Consumables;
             return settings.Parts;
+        }
+
+        private static int OriginalBase(StackReceiptEntry entry)
+        {
+            if (entry == null)
+                return ImplicitShapeStackSize;
+            return entry.OriginalHadStackSize
+                ? Math.Max(1, entry.OriginalStackSize)
+                : ImplicitShapeStackSize;
         }
 
         private static int Scale(int original, int multiplier)
@@ -1438,6 +2012,15 @@ namespace RaidRescue
             foreach (FilePlan plan in plans)
                 if (!String.Equals(
                     plan.SourceHash, plan.OutputHash,
+                    StringComparison.OrdinalIgnoreCase)) count++;
+            return count;
+        }
+
+        private static int CountChanged(List<RuntimePlan> plans)
+        {
+            int count = 0;
+            foreach (RuntimePlan plan in plans)
+                if (!String.Equals(plan.SourceHash, plan.OutputHash,
                     StringComparison.OrdinalIgnoreCase)) count++;
             return count;
         }

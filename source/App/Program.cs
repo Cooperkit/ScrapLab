@@ -277,6 +277,7 @@ namespace RaidRescue
         private readonly WebBrowser browser;
         private readonly PerformanceScanOperationManager
             performanceScans;
+        private readonly CreationOperationManager creationOperations;
         private int updateCheckActive;
         private int updateInstallActive;
         private int gamePatchOperationActive;
@@ -305,6 +306,7 @@ namespace RaidRescue
             BackColor = Color.FromArgb(9, 14, 28);
             performanceScans =
                 new PerformanceScanOperationManager();
+            creationOperations = new CreationOperationManager();
             try
             {
                 Icon = Icon.ExtractAssociatedIcon(
@@ -425,6 +427,7 @@ namespace RaidRescue
                 return;
             }
             performanceScans.Dispose();
+            creationOperations.Dispose();
             base.OnFormClosing(e);
         }
 
@@ -443,6 +446,54 @@ namespace RaidRescue
         internal bool CancelPerformanceScan(string operationId)
         {
             return performanceScans.Cancel(operationId);
+        }
+
+        internal CreationScanStartResult BeginCreationScan(string path)
+        {
+            return creationOperations.BeginScan(path);
+        }
+
+        internal CreationScanOperationStatus GetCreationScanStatus(
+            string operationId)
+        {
+            return creationOperations.GetScanStatus(operationId);
+        }
+
+        internal bool CancelCreationScan(string operationId)
+        {
+            return creationOperations.CancelScan(operationId);
+        }
+
+        internal CreationPageResult GetCreationPage(
+            string operationId, string queryJson, int offset, int limit)
+        {
+            return creationOperations.GetPage(
+                operationId, queryJson, offset, limit);
+        }
+
+        internal CreationInfo GetCreationDetail(
+            string operationId, string creationKey)
+        {
+            return creationOperations.GetDetail(operationId, creationKey);
+        }
+
+        internal CreationCleanupPreview BuildCreationCleanupPreview(
+            string operationId, string requestJson)
+        {
+            return creationOperations.BuildPreview(operationId, requestJson);
+        }
+
+        internal CreationCleanupStartResult BeginCreationCleanup(
+            string previewToken, string acknowledgementJson)
+        {
+            return creationOperations.BeginCleanup(
+                previewToken, acknowledgementJson);
+        }
+
+        internal CreationCleanupOperationStatus GetCreationCleanupStatus(
+            string operationId)
+        {
+            return creationOperations.GetCleanupStatus(operationId);
         }
 
         internal PerformanceCellPage GetPerformanceWorldCells(
@@ -791,6 +842,54 @@ namespace RaidRescue
         public bool CancelPerformanceScan(string operationId)
         {
             return owner.CancelPerformanceScan(operationId);
+        }
+
+        public string BeginCreationScan(string path)
+        {
+            return Serialize(owner.BeginCreationScan(path));
+        }
+
+        public string GetCreationScanStatus(string operationId)
+        {
+            return Serialize(owner.GetCreationScanStatus(operationId));
+        }
+
+        public bool CancelCreationScan(string operationId)
+        {
+            return owner.CancelCreationScan(operationId);
+        }
+
+        public string GetCreationPage(
+            string operationId, string queryJson, int offset, int limit)
+        {
+            return Serialize(owner.GetCreationPage(
+                operationId, queryJson, offset, limit));
+        }
+
+        public string GetCreationDetail(
+            string operationId, string creationKey)
+        {
+            return Serialize(owner.GetCreationDetail(
+                operationId, creationKey));
+        }
+
+        public string BuildCreationCleanupPreview(
+            string operationId, string requestJson)
+        {
+            return Serialize(owner.BuildCreationCleanupPreview(
+                operationId, requestJson));
+        }
+
+        public string BeginCreationCleanup(
+            string previewToken, string acknowledgementJson)
+        {
+            return Serialize(owner.BeginCreationCleanup(
+                previewToken, acknowledgementJson));
+        }
+
+        public string GetCreationCleanupStatus(string operationId)
+        {
+            return Serialize(owner.GetCreationCleanupStatus(operationId));
         }
 
         public string GetPerformanceWorldCells(
