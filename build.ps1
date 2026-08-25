@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $root "source"
 $output = Join-Path $root "dist"
-$version = "2.13.2"
+$version = "2.14.0"
 
 function Get-SourcePath([string]$RelativePath) {
     $path = Join-Path $source $RelativePath

@@ -36,7 +36,7 @@ a complete timestamped backup before the original database is changed.
 | --- | --- |
 | **World Diagnostics** | Database health, save version, game tick, decoded world names, stored raids, and actionable warnings. |
 | **Performance Scanner** | Read-only cell-density analysis, evidence-backed hotspot ranking, coverage reporting, cancellation, World Explorer paging, and privacy-safe JSON export. |
-| **World Creation Cleaner** | Inspect every stored world's physical creations, filter by size or contents, and remove only reviewed dependency-closed groups with a verified backup. |
+| **World Creation Cleaner** | Inspect creations, salvage, debris, and environment objects across every stored world, then remove only reviewed dependency-closed physical groups with a verified backup. |
 | **Loose Item Scanner** | Item icons, quantities, values, world names, positions, and despawn state for decoded ground pickups. |
 | **Pickup Cleanup** | Remove one pickup, only expired pickups, or every safely decoded loose pickup after confirmation and backup verification. |
 | **Raid Recovery** | Release crops registered to persisted raids, clear the stored raid schedule, and repair crops stranded by an older clear. |
@@ -50,7 +50,7 @@ selected.
 ## Download
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
-2. Download `ScrapLab-2.13.2.zip` or the newest complete ZIP.
+2. Download `ScrapLab-2.14.0.zip` or the newest complete ZIP.
 3. Extract the ZIP into its own folder.
 4. Keep these three files together:
    - `ScrapLab.exe`
@@ -135,15 +135,22 @@ performance.
 
 ## World Creation Cleaner
 
-Choose **Scan Creations** while Scrap Mechanic is closed to group bodies joined
-by bearings, pistons, and other joints across every world in the selected save.
-The dedicated cleaner page provides item search, world and safety filters,
-strict block/part limits, virtualized results, complete build-item counts, and
-warnings for non-empty containers or machines.
+Choose **Scan Creations** while Scrap Mechanic is closed to audit physical
+creations and registered environment objects across every world in the selected
+save. The dedicated cleaner page provides object-family, item, world, and safety
+filters; strict block/part limits; virtualized results; complete build-item
+counts; and warnings for non-empty containers or machines.
 
-- Native internal structures are permanently view-only.
-- Ambiguous static or modded groups are hidden behind the advanced
-  **Protected / Uncertain** filter and may be reviewed only one at a time.
+- Haybot spines/resource cores, broken tree and stone pieces, voxel chunks,
+  fossils, and persistent robot debris are shown as **Salvage & Debris**, even
+  though many use internal non-inventory shapes.
+- Trees, burnt trees, stones, crystals, fences, props, farmables, and other
+  `Harvestable` records are visible in the Environment catalog. They remain
+  read-only until their script-storage ownership can be proven safely.
+- Vault, elevator, warehouse, hideout, quest, portal, dungeon, power-station,
+  and other progression structures are permanently view-only.
+- Ambiguous static or modded physical groups remain visible and may be reviewed
+  only one at a time.
 - Multi-selection and cleanup-from-filters include only confidently removable
   groups and always open a review screen.
 - Cleanup revalidates the save fingerprint and dependency graph, creates a
@@ -423,7 +430,7 @@ The build uses the .NET Framework compiler included with Windows and produces:
 dist\ScrapLab.exe
 dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
-release\ScrapLab-2.13.2.zip
+release\ScrapLab-2.14.0.zip
 ```
 
 No runtime dependency download is required. To Authenticode-sign a release,

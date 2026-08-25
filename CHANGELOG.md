@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 2.14.0 - 2026-08-24
+
+- Expanded **World Creation Cleaner** beyond inventory-visible creations. It
+  now catalogs Haybot spines/resource cores, broken tree and stone parts, voxel
+  chunks, fossils, robot debris, and every registered Harvestable environment
+  record. Object-family filters separate creations, salvage, trees, minerals,
+  farmables, props, loot, planted objects, and protected systems.
+- Added explicit source/UUID protection for vault, elevator, warehouse,
+  hideout, quest, portal, dungeon, builder-guide, power-station, and related
+  progression structures. Environment records remain view-only until their
+  script-storage dependency closure can be proven.
+- Fixed joint-hosted controller ownership. Controller `hostType=2` now resolves
+  through the Joint table, cleanup checks both joint- and shape-hosted
+  controllers for orphans, and paged Cleaner queries use a bounded result cache
+  so large environment catalogs do not re-sort on every scroll event.
+
 ## 2.13.2 - 2026-08-23
 
 - Fixed Steam Verify falsely marking Raid Detector, Tree Saplings, Wireless

@@ -12,6 +12,7 @@ namespace RaidRescue
         public string Search { get; set; }
         public int WorldId { get; set; }
         public string Classification { get; set; }
+        public string ObjectFamily { get; set; }
         public string PhysicalState { get; set; }
         public bool LooseOnly { get; set; }
         public bool ShowProtected { get; set; }
@@ -161,8 +162,19 @@ namespace RaidRescue
                 if (!TrySnapshot(operationId, out snapshot, out error))
                     return PageFailure(error);
                 CreationQuery query = ParseQuery(queryJson);
-                List<CreationInfo> matching = ApplyQuery(
-                    snapshot.Creations, query).ToList();
+                string cacheKey = queryJson ?? String.Empty;
+                List<CreationInfo> matching;
+                if (!snapshot.QueryCache.TryGetValue(cacheKey, out matching))
+                {
+                    matching = ApplyQuery(snapshot.Creations, query).ToList();
+                    while (snapshot.QueryCacheOrder.Count >= 4)
+                    {
+                        string expired = snapshot.QueryCacheOrder.Dequeue();
+                        snapshot.QueryCache.Remove(expired);
+                    }
+                    snapshot.QueryCache[cacheKey] = matching;
+                    snapshot.QueryCacheOrder.Enqueue(cacheKey);
+                }
                 int safeOffset = Math.Max(0, offset);
                 int safeLimit = Math.Max(1, Math.Min(250, limit));
                 return new CreationPageResult
@@ -555,6 +567,7 @@ namespace RaidRescue
             query.WorldId = JsonInt(value, "WorldId", 0);
             query.Classification = JsonString(value, "Classification", "ALL");
             query.PhysicalState = JsonString(value, "PhysicalState", "ALL");
+            query.ObjectFamily = JsonString(value, "ObjectFamily", "ALL");
             query.LooseOnly = JsonBool(value, "LooseOnly", false);
             query.ShowProtected = JsonBool(value, "ShowProtected", false);
             query.MinBlocks = JsonLong(value, "MinBlocks", -1);
@@ -645,8 +658,7 @@ namespace RaidRescue
             IEnumerable<CreationInfo> result = source;
             if (!query.ShowProtected)
                 result = result.Where(item =>
-                    item.Classification != "PROTECTED WORLD STRUCTURE" &&
-                    item.Classification != "UNCERTAIN");
+                    item.Classification != "PROTECTED WORLD STRUCTURE");
             if (query.WorldId > 0)
                 result = result.Where(item => item.WorldId == query.WorldId);
             if (!String.IsNullOrWhiteSpace(query.Classification) &&
@@ -654,6 +666,12 @@ namespace RaidRescue
                     StringComparison.OrdinalIgnoreCase))
                 result = result.Where(item => String.Equals(
                     item.Classification, query.Classification,
+                    StringComparison.OrdinalIgnoreCase));
+            if (!String.IsNullOrWhiteSpace(query.ObjectFamily) &&
+                !String.Equals(query.ObjectFamily, "ALL",
+                    StringComparison.OrdinalIgnoreCase))
+                result = result.Where(item => String.Equals(
+                    item.ObjectFamily, query.ObjectFamily,
                     StringComparison.OrdinalIgnoreCase));
             if (query.LooseOnly)
                 result = result.Where(item =>
@@ -701,6 +719,8 @@ namespace RaidRescue
                     Contains(item.Name, search) ||
                     Contains(item.WorldName, search) ||
                     Contains(item.Classification, search) ||
+                    Contains(item.ObjectFamily, search) ||
+                    Contains(item.EntityKind, search) ||
                     item.Items.Any(part => Contains(part.Name, search) ||
                         Contains(part.Uuid, search)));
             }
@@ -751,6 +771,8 @@ namespace RaidRescue
                 Classification = source.Classification,
                 Confidence = source.Confidence,
                 ProtectionReason = source.ProtectionReason,
+                EntityKind = source.EntityKind,
+                ObjectFamily = source.ObjectFamily,
                 CanDelete = source.CanDelete,
                 IndividualOnly = source.IndividualOnly,
                 Dynamic = source.Dynamic,
@@ -801,7 +823,7 @@ namespace RaidRescue
             return new CreationScanProgress
             {
                 Stage = 0,
-                StageCount = 7,
+                StageCount = 8,
                 OverallPercent = 0,
                 StageKey = "queued",
                 StageLabel = "QUEUED",
