@@ -1376,20 +1376,20 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
       <div class=""hotfix-title""><strong id=""developerCommandTitle"">DEVELOPER COMMAND OPTIONS</strong><span>PLAYER ACCESS CONTROL &middot; BUILT-IN SURVIVAL TOOLS</span></div>
     </div>
     <div class=""hotfix-body"">
-      <p class=""hotfix-intro"" id=""developerCommandIntro"">Choose who receives the built-in developer command list when you host a Survival world.</p>
+      <p class=""hotfix-intro"" id=""developerCommandIntro"">Choose who can use commands when you host. Quests, starting items and normal Survival rules stay unchanged.</p>
       <div class=""command-access-grid"">
         <button type=""button"" class=""command-access-option selected"" id=""developerModeHost"" onclick=""selectDeveloperCommandMode('host')"">
           <span class=""command-access-bolt""></span><strong>HOST ONLY</strong><small>RECOMMENDED</small><span>Only the world host can use commands. Joined players receive normal Survival controls.</span>
         </button>
         <button type=""button"" class=""command-access-option"" id=""developerModeEveryone"" onclick=""selectDeveloperCommandMode('everyone')"">
-          <span class=""command-access-bolt""></span><strong>EVERY PLAYER</strong><small>HIGH TRUST REQUIRED</small><span>Every joined player can use world-changing developer commands while connected.</span>
+          <span class=""command-access-bolt""></span><strong>EVERY PLAYER</strong><small>HIGH TRUST REQUIRED</small><span>Guests with the updated patch can use world-changing commands while connected.</span>
         </button>
       </div>
       <ul class=""hotfix-checks"">
         <li>Includes /unlimited, /god, /fly, /spawntree, /growalltree, /spawn, time controls, item commands, and raid utilities.</li>
         <li>/fly follows your view direction, passes through collisions, and protects only the flying player from damage.</li>
         <li>/kick and /ban remain restricted to the host in both access modes.</li>
-        <li>Installing or changing access edits no save data; commands players run can permanently change the world.</li>
+        <li>Use the updated command patch on each PC. Commands you run can permanently change the world.</li>
       </ul>
       <div class=""command-everyone-warning"" id=""developerEveryoneWarning"">
         <div class=""hotfix-stop"">ANY JOINED PLAYER COULD SPAWN UNITS, CHANGE RAIDS OR TIME, GRANT ITEMS, OR ALTER OTHER WORLD STATE.</div>
@@ -2089,6 +2089,7 @@ var secretDeveloperCommandsCompatibility='';
 var secretDeveloperCommandsCanApply=true;
 var secretDeveloperCommandsReason='';
 var secretDeveloperCommandsMode='host';
+var commandUpgradePending=false;
 var developerCommandDraftMode='host';
 var stackSizeModifierLoaded=false;
 var stackSizeModifierWarning='';
@@ -2668,6 +2669,7 @@ function loadSecretModsState(){
   if(commandData.Success){
    secretDeveloperCommandsInstalled=!!commandData.Installed;
    secretDeveloperCommandsNeedsUpdate=!!commandData.NeedsUpdate;
+   commandUpgradePending=!!(commandData.AutoUpgradeCommands&&commandData.CanApply&&commandData.Installed&&commandData.NeedsUpdate);
    secretDeveloperCommandsMode=commandData.Mode==='everyone'?'everyone':'host';
    secretDeveloperCommandsError='';
    captureSecretCompatibility('commands',commandData);
@@ -3492,17 +3494,32 @@ function toggleDeveloperCommandsMod(){
  if(secretDeveloperCommandsInstalled){setDeveloperCommandsMod(false);return;}
  openDeveloperCommandOptions();
 }
+function tryCommandUpgrade(){
+ if(!commandUpgradePending||gameRunning!==false||operationBusy||secretModBusy||
+    tutorialActive||updateInstallBusy||pendingGamePatchOperation)return;
+ if(!secretDeveloperCommandsInstalled||!secretDeveloperCommandsNeedsUpdate||!secretModsEnabled)return;
+ var options=document.getElementById('developerCommandModal');
+ if(options&&options.className.indexOf(' show')>=0)return;
+ // One elevated request per launch. Cancel leaves the manual Update button available.
+ commandUpgradePending=false;
+ showUpdateToast('DEVELOPER COMMANDS','Updating command access to keep Survival quests and starter items unchanged. Windows may ask for approval.','',12000);
+ setDeveloperCommandsMod(true,'upgrade',function(ok,data){
+  if(ok)showUpdateToast('DEVELOPER COMMANDS UPDATED',(secretDeveloperCommandsMode==='everyone'?'Every Player':'Host Only')+' kept. Quests and starting items use normal Survival rules.','good',8000);
+  else showUpdateToast('COMMAND UPDATE PENDING',data&&data.Error?data.Error:'Use Update in Patch Bay before playing. The old command patch can skip quests.','bad',12000);
+ });
+}
 function setDeveloperCommandsMod(enabled,mode,completed){
  if(gameRunning){
   showSecretModFeedback('Close Scrap Mechanic completely before changing Developer Commands.','bad');
   return false;
  }
- var selectedMode=mode==='everyone'?'everyone':'host';
+ commandUpgradePending=false;
+ var selectedMode=mode==='upgrade'?'upgrade':(mode==='everyone'?'everyone':'host');
  return runSingleGameModPatch('developer-commands',enabled,selectedMode,'commands',enabled?'PREPARING DEVELOPER COMMAND ACCESS...':'PREPARING DEVELOPER COMMANDS REMOVAL...','Developer Commands could not be changed.',function(data){
   secretDeveloperCommandsInstalled=!!data.Installed;
-  secretDeveloperCommandsMode=data.Mode==='everyone'?'everyone':selectedMode;
+  secretDeveloperCommandsMode=data.Mode==='everyone'?'everyone':(data.Mode==='host'?'host':secretDeveloperCommandsMode);
   secretDeveloperCommandsError='';
-  showSecretModFeedback(secretDeveloperCommandsInstalled?(secretDeveloperCommandsMode==='everyone'?'DEVELOPER COMMANDS READY FOR EVERY PLAYER - all joined players receive /fly, /spawntree, /growalltree, and the command list.':'DEVELOPER COMMANDS READY FOR HOST ONLY - try /fly, /growalltree, or /unlimited in chat.'):'DEVELOPER COMMANDS REMOVED - the verified original SurvivalGame script was restored.','good');
+  showSecretModFeedback(secretDeveloperCommandsInstalled?(secretDeveloperCommandsMode==='everyone'?'DEVELOPER COMMANDS READY FOR EVERY PLAYER - guests need the updated command patch. Try /fly or /spawntree in chat.':'DEVELOPER COMMANDS READY FOR HOST ONLY - try /fly, /growalltree, or /unlimited in chat.'):'DEVELOPER COMMANDS REMOVED - the original SurvivalGame script was restored.','good');
  },completed);
 }
 function openDeveloperCommandOptions(){
@@ -3540,7 +3557,7 @@ function renderDeveloperCommandOptions(){
  button.disabled=unchanged||(everyone&&!document.getElementById('developerEveryoneAck').checked);
  document.getElementById('developerCommandFootNote').innerText=unchanged
   ?'This access mode is already installed.'
-  :(everyone?'Every joined player will receive command access while connected.':'Only the world host will receive command access.');
+  :(everyone?'Guests need the updated command patch to receive command access.':'Only the world host will receive command access.');
 }
 function updateDeveloperCommandOptionButton(){
  renderDeveloperCommandOptions();
@@ -4642,7 +4659,7 @@ function pollGameProcess(){
  try{
   var running=!!window.external.IsGameRunning();
   if(gameRunning===null){gameRunning=running;renderGameBanner(running);return;}
-  if(running===gameRunning)return;
+  if(running===gameRunning){if(!running&&commandUpgradePending)tryCommandUpgrade();return;}
   var wasRunning=gameRunning;
   gameRunning=running;
   renderGameBanner(running);

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Cooperkit/ScrapLab/releases/latest"><strong>Download the latest release</strong></a>
   ·
-  <a href="docs/SCRAPLAB-2.15.0.md">What's new in 2.15</a>
+  <a href="docs/SCRAPLAB-2.15.1.md">What's new in 2.15.1</a>
   ·
   <a href="#quick-start">Quick start</a>
   ·
@@ -51,6 +51,11 @@ confirms them in World Creation Cleaner; protected system structures cannot be
 selected.
 
 ## Download
+
+**Already on 2.15.0?** Open ScrapLab and choose **Update + Restart** when
+prompted. You can also use **Help → Check Updates**. If you use Developer
+Commands, [update the patch on each PC](docs/SCRAPLAB-2.15.1.md) before
+resuming a Survival world.
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
 2. Download the newest complete `ScrapLab-<version>.zip`.
@@ -424,8 +429,16 @@ All custom icons share the verified **ScrapLab Icon Pack**.
   and larger output storage. Existing machines keep their current slot count.
 - **Better Plasma Drills** adds levels 4 and 5 for 25 and 50 Component Kits,
   with greater speed, range, radius, battery capacity, and unit damage.
-- **Developer Commands** includes `/fly`; flight and damage protection apply
-  only to the player who enabled it. The prototype
+- **Developer Commands** leaves Survival quests, starting gear, spawn locations
+  and recipe notifications unchanged. Starting in ScrapLab 2.15.1, open the
+  updated app on each PC with the game closed. Approve the Windows prompt to
+  update a recognized installation in its existing mode, or use **Update**
+  in Patch Bay later. If Steam restored the original scripts, enable the
+  patch again. The host selects **Host Only** or **Every Player**. Guests
+  need the updated command patch for shared access. Only the host gets
+  `/kick` and `/ban`. Existing inventory and quest records are left alone.
+  Flight and damage protection from `/fly` apply only to the player who
+  enabled it. The prototype
   `/spawntree [random|small|medium|pine|large]` places one native tree on the aimed
   terrain. `/growalltree` finishes every loaded planted sapling in the current
   world without bypassing growth-clearance checks. Use Every Player access only
@@ -504,8 +517,8 @@ dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
 dist\ScrapLab.bundle.json
 dist\WorldMap\Web\...
-release\ScrapLab-2.15.0.zip
-release\ScrapLab-2.15.0.zip.sha256
+release\ScrapLab-2.15.1.zip
+release\ScrapLab-2.15.1.zip.sha256
 ```
 
 The build uses vendored WebView2 libraries and Three.js; it does not download

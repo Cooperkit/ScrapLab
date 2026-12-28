@@ -523,9 +523,14 @@ namespace RaidRescue
         internal static bool RequiresBuildRefresh(
             string modKey, SteamBuildInfo build)
         {
-            if (build == null || !build.Valid || build.IsKnownBuild)
-                return false;
+            return build != null && !build.IsKnownBuild && NeedsBuildActivation(modKey, build);
+        }
 
+        // Command definitions can change while the Steam build is unchanged.
+        // Even a known build must finish resetting the script cache in that case.
+        internal static bool NeedsBuildActivation(string modKey, SteamBuildInfo build)
+        {
+            if (build == null || !build.Valid) return false;
             PatchBuildActivation activation =
                 LoadBuildActivation(modKey);
             return activation == null ||
@@ -640,14 +645,15 @@ namespace RaidRescue
             }
         }
 
+        internal static void InvalidateBuildActivation(string modKey)
+        {
+            string path = GetActivationPath(modKey);
+            if (File.Exists(path)) File.Delete(path);
+        }
+
         internal static void DeleteBuildActivation(string modKey)
         {
-            try
-            {
-                string path = GetActivationPath(modKey);
-                if (File.Exists(path))
-                    File.Delete(path);
-            }
+            try { InvalidateBuildActivation(modKey); }
             catch { }
         }
 

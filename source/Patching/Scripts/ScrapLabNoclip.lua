@@ -1,4 +1,4 @@
--- SCRAPLAB DEVELOPER COMMANDS MODULE v11
+-- SCRAPLAB DEVELOPER COMMANDS MODULE v12
 -- Damped flight plus guarded world-building command prototypes.
 
 local ScrapLabNoclipUp = sm.vec3.new( 0, 0, 1 )
@@ -178,6 +178,47 @@ function BasePlayer.server_onFixedUpdate( self, timeStep )
 	end
 end
 
+-- The host publishes a command permission on channel 1. Never derive it
+-- from the Survival development flag, which also controls new-world gameplay.
+local ScrapLabOriginalClientData = SurvivalGame.client_onClientDataUpdate
+function SurvivalGame.client_onClientDataUpdate( self, data, channel )
+	if channel == 1 then
+		self.cl.scrapLabGuestCommands = data.scrapLabGuestCommands == true
+	end
+	return ScrapLabOriginalClientData( self, data, channel )
+end
+
+-- The host owns the permission. Client settings, request data and sm.isHost
+-- on a server are not proof that the requesting player is the host.
+local function scrapLabMayRunCommand( self, player, command )
+	if not player then return false end
+	if self.scrapLabShareCommands == true and command ~= "/kick" and command ~= "/ban" then
+		return true
+	end
+	local host = sm.player.getHostPlayer()
+	return host ~= nil and player.id == host.id
+end
+
+-- Incoming RPCs include the sender. Preserve direct engine events without
+-- a sender (e.g. BaseWorld restoring limited inventory).
+local function scrapLabGuardCommand( name )
+	local original = SurvivalGame[name]
+	if not original then return end
+	SurvivalGame[name] = function( self, params, player, ... )
+		if player ~= nil then
+			local command = name == "sv_onChatCommand" and params and params[1] or nil
+			if not scrapLabMayRunCommand( self, player, command ) then return end
+		end
+		return original( self, params, player, ... )
+	end
+end
+for _, name in ipairs( {
+	"sv_onChatCommand", "sv_giveItem", "sv_switchGodMode", "sv_n_switchAggroMode",
+	"sv_setLimitedInventory", "sv_setTimeOfDay", "sv_setTimeProgress", "sv_killPlayer", "sv_spawnUnit"
+} ) do
+	scrapLabGuardCommand( name )
+end
+
 local ScrapLabOriginalServerOnCreate = SurvivalGame.server_onCreate
 function SurvivalGame.server_onCreate( self )
 	ScrapLabOriginalServerOnCreate( self )
@@ -197,7 +238,7 @@ end
 local ScrapLabOriginalBindChatCommands = SurvivalGame.bindChatCommands
 function SurvivalGame.bindChatCommands( self )
 	ScrapLabOriginalBindChatCommands( self )
-	if sm.isHost or g_survivalDev then
+	if sm.isHost or self.cl.scrapLabGuestCommands then
 		sm.game.bindChatCommand( "/fly", {}, "cl_onChatCommand", "Toggle collision-free flight and personal damage protection" )
 		sm.game.bindChatCommand( "/spawntree", { { "string", "size", true, { "random", "small", "medium", "pine", "large" } } }, "cl_onChatCommand", "Spawn a random tree on aimed terrain: random, small, medium, pine, or large" )
 		sm.game.bindChatCommand( "/growalltree", {}, "cl_onChatCommand", "Instantly mature every loaded planted sapling in this world" )
@@ -206,6 +247,7 @@ end
 
 local ScrapLabOriginalClientChatCommand = SurvivalGame.cl_onChatCommand
 function SurvivalGame.cl_onChatCommand( self, params )
+	if not sm.isHost and not self.cl.scrapLabGuestCommands then return end
 	if params[1] == "/fly" then
 		self.network:sendToServer( "sv_scrapLabToggleNoclip" )
 		return
@@ -235,6 +277,7 @@ function SurvivalGame.cl_onChatCommand( self, params )
 end
 
 function SurvivalGame.sv_scrapLabGrowAllTrees( self, _, player )
+	if not scrapLabMayRunCommand( self, player ) then return end
 	local character = player and player:getCharacter()
 	if not character or not sm.exists( character ) then return end
 	local world = character:getWorld()
@@ -264,6 +307,7 @@ function SurvivalGame.sv_scrapLabGrowAllTrees( self, _, player )
 end
 
 function SurvivalGame.sv_scrapLabSpawnTree( self, params, player )
+	if not scrapLabMayRunCommand( self, player ) then return end
 	local character = player and player:getCharacter()
 	if not character or not sm.exists( character ) or not params or not params.position then return end
 
@@ -331,6 +375,7 @@ function SurvivalGame.sv_scrapLabStopNoclip( self, player, notifyClient )
 end
 
 function SurvivalGame.sv_scrapLabToggleNoclip( self, _, player )
+	if not scrapLabMayRunCommand( self, player ) then return end
 	local character = player and player:getCharacter()
 	if not character or not sm.exists( character ) then return end
 	self.sv.scrapLabNoclipPlayers = self.sv.scrapLabNoclipPlayers or {}

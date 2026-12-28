@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -31,6 +32,8 @@ namespace RaidRescue
             "8B18510AD2B8F429B0CEADA379DCFBCE31FA4F6617CB6B326921D2DE35F2F040";
         private const string LegacyV10ModuleHash =
             "B721C4D5AE941860DA62C86E013C4DECE098AF6BF49F205854277B32FFDD89A9";
+        private const string LegacyV11ModuleHash =
+            "8E7B8BC5876AF5B4C900DF9BD50E597706F16F8D8E4BDDFFEE912206BAE7115A";
         private const string LegacyInputToolHash =
             "92B9D5559244E5DF68A690EFC7B6D5BA0BC3266410BA253ABA1BDBD3979D9795";
         private const string CleanTail =
@@ -128,10 +131,10 @@ namespace RaidRescue
             {
                 AssetState state = ReadState(gamePath);
                 bool older = state.ToolsInstalled &&
-                    state.ModuleOwned && !state.ModuleExact &&
-                    state.InputToolOwned;
+                    state.ModuleOwned && state.InputToolOwned &&
+                    (!state.ModuleExact || !state.InputToolExact);
                 reason = older
-                    ? "Developer Commands are active with a verified older module; the Tree Saplings command update is ready."
+                    ? "Developer Commands has a verified older controller. The command-only update is ready."
                     : "Developer Commands do not have a complete verified older asset set.";
                 return older;
             }
@@ -197,7 +200,10 @@ namespace RaidRescue
                 ToolsBytes = toolsBytes,
                 ToolsDocument = tools,
                 ToolsClean = cleanCount == 1 && installedCount == 0 && !marker,
-                ToolsInstalled = installedCount == 1 && marker,
+                ToolsInstalled = installedCount == 1 && Count(tools.Normalized, InstalledTail) == 1 &&
+                    Count(tools.Normalized, "ScrapLabNoclipInputTool") == 1 &&
+                    tools.Normalized.IndexOf(ToolUuid, StringComparison.OrdinalIgnoreCase) ==
+                    tools.Normalized.LastIndexOf(ToolUuid, StringComparison.OrdinalIgnoreCase),
                 ModulePath = modulePath,
                 ModuleExists = moduleExists,
                 ModuleBytes = moduleBytes,
@@ -210,7 +216,8 @@ namespace RaidRescue
                          HashEquals(moduleBytes, LegacyV7ModuleHash) ||
                          HashEquals(moduleBytes, LegacyV8ModuleHash) ||
                          HashEquals(moduleBytes, LegacyV9ModuleHash) ||
-                         HashEquals(moduleBytes, LegacyV10ModuleHash))),
+                         HashEquals(moduleBytes, LegacyV10ModuleHash) ||
+                         HashEquals(moduleBytes, LegacyV11ModuleHash))),
                 InputToolPath = inputPath,
                 InputToolExists = inputExists,
                 InputToolBytes = inputBytes,
@@ -336,7 +343,7 @@ namespace RaidRescue
             private readonly AssetState before;
             private readonly byte[] module;
             private readonly byte[] inputTool;
-            private bool applied;
+            private readonly Stack<Action> undo = new Stack<Action>();
 
             internal int FilesChanged { get; private set; }
             internal string BackupPath { get; private set; }
@@ -375,64 +382,74 @@ namespace RaidRescue
                     WriteVerifiedBackup(
                         Path.Combine(BackupPath, "NoclipInputTool.lua"), before.InputToolBytes);
 
-                try
+                if (!String.Equals(transformed, normalized, StringComparison.Ordinal))
+                    Change(before.ToolsPath, before.ToolsBytes,
+                        before.ToolsDocument.Render(transformed), "noclip-toolset");
+                Change(before.ModulePath, before.ModuleBytes,
+                    enabled ? module : null, "noclip-module");
+                Change(before.InputToolPath, before.InputToolBytes,
+                    enabled ? inputTool : null, "noclip-input-tool");
+                if (!enabled)
                 {
-                    if (!String.Equals(transformed, normalized, StringComparison.Ordinal))
-                    {
-                        AdaptivePatchSupport.ReplaceFile(
-                            before.ToolsPath,
-                            before.ToolsDocument.Render(transformed),
-                            "noclip-toolset");
-                        FilesChanged++;
-                    }
+                    string folder = Path.GetDirectoryName(before.ModulePath);
+                    if (Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length == 0)
+                        Directory.Delete(folder, false);
+                }
+            }
 
-                    if (enabled)
-                    {
-                        Directory.CreateDirectory(Path.GetDirectoryName(before.ModulePath));
-                        if (!before.ModuleExact)
-                        {
-                            WriteOwnedFile(before.ModulePath, module, "noclip-module");
-                            FilesChanged++;
-                        }
-                        if (!before.InputToolExact)
-                        {
-                            WriteOwnedFile(before.InputToolPath, inputTool, "noclip-input-tool");
-                            FilesChanged++;
-                        }
-                    }
-                    else
-                    {
-                        if (before.ModuleOwned) { File.Delete(before.ModulePath); FilesChanged++; }
-                        if (before.InputToolOwned) { File.Delete(before.InputToolPath); FilesChanged++; }
-                        string folder = Path.GetDirectoryName(before.ModulePath);
-                        if (Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length == 0)
-                            Directory.Delete(folder, false);
-                    }
-                    applied = true;
-                }
-                catch
+            // The command installer rolls back both the controller and game
+            // script on failure. Record each change before publishing it so a
+            // fault between replacement and verification is recoverable.
+            private void Change(string path, byte[] original, byte[] desired, string label)
+            {
+                if ((original == null && desired == null) || BytesEqual(original, desired)) return;
+                if (!Matches(path, original))
+                    throw new IOException(Path.GetFileName(path) + " changed during command installation.");
+                undo.Push(delegate
                 {
-                    Rollback();
-                    throw;
-                }
+                    if (Matches(path, original)) return;
+                    if (!Matches(path, desired))
+                        throw new IOException(Path.GetFileName(path) + " was changed by another program.");
+                    Publish(path, original, desired != null, "noclip-assets-rollback");
+                });
+                Publish(path, desired, original != null, label);
+                FilesChanged++;
             }
 
             internal void Rollback()
             {
-                if (!applied && FilesChanged == 0) return;
-                AdaptivePatchSupport.ReplaceFile(
-                    before.ToolsPath, before.ToolsBytes, "noclip-assets-rollback");
-                RestoreOwned(before.ModulePath, before.ModuleExists, before.ModuleBytes);
-                RestoreOwned(before.InputToolPath, before.InputToolExists, before.InputToolBytes);
-                applied = false;
+                Exception failure = null;
+                while (undo.Count > 0)
+                {
+                    try { undo.Pop()(); }
+                    catch (Exception ex) { if (failure == null) failure = ex; }
+                }
+                if (failure != null)
+                    throw new IOException(failure.Message + " Backup: " + BackupPath, failure);
             }
 
-            private static void WriteOwnedFile(
-                string path, byte[] bytes, string label)
+            private static bool Matches(string path, byte[] bytes)
             {
-                if (File.Exists(path)) File.Delete(path);
-                File.WriteAllBytes(path, bytes);
-                if (!BytesEqual(File.ReadAllBytes(path), bytes))
+                return bytes == null ? !File.Exists(path)
+                    : File.Exists(path) && BytesEqual(File.ReadAllBytes(path), bytes);
+            }
+
+            private static void Publish(string path, byte[] bytes, bool replace, string label)
+            {
+                if (bytes == null) File.Delete(path);
+                else if (replace) AdaptivePatchSupport.ReplaceFile(path, bytes, label);
+                else
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    try
+                    {
+                        File.WriteAllBytes(temporary, bytes);
+                        File.Move(temporary, path);
+                    }
+                    finally { if (File.Exists(temporary)) File.Delete(temporary); }
+                }
+                if (!Matches(path, bytes))
                     throw new IOException(label + " failed checksum verification.");
             }
 
@@ -443,20 +460,6 @@ namespace RaidRescue
                     throw new IOException(
                         "The noclip asset backup failed checksum verification: " +
                         Path.GetFileName(path));
-            }
-
-            private static void RestoreOwned(
-                string path, bool existed, byte[] bytes)
-            {
-                if (existed)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    File.WriteAllBytes(path, bytes);
-                }
-                else if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
             }
 
             private static string ReplaceUnique(

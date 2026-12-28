@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.15.1 - 2026-12-28
+
+- Fixed **Developer Commands → Every Player** enabling Survival developer
+  mode. Hosts and guests now keep normal story progression, introductions,
+  starting equipment, spawn points and recipe notifications.
+- The host controls command access. Only the host can kick or ban players.
+  Guests need the updated command patch for shared access.
+- ScrapLab updates recognized command installations when the game is closed,
+  preserves the selected mode and offers a retry if the script cache is locked.
+  If Steam restored the original scripts, enable the patch again in Patch Bay.
+- Existing saves and inventories stay unchanged. A world that already missed
+  story progress may need separate recovery. See the
+  [2.15.1 upgrade guide](docs/SCRAPLAB-2.15.1.md).
+
 ## 2.15.0 - 2026-12-28
 
 - Added the read-only **Interactive World Map**. Explore a Survival save in

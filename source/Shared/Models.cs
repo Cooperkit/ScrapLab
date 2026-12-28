@@ -170,6 +170,7 @@ namespace RaidRescue
         public bool AlreadyPatched { get; set; }
         public bool Installed { get; set; }
         public bool NeedsUpdate { get; set; }
+        public bool AutoUpgradeCommands { get; set; }
         public string Mode { get; set; }
         public string CompatibilityState { get; set; }
         public string SteamBuildId { get; set; }

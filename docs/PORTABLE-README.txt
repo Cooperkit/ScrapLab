@@ -28,6 +28,14 @@ Map Link separately too. Use All Mods only if you want all gameplay mods.
 If a card reports a conflict, keep the game closed and review the file named
 on the card. Keep your save backup until the parts are working in game.
 
+DEVELOPER COMMANDS
+With the game closed, open ScrapLab on each PC. An installed, recognized
+older command patch updates in its current mode. Approve the Windows prompt
+or use Update in Patch Bay later. If Steam restored the original game files,
+enable the patch manually. The host chooses Host Only or Every Player.
+This grants commands without changing Survival quests or starting inventory.
+Already broken quest progress may need separate recovery.
+
 For builds that used the experimental chest, pipe or round radar models,
 use Update on each installed part that offers it. The chest and pipe now use
 their original game models and icons. The Raid Detector uses a blue signal

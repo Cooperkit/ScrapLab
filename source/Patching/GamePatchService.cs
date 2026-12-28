@@ -5961,173 +5961,235 @@ namespace RaidRescue
             "self.network:setClientData( { dev = true, gotoLocations = self.sv.gotoLocations }, 1 ) " +
             "-- RAID RESCUE: share command access with joined players.";
 
+        // Definitions 1-7 used the developer bit as a guest permission.
+        // Keep their patterns above strictly for recognition and reversal.
+        private const string PatchKey = "DeveloperCommands";
+        private const string Definition = "8";
+        private const string SurvivalGame110 =
+            "FB64E113DF6A33BC38CF627D8D9F4A2EB3AF24C77580B913877029DFA85CC0F5";
+        private const string CommandGate =
+            "\t-- SCRAPLAB COMMANDS ONLY v8\n" +
+            "\tlocal addCheats = sm.isHost or self.cl.scrapLabGuestCommands == true";
+        private const string CommandClientData =
+            "self.network:setClientData( { dev = g_survivalDev, gotoLocations = self.sv.gotoLocations, " +
+            "scrapLabGuestCommands = self.scrapLabShareCommands }, 1 )";
+        private const string HostSetting = "\nSurvivalGame.scrapLabShareCommands = false\n";
+        private const string EveryoneSetting = "\nSurvivalGame.scrapLabShareCommands = true\n";
+
+        private sealed class Installation
+        {
+            internal LuaTextDocument Document;
+            internal SteamBuildInfo Build;
+            internal string CleanText;
+            internal string Mode = "";
+            internal bool Legacy;
+            internal bool HasLoader;
+            internal bool KnownBase;
+            internal bool VerifiedOutput;
+        }
+
+        private static bool KnownPreviousOutput(string hash)
+        {
+            return HashEquals(hash, SurvivalGameHostCommands) ||
+                HashEquals(hash, SurvivalGameEveryoneCommands) ||
+                HashEquals(hash, SurvivalGameHostCommandsWithNoclipV1) ||
+                HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV1) ||
+                HashEquals(hash, SurvivalGameHostCommandsWithNoclipV2) ||
+                HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV2) ||
+                HashEquals(hash, SurvivalGameHostCommandsWithNoclipV3) ||
+                HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV3) ||
+                HashEquals(hash, SurvivalGameHostCommandsWithNoclip) ||
+                HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclip);
+        }
+
+        private static string Compose(string cleanText, string mode)
+        {
+            if (mode.Length == 0) return cleanText;
+            string text = ReplaceUnique(cleanText, OriginalGate, CommandGate,
+                "Survival developer-command gate");
+            text = ReplaceExactCount(text, OriginalClientData, CommandClientData, 3,
+                "Survival permission broadcasts");
+            return InstallNoclipRuntime(text +
+                (mode == EveryoneMode ? EveryoneSetting : HostSetting));
+        }
+
+        // Use one reversible transform for known builds, new Steam builds and
+        // old patches. Refuse mixed generations or partially edited snippets.
+        private static string Unpack(string text, Installation installation)
+        {
+            installation.HasLoader = text.Contains(NoclipRuntime);
+            string stripped = RemoveNoclipRuntime(text);
+            if (stripped.Contains(CommandGate))
+            {
+                string setting = stripped.EndsWith(EveryoneSetting, StringComparison.Ordinal)
+                    ? EveryoneSetting : HostSetting;
+                if (!installation.HasLoader || !stripped.EndsWith(setting, StringComparison.Ordinal))
+                    throw new InvalidDataException("Developer Commands is missing its host permission or controller.");
+                installation.Mode = setting == EveryoneSetting ? EveryoneMode : HostOnlyMode;
+                stripped = stripped.Substring(0, stripped.Length - setting.Length);
+                stripped = ReplaceUnique(stripped, CommandGate, OriginalGate, "command-only gate");
+                stripped = ReplaceExactCount(stripped, CommandClientData, OriginalClientData, 3,
+                    "command-only permission broadcasts");
+                if (!String.Equals(text, Compose(stripped, installation.Mode), StringComparison.Ordinal))
+                    throw new InvalidDataException("The command-only script has been edited.");
+            }
+            else if (stripped.Contains(HostOnlyGate) || stripped.Contains(EveryoneGate))
+            {
+                installation.Legacy = true;
+                bool everyone = stripped.Contains(EveryoneGate);
+                installation.Mode = everyone ? EveryoneMode : HostOnlyMode;
+                stripped = ReplaceUnique(stripped, everyone ? EveryoneGate : HostOnlyGate,
+                    OriginalGate, "legacy developer-command gate");
+                if (everyone)
+                    stripped = ReplaceExactCount(stripped, EveryoneClientData, OriginalClientData, 3,
+                        "legacy developer-mode broadcasts");
+            }
+            else if (stripped != text)
+            {
+                throw new InvalidDataException("The command controller has no matching access setting.");
+            }
+
+            if (AdaptivePatchSupport.Count(stripped, OriginalGate) != 1 ||
+                AdaptivePatchSupport.Count(stripped, OriginalClientData) != 3 ||
+                stripped.Contains("scrapLabShareCommands") ||
+                stripped.Contains("scrapLabGuestCommands") ||
+                stripped.Contains("SCRAPLAB COMMANDS ONLY") ||
+                stripped.Contains("RAID RESCUE SECRET MOD") ||
+                stripped.Contains("SCRAPLAB DEVELOPER COMMANDS NOCLIP") ||
+                stripped.Contains("share command access with joined players") ||
+                stripped.Contains("setClientData( { dev = true"))
+                throw new InvalidDataException(
+                    "SurvivalGame.lua contains partial, duplicated or changed command code.");
+            RequireAdaptiveDeveloperGuards(stripped);
+            return stripped;
+        }
+
+        private static Installation Inspect(string gamePath, GamePatchResult result)
+        {
+            if (String.IsNullOrEmpty(gamePath))
+                throw new InvalidOperationException("Scrap Mechanic was not found.");
+            string executable = Path.Combine(gamePath, "Release", "ScrapMechanic.exe");
+            if (!File.Exists(executable))
+                throw new FileNotFoundException("ScrapMechanic.exe was not found.", executable);
+            result.GamePath = gamePath;
+            result.GameVersion = FileVersionInfo.GetVersionInfo(executable).FileVersion;
+            Installation state = new Installation();
+            state.Build = AdaptivePatchSupport.GetSteamBuild(gamePath, result.GameVersion);
+            state.Document = AdaptivePatchSupport.ReadLua(Path.Combine(gamePath, SurvivalGameRelativePath));
+            AdaptivePatchSupport.RequireAdaptiveFormat(state.Document, "SurvivalGame.lua");
+            state.CleanText = Unpack(state.Document.NormalizedText, state);
+
+            string cleanHash = Sha256(state.Document.Render(state.CleanText));
+            state.KnownBase = HashEquals(cleanHash, SurvivalGameOriginal) ||
+                HashEquals(cleanHash, SurvivalGame110);
+            bool knownLegacy = KnownPreviousOutput(state.Document.OriginalHash);
+            if (knownLegacy && !HashEquals(cleanHash, SurvivalGameOriginal))
+                throw new InvalidDataException("The previous command patch did not restore its verified original.");
+            if (state.Mode.Length != 0)
+            {
+                AdaptivePatchReceipt receipt = AdaptivePatchSupport.LoadReceipt(PatchKey);
+                AdaptivePatchReceiptFile file =
+                    AdaptivePatchSupport.FindReceiptFile(receipt, SurvivalGameRelativePath);
+                state.VerifiedOutput = knownLegacy || state.KnownBase ||
+                    (file != null && HashEquals(file.OutputHash, state.Document.OriginalHash) &&
+                    HashEquals(file.SourceHash, cleanHash) && receipt.SteamBuildId == state.Build.BuildId);
+            }
+            return state;
+        }
+
         public static GamePatchResult GetStatus()
         {
-            GamePatchResult result = new GamePatchResult
-            {
-                Changes = new List<string>()
-            };
+            try { return GetStatusAt(GamePatchService.FindGameInstall()); }
+            catch (Exception ex) { return Failure(ex.Message); }
+        }
+
+        internal static GamePatchResult GetStatusAt(string gamePath)
+        {
+            GamePatchResult result = new GamePatchResult { Changes = new List<string>() };
             try
             {
-                string gamePath = GamePatchService.FindGameInstall();
-                if (String.IsNullOrEmpty(gamePath))
-                    throw new InvalidOperationException("Scrap Mechanic was not found.");
+                Installation state = Inspect(gamePath, result);
+                string reason;
+                bool allowed = NoclipAssetSupport.CanApply(gamePath, out reason);
+                result.Success = true;
+                result.Mode = state.Mode;
+                if (state.Mode.Length == 0)
+                {
+                    // Steam Verify leaves standalone modules and old receipts.
+                    // Neither one is permission to turn a mod back on.
+                    AdaptivePatchSupport.DiscardReceiptIfSuperseded(PatchKey, gamePath);
+                    if (allowed && !state.KnownBase)
+                        allowed = AdaptivePatchSupport.CanAdaptCleanFiles(
+                            state.Build, new[] { state.Document.Path }, out reason);
+                    AdaptivePatchSupport.FillResult(result, state.Build,
+                        !allowed ? PatchCompatibilityState.OtherModification :
+                        state.KnownBase ? PatchCompatibilityState.KnownClean : PatchCompatibilityState.CompatibleUpdate,
+                        !state.KnownBase, allowed, allowed && state.KnownBase ? "Verified official file." : reason);
+                    return result;
+                }
 
-                result.GamePath = gamePath;
-                string executable = Path.Combine(gamePath, "Release", "ScrapMechanic.exe");
-                result.GameVersion = FileVersionInfo.GetVersionInfo(executable).FileVersion;
-                string path = Path.Combine(gamePath, SurvivalGameRelativePath);
-                if (!File.Exists(path))
-                    throw new FileNotFoundException("SurvivalGame.lua was not found.", path);
-
-                string hash = Sha256(path);
-                if (HashEquals(hash, SurvivalGameHostCommandsWithNoclip) ||
-                    HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclip))
+                if (!allowed)
                 {
-                    string assetReason;
-                    if (!NoclipAssetSupport.IsInstalled(gamePath, out assetReason))
-                    {
-                        string olderReason;
-                        bool verifiedOlder =
-                            NoclipAssetSupport.HasVerifiedOlderInstallation(
-                                gamePath, out olderReason);
-                        string applyReason;
-                        bool canApply = NoclipAssetSupport.CanApply(
-                            gamePath, out applyReason);
-                        result.Success = true;
-                        result.Installed = verifiedOlder;
-                        result.AlreadyPatched = verifiedOlder;
-                        result.NeedsUpdate = verifiedOlder;
-                        result.Mode = HashEquals(
-                            hash, SurvivalGameEveryoneCommandsWithNoclip)
-                            ? EveryoneMode : HostOnlyMode;
-                        AdaptivePatchSupport.FillResult(
-                            result,
-                            AdaptivePatchSupport.GetSteamBuild(
-                                gamePath, result.GameVersion),
-                            verifiedOlder
-                                ? PatchCompatibilityState.KnownInstalled
-                                : canApply
-                                ? PatchCompatibilityState.CompatibleUpdate
-                                : PatchCompatibilityState.PartialConflict,
-                            true, canApply,
-                            verifiedOlder
-                                ? olderReason
-                                : (canApply ? assetReason : applyReason));
-                        return result;
-                    }
-                }
-                if (HashEquals(hash, SurvivalGameHostCommandsWithNoclip))
-                {
-                    SteamBuildInfo build =
-                        AdaptivePatchSupport.GetSteamBuild(
-                            gamePath, result.GameVersion);
-                    if (AdaptivePatchSupport.RequiresBuildRefresh(
-                        "DeveloperCommands", build))
-                    {
-                        AdaptivePatchSupport.MarkRefreshRequired(
-                            result, build, HostOnlyMode);
-                        return result;
-                    }
-                    result.Success = true;
-                    result.Installed = true;
-                    result.AlreadyPatched = true;
-                    result.Mode = HostOnlyMode;
-                    AdaptivePatchSupport.FillResult(
-                        result, build,
-                        PatchCompatibilityState.KnownInstalled,
-                        false, true, "Verified ScrapLab host-only file.");
+                    AdaptivePatchSupport.FillResult(result, state.Build, PatchCompatibilityState.PartialConflict,
+                        !state.KnownBase, false, reason);
                     return result;
                 }
-                if (HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclip))
+                bool currentAssets = NoclipAssetSupport.IsInstalled(gamePath, out reason);
+                if (state.Legacy || !currentAssets)
                 {
-                    SteamBuildInfo build =
-                        AdaptivePatchSupport.GetSteamBuild(
-                            gamePath, result.GameVersion);
-                    if (AdaptivePatchSupport.RequiresBuildRefresh(
-                        "DeveloperCommands", build))
-                    {
-                        AdaptivePatchSupport.MarkRefreshRequired(
-                            result, build, EveryoneMode);
-                        return result;
-                    }
-                    result.Success = true;
-                    result.Installed = true;
-                    result.AlreadyPatched = true;
-                    result.Mode = EveryoneMode;
-                    AdaptivePatchSupport.FillResult(
-                        result, build,
-                        PatchCompatibilityState.KnownInstalled,
-                        false, true, "Verified ScrapLab every-player file.");
+                    result.Installed = result.AlreadyPatched = result.NeedsUpdate = true;
+                    result.AutoUpgradeCommands = CanAutoUpgrade(state, gamePath);
+                    AdaptivePatchSupport.FillResult(result, state.Build, PatchCompatibilityState.DefinitionUpdate,
+                        !state.KnownBase, true, result.AutoUpgradeCommands
+                            ? "Command-only update ready. Your access mode will be kept."
+                            : "Review and update the command patch before playing. The existing installation could not be verified for automatic upgrade.");
                     return result;
                 }
-                if (HashEquals(hash, SurvivalGameOriginal))
+                if (AdaptivePatchSupport.NeedsBuildActivation(PatchKey, state.Build))
                 {
-                    AdaptivePatchSupport.DiscardReceiptIfSuperseded(
-                        "DeveloperCommands", gamePath);
-                    result.Success = true;
-                    result.Installed = false;
-                    result.Mode = "";
-                    AdaptivePatchSupport.FillResult(
-                        result,
-                        AdaptivePatchSupport.GetSteamBuild(
-                            gamePath, result.GameVersion),
-                        PatchCompatibilityState.KnownClean,
-                        false, true, "Verified official file.");
+                    result.Installed = result.NeedsUpdate = true;
+                    result.AutoUpgradeCommands = CanAutoUpgrade(state, gamePath);
+                    AdaptivePatchSupport.FillResult(result, state.Build,
+                        PatchCompatibilityState.CompatibleUpdate, !state.KnownBase, true,
+                        "Refresh the command script cache before playing. Your access mode will be kept.");
                     return result;
                 }
-                if (HashEquals(hash, SurvivalGameHostCommands) ||
-                    HashEquals(hash, SurvivalGameEveryoneCommands) ||
-                    HashEquals(hash, SurvivalGameHostCommandsWithNoclipV1) ||
-                    HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV1) ||
-                    HashEquals(hash, SurvivalGameHostCommandsWithNoclipV2) ||
-                    HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV2) ||
-                    HashEquals(hash, SurvivalGameHostCommandsWithNoclipV3) ||
-                    HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV3))
-                {
-                    SteamBuildInfo build = AdaptivePatchSupport.GetSteamBuild(
-                        gamePath, result.GameVersion);
-                    result.Success = true;
-                    result.Installed = false;
-                    result.Mode = HashEquals(hash, SurvivalGameEveryoneCommands) ||
-                        HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV1) ||
-                        HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV2) ||
-                        HashEquals(hash, SurvivalGameEveryoneCommandsWithNoclipV3)
-                        ? EveryoneMode : HostOnlyMode;
-                    AdaptivePatchSupport.FillResult(
-                        result, build,
-                        PatchCompatibilityState.CompatibleUpdate,
-                        true, true,
-                        "Developer Commands are installed, but the improved /fly controls are not. Enable the mod to upgrade them.");
-                    return result;
-                }
-                return GetAdaptiveDeveloperStatus(
-                    result, gamePath, path);
-            }
-            catch (Exception exception)
-            {
-                result.Success = false;
-                result.Error = exception.Message;
+                result.Installed = result.AlreadyPatched = true;
+                AdaptivePatchSupport.FillResult(result, state.Build,
+                    state.KnownBase ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
+                    !state.KnownBase, true, "Command access is separate from Survival developer mode.");
                 return result;
             }
+            catch (InvalidDataException ex)
+            {
+                result.Success = true;
+                result.CompatibilityState = PatchCompatibilityState.PartialConflict;
+                result.CompatibilityReason = ex.Message;
+                return result;
+            }
+            catch (Exception ex) { return Failure(ex.Message); }
+        }
+
+        private static bool CanAutoUpgrade(Installation state, string gamePath)
+        {
+            if (!state.VerifiedOutput || state.Mode.Length == 0 || !state.Build.Valid) return false;
+            string reason;
+            if (!NoclipAssetSupport.CanApply(gamePath, out reason)) return false;
+            bool olderAssets = NoclipAssetSupport.HasVerifiedOlderInstallation(gamePath, out reason);
+            return olderAssets || (state.Legacy && !state.HasLoader) ||
+                ((state.Legacy || AdaptivePatchSupport.NeedsBuildActivation(PatchKey, state.Build)) &&
+                 NoclipAssetSupport.IsInstalled(gamePath, out reason));
         }
 
         public static GamePatchResult SetEnabled(bool enabled, string mode)
         {
             if (GamePatchService.IsGameRunning())
-                return Failure(
-                    "Scrap Mechanic is running. Close the game completely before changing secret mods.");
-
+                return Failure("Close Scrap Mechanic before changing Developer Commands.");
             string gamePath = GamePatchService.FindGameInstall();
             if (String.IsNullOrEmpty(gamePath))
                 return Failure("Scrap Mechanic was not found.");
-
-            GamePatchResult result = SetEnabledAt(
-                gamePath,
-                ProductPaths.LocalDataPath(
-                    "Game Backups", "Scrap Mechanic", "Secret Mods"),
-                enabled,
-                mode);
+            GamePatchResult result = SetEnabledAt(gamePath, ProductPaths.LocalDataPath(
+                "Game Backups", "Scrap Mechanic", "Secret Mods"), enabled, mode);
             return GameScriptCacheInvalidator.DeleteAfterChanges(gamePath, result);
         }
 
@@ -6137,787 +6199,185 @@ namespace RaidRescue
             NoclipAssetSupport.NoclipAssetTransaction assets = null;
             try
             {
-                assets = NoclipAssetSupport.Prepare(
-                    gamePath, backupRoot, enabled);
-                assets.Apply();
-                GamePatchResult result = SetEnabledCoreAt(
-                    gamePath, backupRoot, enabled, mode);
-                if (!result.Success)
+                GamePatchResult result = new GamePatchResult { Changes = new List<string>() };
+                Installation state = Inspect(gamePath, result);
+                string reason;
+                // A queued startup upgrade must never install, re-enable, or
+                // widen access if the files changed while waiting for Windows.
+                if (mode == "upgrade")
                 {
-                    assets.Rollback();
+                    if (!enabled || !CanAutoUpgrade(state, gamePath))
+                        return Failure("The installed command patch changed. Recheck Developer Commands in Patch Bay.");
+                    mode = state.Mode;
+                }
+                string target = enabled ? NormalizeMode(mode) : "";
+                bool clean = state.Mode.Length == 0;
+                if (enabled && clean && !state.KnownBase &&
+                    !AdaptivePatchSupport.CanAdaptCleanFiles(state.Build, new[] { state.Document.Path }, out reason))
+                    return Failure("Cannot apply Developer Commands. " + reason);
+
+                result.Mode = target;
+                result.Installed = enabled;
+                string text = Compose(state.CleanText, target);
+                byte[] output = state.Document.Render(text);
+                string outputHash = Sha256(output);
+                bool scriptChanged = !HashEquals(outputHash, state.Document.OriginalHash);
+                if (scriptChanged)
+                {
+                    Installation check = new Installation();
+                    if (Unpack(text, check) != state.CleanText || check.Mode != target || check.Legacy)
+                        return Failure("The command patch failed its reversible transformation check.");
+                }
+
+                if (scriptChanged || !enabled || !NoclipAssetSupport.IsInstalled(gamePath, out reason))
+                {
+                    assets = NoclipAssetSupport.Prepare(gamePath, backupRoot, enabled);
+                    // The previous activation can refer to the same Steam build
+                    // but a controller that still sends dev=true. Retire it
+                    // before writing. Cache invalidation commits the new one.
+                    if (enabled) AdaptivePatchSupport.InvalidateBuildActivation(PatchKey);
+                    assets.Apply();
+                    if (assets.FilesChanged > 0)
+                    {
+                        result.FilesPatched = assets.FilesChanged;
+                        result.Changes.Add(enabled ? "Installed the command controller and hidden flight input."
+                            : "Removed the command controller and hidden flight input.");
+                    }
+                }
+                if (scriptChanged)
+                    WriteConfiguration(state, result, backupRoot, output, outputHash);
+                else if (!enabled)
+                {
+                    AdaptivePatchSupport.DeleteReceipt(PatchKey);
+                    AdaptivePatchSupport.DeleteBuildActivation(PatchKey);
+                }
+
+                if (assets != null)
+                    SecretModBackupRetention.Prune(backupRoot, "DeveloperCommandsAssets", assets.BackupPath, result);
+                if (result.FilesPatched == 0 && enabled &&
+                    AdaptivePatchSupport.NeedsBuildActivation(PatchKey, state.Build))
+                {
+                    AdaptivePatchSupport.PrepareBuildRefresh(result, PatchKey, state.Build,
+                        "Refreshed the Developer Commands script cache.");
                     return result;
                 }
-                if (assets.FilesChanged > 0)
-                {
-                    result.FilesPatched += assets.FilesChanged;
-                    result.Changes.Add(enabled
-                        ? "Installed ScrapLab's isolated noclip module and hidden input tool."
-                        : "Removed ScrapLab's isolated noclip scripts and input-tool registration.");
-                }
-                SecretModBackupRetention.Prune(
-                    backupRoot, "DeveloperCommandsAssets",
-                    assets.BackupPath, result);
+                result.Success = true;
+                result.AlreadyPatched = result.FilesPatched == 0;
+                AdaptivePatchSupport.FillResult(result, state.Build,
+                    enabled ? (state.KnownBase ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled)
+                            : (state.KnownBase ? PatchCompatibilityState.KnownClean : PatchCompatibilityState.CompatibleUpdate),
+                    !state.KnownBase, true, enabled
+                        ? "Command access is separate from Survival developer mode."
+                        : "Restored normal Survival command access.");
+                if (result.FilesPatched > 0)
+                    AdaptivePatchSupport.QueueBuildActivation(result, PatchKey, enabled);
                 return result;
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
                 if (assets != null)
                 {
                     try { assets.Rollback(); }
-                    catch (Exception rollback)
-                    {
-                        return Failure(exception.Message +
-                            " Asset rollback also failed: " + rollback.Message);
-                    }
+                    catch (Exception rollback) { return Failure(ex.Message + " Asset rollback failed. " + rollback.Message); }
                 }
-                return Failure(exception.Message);
+                return Failure(ex.Message);
             }
         }
 
-        private static GamePatchResult SetEnabledCoreAt(
-            string gamePath, string backupRoot, bool enabled, string mode)
+        private static void WriteConfiguration(Installation state, GamePatchResult result,
+            string backupRoot, byte[] output, string outputHash)
         {
-            string selectedMode = enabled ? NormalizeMode(mode) : "";
-            GamePatchResult result = new GamePatchResult
-            {
-                GamePath = gamePath,
-                Installed = enabled,
-                Mode = selectedMode,
-                Changes = new List<string>()
-            };
-            try
-            {
-                string executable = Path.Combine(gamePath, "Release", "ScrapMechanic.exe");
-                if (!File.Exists(executable))
-                    throw new FileNotFoundException("ScrapMechanic.exe was not found.", executable);
-
-                result.GameVersion = FileVersionInfo.GetVersionInfo(executable).FileVersion;
-                string path = Path.Combine(gamePath, SurvivalGameRelativePath);
-                if (!File.Exists(path))
-                    throw new FileNotFoundException("SurvivalGame.lua was not found.", path);
-
-                string currentHash = Sha256(path);
-                string desiredHash = !enabled
-                    ? SurvivalGameOriginal
-                    : (selectedMode == EveryoneMode
-                        ? SurvivalGameEveryoneCommandsWithNoclip
-                        : SurvivalGameHostCommandsWithNoclip);
-                if (HashEquals(currentHash, desiredHash))
-                {
-                    SteamBuildInfo build =
-                        AdaptivePatchSupport.GetSteamBuild(
-                            gamePath, result.GameVersion);
-                    if (enabled &&
-                        AdaptivePatchSupport.RequiresBuildRefresh(
-                            "DeveloperCommands", build))
-                    {
-                        AdaptivePatchSupport.PrepareBuildRefresh(
-                            result, "DeveloperCommands", build,
-                            "Developer Commands were reactivated after the Steam update.");
-                        result.Mode = selectedMode;
-                        return result;
-                    }
-                    result.Success = true;
-                    result.AlreadyPatched = true;
-                    if (!enabled)
-                        AdaptivePatchSupport.DeleteBuildActivation(
-                            "DeveloperCommands");
-                    result.Changes.Add(
-                        enabled
-                            ? "Developer commands already use the selected access mode."
-                            : "Host developer commands are already locked.");
-                    return result;
-                }
-
-                bool knownFile =
-                    HashEquals(currentHash, SurvivalGameOriginal) ||
-                    HashEquals(currentHash, SurvivalGameHostCommands) ||
-                    HashEquals(currentHash, SurvivalGameEveryoneCommands) ||
-                    HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV1) ||
-                    HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV1) ||
-                    HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV2) ||
-                    HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV2) ||
-                    HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV3) ||
-                    HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV3) ||
-                    HashEquals(currentHash, SurvivalGameHostCommandsWithNoclip) ||
-                    HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclip);
-                if (!knownFile)
-                {
-                    return SetAdaptiveDeveloperEnabledAt(
-                        gamePath, backupRoot, enabled, selectedMode,
-                        result, path, currentHash);
-                }
-
-                string source = NormalizeNewlines(ReadUtf8(path));
-                string originalSource;
-                if (HashEquals(currentHash, SurvivalGameOriginal))
-                {
-                    originalSource = source;
-                }
-                else if (HashEquals(currentHash, SurvivalGameHostCommands) ||
-                         HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV1) ||
-                         HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV2) ||
-                         HashEquals(currentHash, SurvivalGameHostCommandsWithNoclipV3) ||
-                         HashEquals(currentHash, SurvivalGameHostCommandsWithNoclip))
-                {
-                    source = RemoveNoclipRuntime(source);
-                    originalSource = ReplaceUnique(
-                        source, HostOnlyGate, OriginalGate,
-                        "Survival developer-command gate");
-                }
-                else if (HashEquals(currentHash, SurvivalGameEveryoneCommands) ||
-                         HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV1) ||
-                         HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV2) ||
-                         HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclipV3) ||
-                         HashEquals(currentHash, SurvivalGameEveryoneCommandsWithNoclip))
-                {
-                    source = RemoveNoclipRuntime(source);
-                    originalSource = ReplaceUnique(
-                        source, EveryoneGate, OriginalGate,
-                        "Survival developer-command gate");
-                    originalSource = ReplaceExactCount(
-                        originalSource, EveryoneClientData, OriginalClientData, 3,
-                        "developer-command client permission broadcasts");
-                }
-                else
-                {
-                    throw new InvalidOperationException(
-                        "SurvivalGame.lua does not match the verified original or ScrapLab " +
-                        "developer-command versions. No files were changed. Use Steam Verify " +
-                        "before changing this mod.");
-                }
-
-                string transformed = originalSource;
-                if (enabled && selectedMode == HostOnlyMode)
-                {
-                    transformed = ReplaceUnique(
-                        originalSource, OriginalGate, HostOnlyGate,
-                        "Survival developer-command gate");
-                    transformed = InstallNoclipRuntime(transformed);
-                }
-                else if (enabled && selectedMode == EveryoneMode)
-                {
-                    transformed = ReplaceUnique(
-                        originalSource, OriginalGate, EveryoneGate,
-                        "Survival developer-command gate");
-                    transformed = ReplaceExactCount(
-                        transformed, OriginalClientData, EveryoneClientData, 3,
-                        "developer-command client permission broadcasts");
-                    transformed = InstallNoclipRuntime(transformed);
-                }
-
-                string generatedHash = Sha256(Encoding.UTF8.GetBytes(transformed));
-                if (!HashEquals(generatedHash, desiredHash))
-                {
-                    throw new InvalidOperationException(
-                        "The generated developer-command patch did not match its verified checksum.");
-                }
-
-                string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-                string backupPath = Path.Combine(
-                    backupRoot,
-                    (enabled ? "Configure-" : "Remove-") +
-                    "DeveloperCommands-" + stamp);
-                Directory.CreateDirectory(backupPath);
-                result.BackupPath = backupPath;
-
-                string backupFile = Path.Combine(backupPath, "SurvivalGame.lua");
-                File.Copy(path, backupFile, false);
-                if (!HashEquals(Sha256(backupFile), currentHash))
-                    throw new IOException("The SurvivalGame backup failed checksum verification.");
-
-                StringBuilder manifest = new StringBuilder();
-                manifest.AppendLine("ScrapLab secret-mod backup");
-                manifest.AppendLine("Mod: Developer Commands");
-                manifest.AppendLine("Action: " + (enabled ? "Install" : "Remove"));
-                manifest.AppendLine("Access mode: " +
-                    (enabled
-                        ? (selectedMode == EveryoneMode ? "Every Player" : "Host Only")
-                        : "Disabled"));
-                manifest.AppendLine("Game path: " + gamePath);
-                manifest.AppendLine("Game version: " + result.GameVersion);
-                manifest.AppendLine("Created: " + DateTime.Now.ToString("O"));
-                manifest.AppendLine("SurvivalGame.lua SHA-256 " + currentHash);
-                File.WriteAllText(
-                    Path.Combine(backupPath, "MANIFEST.txt"),
-                    manifest.ToString(), new UTF8Encoding(false));
-
-                try
-                {
-                    ReplaceFile(path, transformed);
-                    if (!HashEquals(Sha256(path), desiredHash))
-                        throw new IOException(
-                            "SurvivalGame.lua failed its final checksum verification.");
-                }
-                catch
-                {
-                    File.Copy(backupFile, path, true);
-                    if (!HashEquals(Sha256(path), currentHash))
-                    {
-                        throw new IOException(
-                            "The developer-command update failed and automatic rollback could " +
-                            "not restore SurvivalGame.lua. The verified backup remains in " +
-                            backupPath);
-                    }
-                    throw;
-                }
-
-                result.Success = true;
-                result.FilesPatched = 1;
-                AdaptivePatchSupport.FillResult(
-                    result,
-                    AdaptivePatchSupport.GetSteamBuild(
-                        gamePath, result.GameVersion),
-                    enabled
-                        ? PatchCompatibilityState.KnownInstalled
-                        : PatchCompatibilityState.KnownClean,
-                    false, true, "Verified current-build transformation.");
-                result.Changes.Add(
-                    enabled
-                        ? (selectedMode == EveryoneMode
-                            ? "Unlocked Scrap Mechanic's existing Survival developer chat commands for every joined player."
-                            : "Unlocked Scrap Mechanic's existing Survival developer chat commands for the host only.")
-                        : "Removed Developer Commands and restored the verified original SurvivalGame script.");
-                result.Changes.Add(
-                    enabled
-                        ? (selectedMode == EveryoneMode
-                            ? "Joined players receive command registration; kick and ban remain host-only."
-                            : "Developer mode itself remains off; normal spawn points, intro flow, and recipes are unchanged.")
-                        : "Normal Survival command registration is restored.");
-                AdaptivePatchSupport.QueueBuildActivation(
-                    result, "DeveloperCommands", enabled);
-                SecretModBackupRetention.Prune(
-                    backupRoot, "DeveloperCommands",
-                    backupPath, result);
-                return result;
-            }
-            catch (Exception exception)
-            {
-                result.Success = false;
-                result.Error = exception.Message;
-                return result;
-            }
-        }
-
-        private static GamePatchResult GetAdaptiveDeveloperStatus(
-            GamePatchResult result, string gamePath, string path)
-        {
-            LuaTextDocument document = AdaptivePatchSupport.ReadLua(path);
-            SteamBuildInfo build = AdaptivePatchSupport.GetSteamBuild(
-                gamePath, result.GameVersion);
-            if (document.MixedNewlines)
-            {
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = "";
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.OtherModification,
-                    false, false,
-                    "SurvivalGame.lua uses mixed newline styles.");
-                return result;
-            }
-            try
-            {
-                RequireAdaptiveDeveloperGuards(document.NormalizedText);
-            }
-            catch (InvalidDataException exception)
-            {
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = "";
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.UnsupportedCode,
-                    false, false,
-                    "SurvivalGame.lua changed a required command callback. " +
-                    exception.Message);
-                return result;
-            }
-            int originalGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, OriginalGate);
-            int hostGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, HostOnlyGate);
-            int everyoneGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, EveryoneGate);
-            int originalBroadcasts = AdaptivePatchSupport.Count(
-                document.NormalizedText, OriginalClientData);
-            int everyoneBroadcasts = AdaptivePatchSupport.Count(
-                document.NormalizedText, EveryoneClientData);
-            int noclipRuntime = AdaptivePatchSupport.Count(
-                document.NormalizedText, NoclipRuntime);
-            bool noclipMarker = document.NormalizedText.IndexOf(
-                NoclipRuntimeMarker, StringComparison.Ordinal) >= 0;
-            bool legacyNoclipRuntime = GetVerifiedLegacyNoclipRuntime(
-                document.NormalizedText) != null;
-
-            if (noclipRuntime > 1 || (noclipMarker && noclipRuntime != 1))
-            {
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = "";
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.PartialConflict,
-                    false, false,
-                    "The /noclip runtime is partial, duplicated, or edited.");
-                return result;
-            }
-
-            if (noclipRuntime == 1)
-            {
-                string assetReason;
-                if (!NoclipAssetSupport.IsInstalled(gamePath, out assetReason))
-                {
-                    string olderReason;
-                    bool verifiedOlder =
-                        NoclipAssetSupport.HasVerifiedOlderInstallation(
-                            gamePath, out olderReason);
-                    string applyReason;
-                    bool canApply = NoclipAssetSupport.CanApply(
-                        gamePath, out applyReason);
-                    result.Success = true;
-                    result.Installed = verifiedOlder;
-                    result.AlreadyPatched = verifiedOlder;
-                    result.NeedsUpdate = verifiedOlder;
-                    result.Mode = everyoneGate == 1
-                        ? EveryoneMode : HostOnlyMode;
-                    AdaptivePatchSupport.FillResult(
-                        result, build,
-                        verifiedOlder
-                            ? PatchCompatibilityState.AdaptiveInstalled
-                            : canApply
-                            ? PatchCompatibilityState.CompatibleUpdate
-                            : PatchCompatibilityState.PartialConflict,
-                        true, canApply,
-                        verifiedOlder
-                            ? olderReason
-                            : (canApply ? assetReason : applyReason));
-                    return result;
-                }
-            }
-
-            if (hostGate == 1 && originalGate == 0 &&
-                everyoneGate == 0 && originalBroadcasts == 3 &&
-                everyoneBroadcasts == 0 && noclipRuntime == 1)
-            {
-                if (AdaptivePatchSupport.RequiresBuildRefresh(
-                    "DeveloperCommands", build))
-                {
-                    AdaptivePatchSupport.MarkRefreshRequired(
-                        result, build, HostOnlyMode);
-                    return result;
-                }
-                result.Success = true;
-                result.Installed = true;
-                result.AlreadyPatched = true;
-                result.Mode = HostOnlyMode;
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.AdaptiveInstalled,
-                    true, true,
-                    "Host-only command access is structurally intact.");
-                return result;
-            }
-            if (everyoneGate == 1 && originalGate == 0 &&
-                hostGate == 0 && originalBroadcasts == 0 &&
-                everyoneBroadcasts == 3 && noclipRuntime == 1)
-            {
-                if (AdaptivePatchSupport.RequiresBuildRefresh(
-                    "DeveloperCommands", build))
-                {
-                    AdaptivePatchSupport.MarkRefreshRequired(
-                        result, build, EveryoneMode);
-                    return result;
-                }
-                result.Success = true;
-                result.Installed = true;
-                result.AlreadyPatched = true;
-                result.Mode = EveryoneMode;
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.AdaptiveInstalled,
-                    true, true,
-                    "Every-player command access is structurally intact.");
-                return result;
-            }
-            if (originalGate == 1 && hostGate == 0 &&
-                everyoneGate == 0 && originalBroadcasts == 3 &&
-                everyoneBroadcasts == 0 && noclipRuntime == 0 &&
-                !legacyNoclipRuntime)
-            {
-                AdaptivePatchSupport.DiscardReceiptIfSuperseded(
-                    "DeveloperCommands", gamePath);
-                string reason = "";
-                bool canApply = AdaptivePatchSupport.CanAdaptCleanFiles(
-                    build, new[] { path }, out reason);
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = "";
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    canApply
-                        ? PatchCompatibilityState.CompatibleUpdate
-                        : PatchCompatibilityState.OtherModification,
-                    canApply, canApply, reason);
-                return result;
-            }
-
-            bool legacyHost = hostGate == 1 && originalGate == 0 &&
-                everyoneGate == 0 && originalBroadcasts == 3 &&
-                everyoneBroadcasts == 0 && noclipRuntime == 0;
-            bool legacyEveryone = everyoneGate == 1 && originalGate == 0 &&
-                hostGate == 0 && originalBroadcasts == 0 &&
-                everyoneBroadcasts == 3 && noclipRuntime == 0;
-            if (legacyHost || legacyEveryone)
-            {
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = legacyEveryone ? EveryoneMode : HostOnlyMode;
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.CompatibleUpdate,
-                    true, true,
-                    legacyNoclipRuntime
-                        ? "Developer Commands use a legacy flight runtime. Enable the mod to install the rewritten /fly controls."
-                        : "Developer Commands are installed, but /fly is missing. Enable the mod to upgrade it.");
-                return result;
-            }
-
-            bool partial =
-                document.NormalizedText.IndexOf(
-                    "RAID RESCUE SECRET MOD",
-                    StringComparison.Ordinal) >= 0 ||
-                originalGate + hostGate + everyoneGate > 0 ||
-                originalBroadcasts + everyoneBroadcasts > 0 ||
-                noclipMarker ||
-                document.NormalizedText.IndexOf(
-                    LegacyNoclipRuntimeMarker,
-                    StringComparison.Ordinal) >= 0 ||
-                document.NormalizedText.IndexOf(
-                    LegacyV2NoclipRuntimeMarker,
-                    StringComparison.Ordinal) >= 0 ||
-                document.NormalizedText.IndexOf(
-                    LegacyV3NoclipRuntimeMarker,
-                    StringComparison.Ordinal) >= 0;
-            result.Success = true;
-            result.Installed = false;
-            result.Mode = "";
-            AdaptivePatchSupport.FillResult(
-                result, build,
-                partial
-                    ? PatchCompatibilityState.PartialConflict
-                    : PatchCompatibilityState.UnsupportedCode,
-                false, false,
-                partial
-                    ? "SurvivalGame.lua contains partial or conflicting command-access code."
-                    : "The game update changed the protected command registration code.");
-            return result;
-        }
-
-        private static GamePatchResult SetAdaptiveDeveloperEnabledAt(
-            string gamePath, string backupRoot, bool enabled,
-            string selectedMode, GamePatchResult result,
-            string path, string currentHash)
-        {
-            LuaTextDocument document = AdaptivePatchSupport.ReadLua(path);
-            AdaptivePatchSupport.RequireAdaptiveFormat(
-                document, "SurvivalGame.lua");
-            RequireAdaptiveDeveloperGuards(document.NormalizedText);
-            SteamBuildInfo build = AdaptivePatchSupport.GetSteamBuild(
-                gamePath, result.GameVersion);
-
-            int originalGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, OriginalGate);
-            int hostGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, HostOnlyGate);
-            int everyoneGate = AdaptivePatchSupport.Count(
-                document.NormalizedText, EveryoneGate);
-            int originalBroadcasts = AdaptivePatchSupport.Count(
-                document.NormalizedText, OriginalClientData);
-            int everyoneBroadcasts = AdaptivePatchSupport.Count(
-                document.NormalizedText, EveryoneClientData);
-            int noclipRuntime = AdaptivePatchSupport.Count(
-                document.NormalizedText, NoclipRuntime);
-            bool noclipMarker = document.NormalizedText.IndexOf(
-                NoclipRuntimeMarker, StringComparison.Ordinal) >= 0;
-            if (noclipRuntime > 1 || (noclipMarker && noclipRuntime != 1))
-                throw new InvalidOperationException(
-                    "Developer Commands cannot be changed because the /noclip runtime is partial, duplicated, or edited.");
-            bool hasNoclipRuntime = noclipRuntime == 1;
-
-            bool clean = originalGate == 1 && hostGate == 0 &&
-                everyoneGate == 0 && originalBroadcasts == 3 &&
-                everyoneBroadcasts == 0 && !hasNoclipRuntime;
-            bool host = hostGate == 1 && originalGate == 0 &&
-                everyoneGate == 0 && originalBroadcasts == 3 &&
-                everyoneBroadcasts == 0;
-            bool everyone = everyoneGate == 1 && originalGate == 0 &&
-                hostGate == 0 && originalBroadcasts == 0 &&
-                everyoneBroadcasts == 3;
-
-            bool selectedModeAlreadyPresent =
-                enabled && hasNoclipRuntime &&
-                ((host && selectedMode == HostOnlyMode) ||
-                 (everyone && selectedMode == EveryoneMode));
-            if (selectedModeAlreadyPresent &&
-                AdaptivePatchSupport.RequiresBuildRefresh(
-                    "DeveloperCommands", build))
-            {
-                AdaptivePatchSupport.PrepareBuildRefresh(
-                    result, "DeveloperCommands", build,
-                    "Developer Commands were reactivated after the Steam update.");
-                result.Mode = selectedMode;
-                return result;
-            }
-
-            if (selectedModeAlreadyPresent)
-            {
-                result.Success = true;
-                result.Installed = true;
-                result.AlreadyPatched = true;
-                result.Mode = selectedMode;
-                AdaptivePatchSupport.FillResult(result, build,
-                    PatchCompatibilityState.AdaptiveInstalled, true, true,
-                    "Developer Commands already use the selected access mode.");
-                return result;
-            }
-
-            string cleanText;
-            if (clean)
-            {
-                string reason = "";
-                if (enabled && !AdaptivePatchSupport.CanAdaptCleanFiles(
-                    build, new[] { path }, out reason))
-                    throw new InvalidOperationException(
-                        "Developer Commands cannot be applied: " + reason);
-                if (enabled)
-                {
-                    AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
-                        "DeveloperCommands",
-                        "Steam Verify restored the protected Developer Commands target to a verified clean state.");
-                }
-                cleanText = document.NormalizedText;
-            }
-            else if (host)
-            {
-                string withoutRuntime = RemoveNoclipRuntime(
-                    document.NormalizedText);
-                cleanText = ReplaceUnique(
-                    withoutRuntime,
-                    HostOnlyGate, OriginalGate,
-                    "Survival developer-command gate");
-            }
-            else if (everyone)
-            {
-                string withoutRuntime = RemoveNoclipRuntime(
-                    document.NormalizedText);
-                cleanText = ReplaceUnique(
-                    withoutRuntime,
-                    EveryoneGate, OriginalGate,
-                    "Survival developer-command gate");
-                cleanText = ReplaceExactCount(
-                    cleanText, EveryoneClientData,
-                    OriginalClientData, 3,
-                    "developer-command client permission broadcasts");
-            }
-            else
-            {
-                throw new InvalidOperationException(
-                    "Developer Commands cannot be changed because its protected " +
-                    "gate or permission broadcasts are missing, duplicated, or edited.");
-            }
-
-            if (!enabled && clean)
-            {
-                result.Success = true;
-                result.Installed = false;
-                result.Mode = "";
-                result.AlreadyPatched = true;
-                AdaptivePatchSupport.FillResult(
-                    result, build,
-                    PatchCompatibilityState.CompatibleUpdate,
-                    true, true, "Developer Commands are already removed.");
-                AdaptivePatchSupport.DeleteReceipt("DeveloperCommands");
-                AdaptivePatchSupport.DeleteBuildActivation(
-                    "DeveloperCommands");
-                return result;
-            }
-
-            string transformed = cleanText;
-            if (enabled && selectedMode == HostOnlyMode)
-            {
-                transformed = ReplaceUnique(
-                    cleanText, OriginalGate, HostOnlyGate,
-                    "Survival developer-command gate");
-                transformed = InstallNoclipRuntime(transformed);
-            }
-            else if (enabled && selectedMode == EveryoneMode)
-            {
-                transformed = ReplaceUnique(
-                    cleanText, OriginalGate, EveryoneGate,
-                    "Survival developer-command gate");
-                transformed = ReplaceExactCount(
-                    transformed, OriginalClientData,
-                    EveryoneClientData, 3,
-                    "developer-command client permission broadcasts");
-                transformed = InstallNoclipRuntime(transformed);
-            }
-
-            byte[] outputBytes = document.Render(transformed);
-            string outputHash = AdaptivePatchSupport.Sha256(outputBytes);
+            LuaTextDocument doc = state.Document;
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string backupPath = Path.Combine(
-                backupRoot,
-                (enabled ? "Configure-" : "Remove-") +
-                "DeveloperCommands-" + stamp);
+            string backupPath = Path.Combine(backupRoot,
+                (result.Installed ? "Configure-" : "Remove-") + PatchKey + "-" + stamp);
             Directory.CreateDirectory(backupPath);
             result.BackupPath = backupPath;
-            string backupFile = Path.Combine(
-                backupPath, "SurvivalGame.lua");
-            File.Copy(path, backupFile, false);
-            if (!HashEquals(
-                AdaptivePatchSupport.Sha256(backupFile), currentHash))
-                throw new IOException(
-                    "The adaptive SurvivalGame backup failed checksum verification.");
-            AdaptivePatchSupport.WriteBackupManifest(
-                backupPath, "Developer Commands",
-                enabled ? "Configure " + selectedMode : "Remove",
-                gamePath, build, "6",
-                new[]
-                {
-                    new AdaptivePatchReceiptFile
-                    {
-                        RelativePath = SurvivalGameRelativePath,
-                        SourceHash = currentHash,
-                        OutputHash = outputHash,
-                        Newline = document.Newline == "\r\n"
-                            ? "CRLF" : "LF",
-                        HasBom = document.HasBom
+            string backupFile = Path.Combine(backupPath, "SurvivalGame.lua");
+            File.Copy(doc.Path, backupFile, false);
+            if (!HashEquals(Sha256(backupFile), doc.OriginalHash))
+                throw new IOException("SurvivalGame.lua changed before it could be backed up.");
+
+            AdaptivePatchSupport.WriteBackupManifest(backupPath, "Developer Commands",
+                result.Installed ? "Configure " + result.Mode : "Remove",
+                result.GamePath, state.Build, Definition, new[] {
+                    new AdaptivePatchReceiptFile {
+                        RelativePath = SurvivalGameRelativePath, SourceHash = doc.OriginalHash,
+                        OutputHash = outputHash, Newline = doc.Newline == "\r\n" ? "CRLF" : "LF",
+                        HasBom = doc.HasBom
                     }
                 });
 
-            AdaptivePatchReceipt existing =
-                AdaptivePatchSupport.LoadReceipt("DeveloperCommands");
-            AdaptivePatchReceiptFile existingFile =
-                AdaptivePatchSupport.FindReceiptFile(
-                    existing, SurvivalGameRelativePath);
-
+            AdaptivePatchReceipt next = null;
+            if (result.Installed)
+            {
+                // The rollback snapshot may be a broken v7 installation.
+                // Uninstallation always uses the unpatched bytes, even if
+                // the old receipt was lost or saved another patched version.
+                byte[] native = doc.Render(state.CleanText);
+                string baseHash = Sha256(native);
+                string basePath = AdaptivePatchSupport.CaptureCleanBase(
+                    PatchKey, SurvivalGameRelativePath, backupFile, baseHash, native);
+                next = new AdaptivePatchReceipt {
+                    ModKey = PatchKey, DefinitionVersion = Definition,
+                    SteamBuildId = state.Build.BuildId, GameVersion = result.GameVersion,
+                    CreatedUtc = DateTime.UtcNow.ToString("O"),
+                    Files = new List<AdaptivePatchReceiptFile> {
+                        new AdaptivePatchReceiptFile {
+                            RelativePath = SurvivalGameRelativePath,
+                            SourceHash = baseHash, BackupPath = basePath, OutputHash = outputHash,
+                            Newline = doc.Newline == "\r\n" ? "CRLF" : "LF", HasBom = doc.HasBom
+                        }
+                    }
+                };
+            }
+            if (!HashEquals(Sha256(doc.Path), doc.OriginalHash))
+                throw new IOException("SurvivalGame.lua changed while the patch was being prepared.");
             try
             {
-                if (!enabled && existingFile != null &&
-                    HashEquals(currentHash, existingFile.OutputHash) &&
-                    File.Exists(existingFile.BackupPath) &&
-                    HashEquals(
-                        AdaptivePatchSupport.Sha256(existingFile.BackupPath),
-                        existingFile.SourceHash))
-                {
-                    AdaptivePatchSupport.ReplaceFile(
-                        path, File.ReadAllBytes(existingFile.BackupPath),
-                        "commands-exact-restore");
-                    outputHash = existingFile.SourceHash;
-                }
-                else
-                {
-                    AdaptivePatchSupport.ReplaceFile(
-                        path, outputBytes, "commands-adaptive");
-                }
-                if (!HashEquals(
-                    AdaptivePatchSupport.Sha256(path), outputHash))
-                    throw new IOException(
-                        "SurvivalGame.lua failed adaptive output verification.");
+                AdaptivePatchSupport.ReplaceFile(doc.Path, output, "commands");
+                if (!HashEquals(Sha256(doc.Path), outputHash))
+                    throw new IOException("SurvivalGame.lua failed its final checksum verification.");
+                if (next != null) AdaptivePatchSupport.SaveReceipt(PatchKey, next);
+                else AdaptivePatchSupport.DeleteReceipt(PatchKey);
             }
             catch
             {
-                File.Copy(backupFile, path, true);
-                if (!HashEquals(
-                    AdaptivePatchSupport.Sha256(path), currentHash))
-                    throw new IOException(
-                        "Adaptive Developer Commands rollback could not restore SurvivalGame.lua.");
+                // A sharing violation leaves the original file untouched.
+                // Never overwrite a later edit during rollback.
+                if (HashEquals(Sha256(doc.Path), outputHash))
+                    AdaptivePatchSupport.ReplaceFile(doc.Path, doc.OriginalBytes, "commands-rollback");
+                if (!HashEquals(Sha256(doc.Path), doc.OriginalHash))
+                    throw new IOException("Rollback failed. The verified backup is in " + backupPath);
                 throw;
             }
 
-            result.Success = true;
-            result.Installed = enabled;
-            result.Mode = enabled ? selectedMode : "";
-            result.FilesPatched = 1;
-            AdaptivePatchSupport.FillResult(
-                result, build,
-                enabled
-                    ? PatchCompatibilityState.AdaptiveInstalled
-                    : PatchCompatibilityState.CompatibleUpdate,
-                true, true,
-                enabled
-                    ? "Installed with exact protected-code matching on this Steam build."
-                    : "Removed while preserving unrelated updated code.");
-            result.Changes.Add(
-                enabled
-                    ? "Configured Developer Commands on a structurally compatible game update."
-                    : "Removed Developer Commands without replacing unrelated updated code.");
-
-            if (enabled)
-            {
-                AdaptivePatchReceiptFile baseFile = existingFile;
-                if (baseFile == null)
-                {
-                    string activeBase =
-                        AdaptivePatchSupport.CaptureBaseBackup(
-                            "DeveloperCommands",
-                            SurvivalGameRelativePath,
-                            backupFile, currentHash);
-                    baseFile = new AdaptivePatchReceiptFile
-                    {
-                        RelativePath = SurvivalGameRelativePath,
-                        SourceHash = currentHash,
-                        BackupPath = activeBase,
-                        Newline = document.Newline == "\r\n"
-                            ? "CRLF" : "LF",
-                        HasBom = document.HasBom
-                    };
-                }
-                baseFile.OutputHash = outputHash;
-                AdaptivePatchSupport.SaveReceipt(
-                    "DeveloperCommands",
-                    new AdaptivePatchReceipt
-                    {
-                        ModKey = "DeveloperCommands",
-                        DefinitionVersion = "7",
-                        SteamBuildId = build.BuildId,
-                        GameVersion = result.GameVersion,
-                        CreatedUtc = existing == null
-                            ? DateTime.UtcNow.ToString("O")
-                            : existing.CreatedUtc,
-                        Files = new List<AdaptivePatchReceiptFile>
-                        {
-                            baseFile
-                        }
-                    });
-            }
-            else
-            {
-                AdaptivePatchSupport.DeleteReceipt("DeveloperCommands");
-            }
-            AdaptivePatchSupport.QueueBuildActivation(
-                result, "DeveloperCommands", enabled);
-
-            SecretModBackupRetention.Prune(
-                backupRoot, "DeveloperCommands", backupPath, result);
-            return result;
+            result.FilesPatched++;
+            result.Changes.Add(result.Installed
+                ? "Enabled command access for " + (result.Mode == EveryoneMode ? "every player." : "the host.") +
+                    " Survival quests, starter items and recipes stay normal."
+                : "Removed Developer Commands and restored the original Survival script.");
+            SecretModBackupRetention.Prune(backupRoot, PatchKey, backupPath, result);
         }
 
         private static void RequireAdaptiveDeveloperGuards(string text)
         {
+            // A changed receiver could set developer mode on a listen server
+            // even when the three normal broadcasts are still present.
+            if (Regex.Matches(text, @"\bg_survivalDev\s*=(?!=)").Count != 1 ||
+                !Regex.IsMatch(text, @"(?m)^[ \t]*g_survivalDev = clientData\.dev[ \t]*$") ||
+                Regex.Matches(text, @"\bsetClientData\s*\(\s*\{\s*dev\s*=").Count != 3)
+                throw new InvalidDataException("The game's Survival developer state has changed. Review SurvivalGame.lua.");
             string guardedText = text;
-            if (AdaptivePatchSupport.Count(text, NoclipRuntime) == 1)
-            {
-                guardedText = text.Replace(NoclipRuntime, "");
-            }
-            else
-            {
-                string legacyRuntime = GetVerifiedLegacyNoclipRuntime(text);
-                if (legacyRuntime != null)
-                    guardedText = text.Replace(legacyRuntime, "");
-            }
+            AdaptivePatchSupport.RequireUnique(
+                guardedText, "function SurvivalGame.client_onClientDataUpdate( self, clientData, channel )",
+                "Survival command permission receiver");
+            AdaptivePatchSupport.RequireUnique(
+                guardedText, "g_survivalDev = clientData.dev",
+                "native Survival development state");
+            AdaptivePatchSupport.RequireUnique(
+                guardedText, "function SurvivalGame.server_onPlayerJoined( self, player, newPlayer )",
+                "Survival player-join callback");
             AdaptivePatchSupport.RequireUnique(
                 guardedText,
                 "function SurvivalGame.bindChatCommands( self )",
@@ -7089,32 +6549,6 @@ namespace RaidRescue
             }
             return text.Substring(0, first) + newText +
                 text.Substring(first + oldText.Length);
-        }
-
-        private static void ReplaceFile(string path, string text)
-        {
-            string temporary = path + ".raidrescue-secret-" +
-                Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllText(temporary, text, new UTF8Encoding(false));
-                File.Replace(temporary, path, null);
-            }
-            finally
-            {
-                if (File.Exists(temporary))
-                    File.Delete(temporary);
-            }
-        }
-
-        private static string ReadUtf8(string path)
-        {
-            return File.ReadAllText(path, new UTF8Encoding(false, true));
-        }
-
-        private static string NormalizeNewlines(string value)
-        {
-            return value.Replace("\r\n", "\n").Replace("\r", "\n");
         }
 
         private static string Sha256(string path)

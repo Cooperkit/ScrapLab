@@ -68,7 +68,8 @@ namespace RaidRescue
             if (!String.Equals(
                 action, DeveloperCommands, StringComparison.Ordinal))
                 return String.IsNullOrEmpty(mode);
-            return String.Equals(mode, "host", StringComparison.Ordinal) ||
+            return String.Equals(mode, "upgrade", StringComparison.Ordinal) ||
+                String.Equals(mode, "host", StringComparison.Ordinal) ||
                 String.Equals(mode, "everyone", StringComparison.Ordinal);
         }
     }
