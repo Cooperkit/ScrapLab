@@ -9,8 +9,24 @@ namespace RaidRescue
 {
     internal static class WirelessVacuumPipePatchService
     {
+        internal static string RemoveSharedContribution(string relative, string text, string language)
+        {
+            if (relative == ShapesIndexRelative && text.Contains(ShapeSetPath)) return UnpatchShapesIndex(text);
+            if (relative == ItemsRelative && text.Contains(PartUuid)) return UnpatchItems(text);
+            if (relative == RecipesRelative && text.Contains(PartUuid)) return UnpatchRecipe(text);
+            if (relative == RecipeManagerRelative && text.Contains("Wireless Vacuum Pipe default unlock"))
+                return UnpatchRecipeManager(text);
+            if (relative == @"Survival\Scripts\game\util\pipes.lua" && text.Contains(PipeEffectGuard))
+                foreach (ConsumerDefinition consumer in Consumers)
+                    if (consumer.Kind == "PipeEffects") return UnpatchConsumer(consumer, text);
+            if (language != null && text.Contains(PartUuid))
+                for (int i = 0; i < Languages.GetLength(0); i++)
+                    if (language == Languages[i, 0]) return UnpatchLanguage(text, Languages[i, 2], Languages[i, 3]);
+            return text;
+        }
+
         private const string ModKey = "WirelessVacuumPipe";
-        private const string DefinitionVersion = "17";
+        private const string DefinitionVersion = "20";
         internal const string PartUuid =
             "a34d9af0-4ba0-431d-b647-2d5435ecf138";
         internal const string ManagerUuid =
@@ -376,6 +392,7 @@ namespace RaidRescue
             public string DisplayName;
             public string ResourceName;
             public string Path;
+            public string CurrentHash;
             public byte[] Bytes;
             public bool Missing;
             public bool Exact;
@@ -398,10 +415,8 @@ namespace RaidRescue
             public byte[] AtlasBytes;
             public string AtlasPath;
             public string AtlasHash;
-            public byte[] IconBytes;
             public List<ScrapLabIconAtlasCoordinator.IconAsset> IconCatalog;
             public ScrapLabIconAtlasCoordinator.CatalogPlan CatalogPlan;
-            public ScrapLabIconAtlasCoordinator.AtlasInfo AtlasInfo;
             public ScrapLabIconAtlasCoordinator.SharedAtlasReceipt AtlasReceipt;
             public bool AtlasClean;
             public bool AtlasInstalled;
@@ -438,6 +453,7 @@ namespace RaidRescue
             {
                 SteamBuildInfo build = ReadBuild(gamePath, result);
                 ProbeState state = Probe(gamePath);
+                if (CanRepair(state, build)) return SteamUpdateRepair.Available(result, build);
                 if (state.AllInstalled)
                 {
                     result.Success = true;
@@ -450,7 +466,7 @@ namespace RaidRescue
                             : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "A verified Wireless Vacuum Pipe machine-performance update is ready."
+                            ? "Update wireless routing and use the original vacuum pipe and inventory icon."
                             : "Wireless Vacuum Pipe registrations, runtime, recipes, languages, and icon are intact.");
                     return result;
                 }
@@ -537,7 +553,7 @@ namespace RaidRescue
                     AdaptivePatchSupport.FillResult(result, build,
                         PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
-                        "Wireless Vacuum Pipe definition 17 Prospector retry update was installed and verified.");
+                        "Wireless Vacuum Pipe was updated and verified with the original vacuum pipe model.");
                     SecretModBackupRetention.Prune(
                         backupRoot, ModKey, result.BackupPath, result);
                     return result;
@@ -565,7 +581,10 @@ namespace RaidRescue
                 }
                 if (!enabled && state.AllClean)
                 {
-                    CleanupOwnedFiles(state);
+                    CustomPartModels.CleanOrphans(gamePath, ModKey, result);
+                    foreach (OwnedAsset owned in state.Owned)
+                        if (owned.Exact || owned.LegacyExact)
+                            CustomPartModels.DeleteVerifiedOrphan(owned.Path, owned.CurrentHash, result);
                     AdaptivePatchSupport.DeleteReceipt(ModKey);
                     AdaptivePatchSupport.DeleteBuildActivation(ModKey);
                     result.Success = true;
@@ -582,15 +601,17 @@ namespace RaidRescue
                 bool retiredSupersededState = false;
                 if (enabled)
                 {
-                    if (!state.AllClean)
+                    bool repair = CanRepair(state, build);
+                    if (repair) state.OrphanedOwnedAssets = true;
+                    if (!repair && !state.AllClean)
                         throw new InvalidOperationException(
                             "Wireless Vacuum Pipe cannot be installed because one or more targets are partial or conflicting.");
                     string reason;
-                    if (!CanApplyClean(state, build, out reason))
+                    if (!repair && !CanApplyClean(state, build, out reason))
                         throw new InvalidOperationException(
                             "Wireless Vacuum Pipe cannot be installed: " + reason);
                     retiredSupersededState =
-                        AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
+                        !repair && AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
                             ModKey,
                             "Steam Verify removed the Wireless Vacuum Pipe registrations while leaving its old install receipt behind.");
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(
@@ -745,22 +766,10 @@ namespace RaidRescue
             state.AtlasHash = AdaptivePatchSupport.Sha256(
                 state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
-            state.IconBytes = ScrapLabIconAtlasCoordinator.FindCatalogIcon(
-                state.IconCatalog, PartUuid).Bytes;
-            state.AtlasInfo = ScrapLabIconAtlasCoordinator.Inspect(
-                iconXml.Document.NormalizedText, state.AtlasBytes,
-                state.IconBytes, PartUuid);
-            state.AtlasInstalled = state.AtlasInfo.EntryPresent &&
-                state.AtlasInfo.IconPresent;
-            try
-            {
-                state.CatalogPlan =
-                    ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                        iconXml.Document.NormalizedText,
-                        state.AtlasBytes, state.IconCatalog);
-                state.AtlasClean = !state.AtlasInfo.EntryPresent;
-            }
-            catch { state.AtlasClean = false; }
+            state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+            state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
+            state.AtlasClean = !state.AtlasInstalled;
             state.AtlasReceipt =
                 ScrapLabIconAtlasCoordinator.LoadReceipt(
                     AdaptivePatchSupport.GetSharedStatePath(
@@ -817,8 +826,8 @@ namespace RaidRescue
                 if (String.Equals(text.RelativePath, IconXmlRelative,
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    textsClean &= !state.AtlasInfo.EntryPresent;
-                    textsInstalled &= state.AtlasInfo.EntryPresent;
+                    textsClean &= state.AtlasClean;
+                    textsInstalled &= state.AtlasInstalled;
                 }
                 else
                 {
@@ -846,6 +855,9 @@ namespace RaidRescue
                 state.OwnedInstalled;
             state.AllClean = state.RegistrationsClean &&
                 (state.OwnedClean || state.OwnedInstalled);
+            bool modelUpdate = CustomPartModels.NeedsUpdate(gamePath, ModKey);
+            state.DefinitionUpdateAvailable |= state.OwnedInstalled &&
+                (modelUpdate || (state.AtlasInstalled && state.CatalogPlan.IconUpdates.Contains(ModKey)));
             state.AllInstalled = textsInstalled && state.AtlasInstalled &&
                 state.OwnedInstalled;
             state.AllKnownClean = known && state.AtlasKnown;
@@ -1037,19 +1049,21 @@ namespace RaidRescue
                     relative, cleanBytes)
             };
             owned.Missing = !File.Exists(owned.Path);
+            byte[] current = owned.Missing ? null : File.ReadAllBytes(owned.Path);
+            owned.CurrentHash = owned.Missing ? null : AdaptivePatchSupport.Sha256(current);
             owned.Exact = !owned.Missing &&
                 StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
-                    relative, cleanBytes,
-                    File.ReadAllBytes(owned.Path));
+                    relative, cleanBytes, current);
             owned.LegacyExact = !owned.Missing && !owned.Exact &&
-                IsLegacyOwnedHash(relative,
-                    AdaptivePatchSupport.Sha256(owned.Path));
+                (CustomPartModels.IsPreviousShape(relative, current) ||
+                 IsLegacyOwnedHash(relative, owned.CurrentHash));
             state.Owned.Add(owned);
         }
 
         private static bool IsLegacyOwnedHash(
             string relative, string candidate)
         {
+            if (CustomPartModels.IsPreviousFile(relative, candidate)) return true;
             string file = Path.GetFileName(relative);
             string[] hashes = null;
             if (String.Equals(file, "WirelessPipeManager.lua",
@@ -1127,9 +1141,9 @@ namespace RaidRescue
             foreach (TextState text in state.Texts)
                 if (text.NeedsDefinitionUpdate)
                     AddTextPlan(plans, text, text.PatchedText);
-            if (plans.Count == 0)
-                throw new InvalidOperationException(
-                    "No verified Wireless Vacuum Pipe definition targets were found.");
+            if (state.CatalogPlan.AtlasChanged)
+                AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath,
+                    state.AtlasBytes, state.CatalogPlan.AtlasBytes, true);
             return plans;
         }
 
@@ -1144,86 +1158,24 @@ namespace RaidRescue
                 throw new InvalidOperationException(
                     "The Wireless Vacuum Pipe installation receipt is missing or unreadable. " +
                     "The definition update was not applied so the original uninstall backups remain protected.");
-            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string backupPath = Path.Combine(backupRoot,
-                "Update-" + ModKey + "-" + stamp);
-            Directory.CreateDirectory(backupPath);
-            result.BackupPath = backupPath;
-            List<AdaptivePatchReceiptFile> manifest =
-                new List<AdaptivePatchReceiptFile>();
-            foreach (AtomicCustomPartFilePlan plan in plans)
-            {
-                string backup = Path.Combine(backupPath, plan.RelativePath);
-                Directory.CreateDirectory(Path.GetDirectoryName(backup));
-                File.WriteAllBytes(backup, plan.SourceBytes);
-                if (!String.Equals(AdaptivePatchSupport.Sha256(backup),
-                    plan.SourceHash, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException(plan.DisplayName +
-                        " update backup failed checksum verification.");
-                manifest.Add(new AdaptivePatchReceiptFile
-                {
-                    RelativePath = plan.RelativePath,
-                    SourceHash = plan.SourceHash,
-                    OutputHash = plan.OutputHash,
-                    Newline = "PRESERVED",
-                    HasBom = false
-                });
-            }
-            AdaptivePatchSupport.WriteBackupManifest(backupPath,
-                "Wireless Vacuum Pipe", "Definition Update",
-                gamePath, build, DefinitionVersion, manifest);
+            AtomicCustomPartPatchSupport.Upgrade(ModKey, "Wireless Vacuum Pipe", DefinitionVersion,
+                plans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadCatalog());
+        }
 
-            List<AtomicCustomPartFilePlan> changed =
-                new List<AtomicCustomPartFilePlan>();
-            try
+        private static bool CanRepair(ProbeState state, SteamBuildInfo build)
+        {
+            if (state.AllClean || state.AllInstalled || !state.OwnedInstalled ||
+                !state.AtlasKnown || (!state.AtlasClean && !state.AtlasInstalled)) return false;
+            SteamUpdateRepair repair = new SteamUpdateRepair(ModKey, build);
+            foreach (TextState text in state.Texts)
             {
-                foreach (AtomicCustomPartFilePlan plan in plans)
-                {
-                    AdaptivePatchSupport.ReplaceFile(plan.Path,
-                        plan.OutputBytes,
-                        ModKey + "-definition-update");
-                    changed.Add(plan);
-                    if (!File.Exists(plan.Path) || !String.Equals(
-                        AdaptivePatchSupport.Sha256(plan.Path),
-                        plan.OutputHash,
-                        StringComparison.OrdinalIgnoreCase))
-                        throw new IOException(plan.DisplayName +
-                            " failed final update verification.");
-                }
-
-                if (receipt != null)
-                {
-                    foreach (AtomicCustomPartFilePlan plan in plans)
-                    {
-                        AdaptivePatchReceiptFile file =
-                            AdaptivePatchSupport.FindReceiptFile(
-                                receipt, plan.RelativePath);
-                        if (file != null) file.OutputHash = plan.OutputHash;
-                    }
-                    receipt.DefinitionVersion = DefinitionVersion;
-                    AdaptivePatchSupport.SaveReceipt(ModKey, receipt);
-                }
+                bool icon = String.Equals(text.RelativePath, IconXmlRelative,
+                    StringComparison.OrdinalIgnoreCase);
+                repair.Check(text.RelativePath, text.Document.OriginalHash,
+                    icon ? state.AtlasClean : text.Clean,
+                    icon ? state.AtlasInstalled : text.Installed);
             }
-            catch
-            {
-                for (int index = changed.Count - 1; index >= 0; index--)
-                {
-                    AtomicCustomPartFilePlan plan = changed[index];
-                    AdaptivePatchSupport.ReplaceFile(plan.Path,
-                        plan.SourceBytes,
-                        ModKey + "-definition-update-rollback");
-                }
-                foreach (AtomicCustomPartFilePlan plan in changed)
-                    if (!File.Exists(plan.Path) || !String.Equals(
-                        AdaptivePatchSupport.Sha256(plan.Path),
-                        plan.SourceHash,
-                        StringComparison.OrdinalIgnoreCase))
-                        throw new IOException(
-                            "Wireless Vacuum Pipe update rollback could not restore " +
-                            plan.DisplayName + ".");
-                throw;
-            }
-            result.FilesPatched = plans.Count;
+            return repair.Ready;
         }
 
         private static bool CanApplyClean(
@@ -1270,9 +1222,11 @@ namespace RaidRescue
                     state.IconCatalog);
             ScrapLabIconAtlasCoordinator.IconPlacement placement =
                 catalogPlan.Placements[PartUuid];
-            AddTextPlan(plans, iconXml,
-                PatchIconXml(iconXml.Document.NormalizedText,
-                    placement.X, placement.Y));
+            string xmlOutput = iconXml.Document.NormalizedText;
+            if (state.AtlasInstalled)
+                iconXml.CleanText = UnpatchIconXml(xmlOutput, placement.X, placement.Y);
+            else xmlOutput = PatchIconXml(xmlOutput, placement.X, placement.Y);
+            AddTextPlan(plans, iconXml, xmlOutput);
             if (catalogPlan.AtlasChanged)
                 AddBinaryPlan(plans, IconPngRelative,
                     "IconMapSurvival.png", state.AtlasPath,
@@ -1529,7 +1483,7 @@ namespace RaidRescue
             {
                 string native = NativeCall(method.Key);
                 string wrapper = WrapperCall(method.Key);
-                RequireCount(text, native, method.Value,
+                RequireCount(text, native, NativeMethodCount(definition, method, text),
                     definition.Kind + " protected " + method.Key + " calls changed");
                 RequireCount(text, wrapper, 0,
                     definition.Kind + " already contains wrapper calls");
@@ -1652,7 +1606,7 @@ namespace RaidRescue
                 text = text.Replace(WrapperCall(method.Key),
                     NativeCall(method.Key));
             foreach (KeyValuePair<string, int> method in definition.Methods)
-                RequireCount(text, NativeCall(method.Key), method.Value,
+                RequireCount(text, NativeCall(method.Key), NativeMethodCount(definition, method, text),
                     definition.Kind + " native call restoration failed");
             return text;
         }
@@ -1665,7 +1619,7 @@ namespace RaidRescue
             foreach (KeyValuePair<string, int> method in definition.Methods)
                 if (AdaptivePatchSupport.Count(text,
                         WrapperCall(method.Key)) !=
-                        InstalledMethodCount(definition, method) ||
+                        InstalledMethodCount(definition, method, text) ||
                     AdaptivePatchSupport.Count(text,
                         NativeCall(method.Key)) != 0) return false;
             if (definition.Kind == "Crafter")
@@ -1713,12 +1667,51 @@ namespace RaidRescue
 
         private static int InstalledMethodCount(
             ConsumerDefinition definition,
-            KeyValuePair<string, int> method)
+            KeyValuePair<string, int> method, string text)
         {
             if (definition.Kind == "Vacuum" &&
                 method.Key == "getInputContainers") return 1;
             if (definition.Kind == "Vacuum" &&
                 method.Key == "getContainerShapeToSpendFrom") return 2;
+            return NativeMethodCount(definition, method, text);
+        }
+
+        private const string VacuumLootOutput =
+            "hostInteractable = hostInteractable, spendFunc = \"sv_e_onSpend\"";
+
+        private static bool HasVacuumLootOutput(string text)
+        {
+            // Recognize the upstream behavior, not a Steam build number. Counts
+            // remain strict for both layouts, including during removal.
+            return AdaptivePatchSupport.Count(text, VacuumLootOutput) == 1;
+        }
+
+        private static int VacuumInputQueryCount(string text)
+        {
+            return HasVacuumLootOutput(text) ? 5 : 8;
+        }
+
+        private static int NativeMethodCount(ConsumerDefinition definition,
+            KeyValuePair<string, int> method, string text)
+        {
+            if (definition.Kind == "Vacuum" && HasVacuumLootOutput(text))
+            {
+                if (method.Key == "getInputContainers") return 5;
+                if (method.Key == "getContainerShapeToCollectTo")
+                {
+                    // The seed lookup now serves cotton, pigment flowers,
+                    // harvestables and growbeds. The single query lives above
+                    // the fixed-update callback. Validate the callers too.
+                    if (!text.Contains("GetSeedIncomingObject")) return 10;
+                    RequireCount(text, "local function GetSeedIncomingObject( self, seedUuid )", 1, "Vacuum seed helper");
+                    RequireCount(text, "local seedAmount = PlantSeedDropAmount( seedUuid )", 1, "Vacuum seed yield");
+                    RequireCount(text, "getContainerShapeToCollectTo( self.shape, { seedUuid }, { seedAmount } )", 1, "Vacuum seed destination");
+                    RequireCount(text, "GetSeedIncomingObject( self,", 5, "Vacuum seed helper and callers");
+                    RequireCount(text, "GetSeedIncomingObject( self, pubData.seed )", 1, "Vacuum growbed seeds");
+                    RequireCount(text, "function Vacuum.sv_buildCorn( self, gridPos, obj, zAxis, xAxis )", 1, "Vacuum corn placement");
+                    return 9;
+                }
+            }
             return method.Value;
         }
 
@@ -1730,7 +1723,7 @@ namespace RaidRescue
                 "getContainerShapeToSpendFrom");
             RequireCount(text, VacuumOptimizationStart, 0,
                 "Vacuum hot-path block already exists");
-            RequireCount(text, inputWrapper + "( self.shape )", 8,
+            RequireCount(text, inputWrapper + "( self.shape )", VacuumInputQueryCount(text),
                 "Vacuum input-query hot path changed");
             RequireCount(text, outputWrapper + "( self.shape )", 1,
                 "Vacuum output-query hot path changed");
@@ -1784,7 +1777,7 @@ namespace RaidRescue
                 VacuumNativeValidationCall);
             text = text.Replace(VacuumAreaOptimization,
                 VacuumAreaAnchor);
-            RequireCount(text, inputWrapper + "( self.shape )", 8,
+            RequireCount(text, inputWrapper + "( self.shape )", VacuumInputQueryCount(text),
                 "Vacuum input-query restoration failed");
             RequireCount(text, outputWrapper + "( self.shape )", 1,
                 "Vacuum output-query restoration failed");
@@ -1797,7 +1790,7 @@ namespace RaidRescue
         {
             return AdaptivePatchSupport.Count(
                     text, VacuumOptimizationBlock) == 1 &&
-                AdaptivePatchSupport.Count(text, VacuumInputCall) == 9 &&
+                AdaptivePatchSupport.Count(text, VacuumInputCall) == VacuumInputQueryCount(text) + 1 &&
                 AdaptivePatchSupport.Count(text, VacuumOutputCall) == 2 &&
                 AdaptivePatchSupport.Count(text, VacuumSpendCall) == 3 &&
                 AdaptivePatchSupport.Count(
@@ -2134,6 +2127,8 @@ namespace RaidRescue
                 state.DisplayName, state.Path,
                 state.Document.OriginalBytes,
                 state.Document.Render(output), false);
+            if (state.CleanText != null)
+                plans[plans.Count - 1].UninstallBytes = state.Document.Render(state.CleanText);
         }
 
         private static void AddBinaryPlan(
@@ -2263,14 +2258,6 @@ namespace RaidRescue
                 executable).FileVersion;
             return AdaptivePatchSupport.GetSteamBuild(
                 gamePath, result.GameVersion);
-        }
-
-        private static void CleanupOwnedFiles(ProbeState state)
-        {
-            foreach (OwnedAsset owned in state.Owned)
-                if (File.Exists(owned.Path) && BytesEqual(
-                    File.ReadAllBytes(owned.Path), owned.Bytes))
-                    File.Delete(owned.Path);
         }
 
         private static bool BytesEqual(byte[] left, byte[] right)

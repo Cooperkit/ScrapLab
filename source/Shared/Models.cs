@@ -35,6 +35,14 @@ namespace RaidRescue
         public double Z { get; set; }
     }
 
+    public sealed class QuaternionInfo
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public double W { get; set; }
+    }
+
     public sealed class RaidInfo
     {
         public int Number { get; set; }
@@ -182,6 +190,7 @@ namespace RaidRescue
         // owned cache basename here so the next launch cannot reuse stale
         // geometry.
         internal HashSet<string> MeshCachePrefixes;
+        internal HashSet<string> TextureCachePrefixes;
     }
 
     public sealed class GamePatchBatchItem

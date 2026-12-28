@@ -42,7 +42,7 @@ import {
 	Vector3,
 	Vector4,
 	VectorKeyframeTrack
-} from 'three';
+} from '../three.module.min.js';
 
 import { unzlibSync } from '../libs/fflate.module.js';
 import { NURBSCurve } from '../curves/NURBSCurve.js';
@@ -85,6 +85,9 @@ class FBXLoader extends Loader {
 	constructor( manager ) {
 
 		super( manager );
+		// Consumers that replace all imported materials can disable FBX-authored
+		// image resolution while preserving the loader's normal default.
+		this.loadTextures = true;
 
 	}
 
@@ -172,7 +175,7 @@ class FBXLoader extends Loader {
 
 		const textureLoader = new TextureLoader( this.manager ).setPath( this.resourcePath || path ).setCrossOrigin( this.crossOrigin );
 
-		return new FBXTreeParser( textureLoader, this.manager ).parse( fbxTree );
+		return new FBXTreeParser( textureLoader, this.manager, this.loadTextures ).parse( fbxTree );
 
 	}
 
@@ -181,10 +184,11 @@ class FBXLoader extends Loader {
 // Parse the FBXTree object returned by the BinaryParser or TextParser and return a Group
 class FBXTreeParser {
 
-	constructor( textureLoader, manager ) {
+	constructor( textureLoader, manager, loadTextures = true ) {
 
 		this.textureLoader = textureLoader;
 		this.manager = manager;
+		this.loadTextures = loadTextures;
 
 	}
 
@@ -192,7 +196,7 @@ class FBXTreeParser {
 
 		connections = this.parseConnections();
 
-		const images = this.parseImages();
+		const images = this.loadTextures === false ? {} : this.parseImages();
 		const textures = this.parseTextures( images );
 		const materials = this.parseMaterials( textures );
 		const deformers = this.parseDeformers();
@@ -379,6 +383,7 @@ class FBXTreeParser {
 	parseTextures( images ) {
 
 		const textureMap = new Map();
+		if ( this.loadTextures === false ) return textureMap;
 
 		if ( 'Texture' in fbxTree.Objects ) {
 
@@ -649,6 +654,12 @@ class FBXTreeParser {
 			parameters.specular = ColorManagement.colorSpaceToWorking( new Color().fromArray( materialNode.SpecularColor.value ), SRGBColorSpace );
 
 		}
+
+		// World Map replaces every imported FBX material from the authoritative
+		// Scrap Mechanic .rend file. When texture loading is disabled, do not add
+		// undefined map parameters or emit warnings for connections that will be
+		// discarded immediately after geometry extraction.
+		if ( this.loadTextures === false ) return parameters;
 
 		const scope = this;
 		connections.get( ID ).children.forEach( function ( child ) {

@@ -32,6 +32,7 @@ namespace RaidRescue
         internal const string DualFluidCannon = "dual-fluid-cannon";
         internal const string DeveloperCommands = "developer-commands";
         internal const string StackSizeModifier = "stack-size-modifier";
+        internal const string WorldMapLink = "world-map-link";
         internal const string AllGameplayMods = "all-gameplay-mods";
 
         internal static bool IsKnownAction(string action)
@@ -51,6 +52,7 @@ namespace RaidRescue
                 String.Equals(action, DualFluidCannon, StringComparison.Ordinal) ||
                 String.Equals(action, DeveloperCommands, StringComparison.Ordinal) ||
                 String.Equals(action, StackSizeModifier, StringComparison.Ordinal) ||
+                String.Equals(action, WorldMapLink, StringComparison.Ordinal) ||
                 String.Equals(action, AllGameplayMods, StringComparison.Ordinal);
         }
 

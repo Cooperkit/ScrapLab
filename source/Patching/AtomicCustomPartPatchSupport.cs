@@ -10,6 +10,7 @@ namespace RaidRescue
         public string DisplayName;
         public string Path;
         public byte[] SourceBytes;
+        public byte[] UninstallBytes;
         public byte[] OutputBytes;
         public string SourceHash;
         public string OutputHash;
@@ -31,11 +32,36 @@ namespace RaidRescue
             bool enabled,
             IList<ScrapLabIconAtlasCoordinator.IconAsset> iconCatalog)
         {
+            ApplyCore(modKey, displayName, definitionVersion, plans, result,
+                gamePath, backupRoot, build, enabled, iconCatalog, false);
+        }
+
+        internal static void Upgrade(
+            string modKey, string displayName, string definitionVersion,
+            List<AtomicCustomPartFilePlan> plans, GamePatchResult result,
+            string gamePath, string backupRoot, SteamBuildInfo build,
+            IList<ScrapLabIconAtlasCoordinator.IconAsset> iconCatalog)
+        {
+            ApplyCore(modKey, displayName, definitionVersion, plans, result,
+                gamePath, backupRoot, build, true, iconCatalog, true);
+        }
+
+        private static void ApplyCore(
+            string modKey, string displayName, string definitionVersion,
+            List<AtomicCustomPartFilePlan> plans, GamePatchResult result,
+            string gamePath, string backupRoot, SteamBuildInfo build,
+            bool enabled, IList<ScrapLabIconAtlasCoordinator.IconAsset> iconCatalog,
+            bool upgrade)
+        {
             AdaptivePatchReceipt prior =
                 AdaptivePatchSupport.LoadReceipt(modKey);
+            if (upgrade && (prior == null || prior.Files == null))
+                throw new InvalidOperationException(displayName +
+                    " needs its original installation receipt before upgrading.");
+            CustomPartModels.Plan(gamePath, modKey, plans, enabled, result);
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
             string backupPath = Path.Combine(backupRoot,
-                (enabled ? "Install-" : "Remove-") + modKey + "-" + stamp);
+                (upgrade ? "Update-" : enabled ? "Install-" : "Remove-") + modKey + "-" + stamp);
             Directory.CreateDirectory(backupPath);
             result.BackupPath = backupPath;
             string atlasBaseline =
@@ -52,12 +78,13 @@ namespace RaidRescue
             List<AdaptivePatchReceiptFile> manifest =
                 new List<AdaptivePatchReceiptFile>();
 
+            AtomicCustomPartFilePlan pendingBaseline = null;
             foreach (AtomicCustomPartFilePlan plan in plans)
             {
                 plan.BackupFile = plan.IsAtlas
                     ? atlasBaseline
                     : Path.Combine(backupPath, plan.RelativePath);
-                if (plan.SourceExists && !plan.ReceiptSourceMissing)
+                if (plan.SourceExists)
                 {
                     Directory.CreateDirectory(
                         Path.GetDirectoryName(plan.BackupFile));
@@ -74,17 +101,13 @@ namespace RaidRescue
                                 iconCatalog))
                             throw new InvalidOperationException(
                                 "The shared ScrapLab icon baseline is missing while managed icon pixels are already present.");
-                        WriteAtomic(plan.BackupFile, plan.SourceBytes,
-                            modKey + "-atlas-baseline");
-                        RequireHash(plan.BackupFile, plan.SourceHash,
-                            "Shared icon atlas baseline");
+                        pendingBaseline = plan;
                     }
                 }
                 manifest.Add(new AdaptivePatchReceiptFile
                 {
                     RelativePath = plan.RelativePath,
-                    SourceHash = plan.ReceiptSourceMissing
-                        ? "MISSING" : plan.SourceHash,
+                    SourceHash = plan.SourceHash,
                     OutputHash = plan.OutputHash,
                     Newline = "PRESERVED",
                     HasBom = false
@@ -92,7 +115,7 @@ namespace RaidRescue
             }
 
             AdaptivePatchSupport.WriteBackupManifest(backupPath,
-                displayName, enabled ? "Install" : "Remove", gamePath,
+                displayName, upgrade ? "Definition Update" : enabled ? "Install" : "Remove", gamePath,
                 build, definitionVersion, manifest);
 
             bool exactRestore = !enabled &&
@@ -101,8 +124,21 @@ namespace RaidRescue
                 new List<AtomicCustomPartFilePlan>();
             try
             {
+                // Only publish a new baseline inside the rollback boundary.
+                if (pendingBaseline != null)
+                {
+                    WriteAtomic(atlasBaseline, pendingBaseline.SourceBytes,
+                        modKey + "-atlas-baseline");
+                    RequireHash(atlasBaseline, pendingBaseline.SourceHash,
+                        "Shared icon atlas baseline");
+                }
                 foreach (AtomicCustomPartFilePlan plan in plans)
                 {
+                    if (File.Exists(plan.Path) != plan.SourceExists ||
+                        (plan.SourceExists && !String.Equals(
+                            AdaptivePatchSupport.Sha256(plan.Path), plan.SourceHash,
+                            StringComparison.OrdinalIgnoreCase)))
+                        throw new IOException(plan.DisplayName + " changed during patching.");
                     byte[] output = plan.OutputBytes;
                     bool delete = output == null;
                     string expectedHash = plan.OutputHash;
@@ -153,7 +189,9 @@ namespace RaidRescue
                 }
                 UpdateSharedAtlasState(gamePath, backupRoot,
                     atlasBaseline, iconCatalog);
-                if (enabled)
+                if (upgrade)
+                    SaveUpgradeReceipt(modKey, definitionVersion, plans, build, result);
+                else if (enabled)
                     SaveInstallReceipt(modKey, definitionVersion,
                         plans, result, build);
                 else
@@ -167,10 +205,8 @@ namespace RaidRescue
                 for (int index = changed.Count - 1; index >= 0; index--)
                 {
                     AtomicCustomPartFilePlan plan = changed[index];
-                    if (plan.SourceExists)
-                        WriteAtomic(plan.Path, plan.SourceBytes,
-                            modKey + "-rollback");
-                    else if (File.Exists(plan.Path)) File.Delete(plan.Path);
+                    RestoreSnapshot(plan.Path, plan.SourceExists, plan.SourceBytes,
+                        modKey + "-rollback");
                 }
                 foreach (AtomicCustomPartFilePlan plan in changed)
                     Verify(plan.Path, !plan.SourceExists,
@@ -194,6 +230,46 @@ namespace RaidRescue
             result.FilesPatched = changed.Count;
         }
 
+        // Upgrade targets share the install transaction and rollback. Keep
+        // the original pre-mod baselines for all existing registrations.
+        private static void SaveUpgradeReceipt(
+            string modKey, string version, IList<AtomicCustomPartFilePlan> plans,
+            SteamBuildInfo build, GamePatchResult result)
+        {
+            // Load a second copy so rollback always has the untouched receipt.
+            AdaptivePatchReceipt receipt = AdaptivePatchSupport.LoadReceipt(modKey);
+            if (receipt == null || receipt.Files == null)
+                throw new IOException("The installation receipt is no longer available.");
+            foreach (AtomicCustomPartFilePlan plan in plans)
+            {
+                AdaptivePatchReceiptFile entry = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
+                if (plan.OutputBytes == null)
+                {
+                    if (entry != null) receipt.Files.Remove(entry);
+                    continue;
+                }
+                if (entry == null)
+                {
+                    if (plan.IsAtlas) continue; // shared baseline has its own receipt
+                    if (!plan.ReceiptSourceMissing)
+                        throw new InvalidDataException(plan.DisplayName + " is missing from the original receipt.");
+                    entry = new AdaptivePatchReceiptFile {
+                        RelativePath = plan.RelativePath, SourceHash = "MISSING",
+                        BackupPath = "", Newline = "PRESERVED"
+                    };
+                    receipt.Files.Add(entry);
+                }
+                entry.OutputHash = plan.OutputHash;
+            }
+            // Steam may already have removed part of a retired model. Its
+            // missing files have no write plan, but must leave the receipt too.
+            receipt.Files.RemoveAll(file => CustomPartModels.IsRetiredModel(modKey, file.RelativePath));
+            receipt.SteamBuildId = build.BuildId;
+            receipt.GameVersion = result.GameVersion;
+            receipt.DefinitionVersion = version;
+            AdaptivePatchSupport.SaveReceipt(modKey, receipt);
+        }
+
         private static void SaveInstallReceipt(
             string modKey, string definitionVersion,
             IList<AtomicCustomPartFilePlan> plans,
@@ -210,19 +286,22 @@ namespace RaidRescue
             };
             foreach (AtomicCustomPartFilePlan plan in plans)
             {
+                if (plan.OutputBytes == null) continue;
                 string basePath = "";
+                string baseHash = plan.UninstallBytes == null ? plan.SourceHash :
+                    AdaptivePatchSupport.Sha256(plan.UninstallBytes);
                 if (plan.SourceExists && !plan.ReceiptSourceMissing)
                     basePath = plan.IsAtlas
                         ? plan.BackupFile
-                        : AdaptivePatchSupport.CaptureBaseBackup(
+                        : AdaptivePatchSupport.CaptureCleanBase(
                             modKey, plan.RelativePath, plan.BackupFile,
-                            plan.SourceHash);
+                            baseHash, plan.UninstallBytes);
                 receipt.Files.Add(new AdaptivePatchReceiptFile
                 {
                     RelativePath = plan.RelativePath,
                     SourceHash = plan.ReceiptSourceMissing
                         ? "MISSING" : plan.SourceExists
-                        ? plan.SourceHash : "MISSING",
+                        ? baseHash : "MISSING",
                     OutputHash = plan.OutputHash,
                     BackupPath = plan.ReceiptSourceMissing ? "" : basePath,
                     Newline = "PRESERVED",
@@ -298,6 +377,7 @@ namespace RaidRescue
                 ScrapLabIconAtlasCoordinator.LoadReceipt(legacyMirror);
             byte[] baseline = ReadVerifiedBaseline(
                 activeBaseline, receipt);
+            bool needsBaseline = baseline == null;
             if (baseline == null && receipt != null)
                 baseline = ReadVerifiedBaseline(
                     receipt.BaselinePath, receipt);
@@ -317,8 +397,9 @@ namespace RaidRescue
                         "The shared ScrapLab icon baseline could not be reconstructed safely.");
             }
 
-            WriteAtomic(activeBaseline, baseline,
-                "shared-atlas-active-baseline");
+            if (needsBaseline)
+                WriteAtomic(activeBaseline, baseline,
+                    "shared-atlas-active-baseline");
             ScrapLabIconAtlasCoordinator.CatalogPlan live =
                 ScrapLabIconAtlasCoordinator.EnsureCatalog(
                     xml.NormalizedText, atlas, catalog);
@@ -328,9 +409,7 @@ namespace RaidRescue
                     ScrapLabIconAtlasCoordinator.CreateReceipt(
                         xml.NormalizedText, atlas, baseline,
                         activeBaseline, xml.OriginalHash, catalog);
-                WriteAtomic(statePath,
-                    ScrapLabIconAtlasCoordinator.SerializeReceipt(rebuilt),
-                    "shared-atlas-active-receipt");
+                WriteSharedReceiptIfChanged(statePath, rebuilt);
             }
             TryDelete(legacyMirror);
             TryDelete(legacyBaseline);
@@ -381,12 +460,32 @@ namespace RaidRescue
                 ScrapLabIconAtlasCoordinator.CreateReceipt(
                     xml.NormalizedText, atlas, baseline, baselinePath,
                     xml.OriginalHash, catalog);
-            byte[] json = ScrapLabIconAtlasCoordinator.SerializeReceipt(
-                receipt);
-            WriteAtomic(statePath, json, "atlas-receipt");
+            WriteSharedReceiptIfChanged(statePath, receipt);
             TryDelete(legacyMirror);
             TryDelete(legacyBaseline);
             TryDeleteEmptyDirectory(legacyDirectory);
+        }
+
+        private static void WriteSharedReceiptIfChanged(string path,
+            ScrapLabIconAtlasCoordinator.SharedAtlasReceipt next)
+        {
+            // Preparing an existing pack before a model-only update must
+            // not modify its record. Compare every field except wall time.
+            ScrapLabIconAtlasCoordinator.SharedAtlasReceipt previous =
+                ScrapLabIconAtlasCoordinator.LoadReceipt(path);
+            if (previous != null)
+            {
+                string timestamp = next.UpdatedUtc;
+                next.UpdatedUtc = previous.UpdatedUtc;
+                if (String.Equals(AdaptivePatchSupport.Sha256(
+                        ScrapLabIconAtlasCoordinator.SerializeReceipt(previous)),
+                    AdaptivePatchSupport.Sha256(
+                        ScrapLabIconAtlasCoordinator.SerializeReceipt(next)),
+                    StringComparison.OrdinalIgnoreCase)) return;
+                next.UpdatedUtc = timestamp;
+            }
+            WriteAtomic(path, ScrapLabIconAtlasCoordinator.SerializeReceipt(next),
+                "atlas-receipt");
         }
 
         private static byte[] ReadVerifiedBaseline(
@@ -473,9 +572,15 @@ namespace RaidRescue
             string path, bool existed, byte[] bytes, string operation)
         {
             if (existed)
+            {
+                // A failed replacement may have left the locked file intact.
+                // Replacing it again would abort rollback of earlier writes.
+                if (File.Exists(path) && String.Equals(AdaptivePatchSupport.Sha256(path),
+                    AdaptivePatchSupport.Sha256(bytes), StringComparison.OrdinalIgnoreCase))
+                    return;
                 WriteAtomic(path, bytes, operation);
-            else
-                TryDelete(path);
+            }
+            else if (File.Exists(path)) File.Delete(path);
         }
     }
 }

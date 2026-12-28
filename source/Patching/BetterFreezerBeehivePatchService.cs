@@ -154,6 +154,7 @@ namespace RaidRescue
 
         internal static string PatchFreezerText(string text)
         {
+            bool namespaced = text.Contains("ITEMS.obj_consumable_water");
             string transformed = ReplaceUnique(
                 text, OriginalFreezerClass, PatchedFreezerClass,
                 "Freezer connection declaration");
@@ -164,15 +165,18 @@ namespace RaidRescue
                 transformed, OriginalFreezerContainer, PatchedFreezerContainer,
                 "Freezer new-machine input container");
             transformed = ReplaceUnique(
-                transformed, OriginalFreezerClientData,
-                PatchedFreezerClientData,
+                transformed, FreezerWaterText(OriginalFreezerActive, namespaced),
+                PatchedFreezerActive, "Freezer water-source expression");
+            transformed = ReplaceUnique(transformed, FreezerClientDataHeader,
+                FreezerWaterText(FreezerWaterHelpers, namespaced) + FreezerClientDataHeader,
                 "Freezer water-source helpers");
             transformed = ReplaceUnique(
-                transformed, OriginalFreezerCanProduce,
+                transformed, FreezerWaterText(OriginalFreezerCanProduce, namespaced),
                 PatchedFreezerCanProduce,
                 "Freezer production guard");
             transformed = ReplaceUnique(
-                transformed, OriginalFreezerSpend, PatchedFreezerSpend,
+                transformed, FreezerWaterText(OriginalFreezerSpend, namespaced),
+                FreezerWaterText(PatchedFreezerSpend, namespaced),
                 "Freezer water transaction");
             return ReplaceUnique(
                 transformed, OriginalFreezerReceiveUpdate,
@@ -182,21 +186,26 @@ namespace RaidRescue
 
         internal static string UnpatchFreezerText(string text)
         {
+            bool namespaced = text.Contains("ITEMS.obj_consumable_water");
             string transformed = ReplaceUnique(
                 text, PatchedFreezerReceiveUpdate,
                 OriginalFreezerReceiveUpdate,
                 "Freezer connection-count callback");
             transformed = ReplaceUnique(
-                transformed, PatchedFreezerSpend, OriginalFreezerSpend,
+                transformed, FreezerWaterText(PatchedFreezerSpend, namespaced),
+                FreezerWaterText(OriginalFreezerSpend, namespaced),
                 "Freezer water transaction");
             transformed = ReplaceUnique(
                 transformed, PatchedFreezerCanProduce,
-                OriginalFreezerCanProduce,
+                FreezerWaterText(OriginalFreezerCanProduce, namespaced),
                 "Freezer production guard");
             transformed = ReplaceUnique(
-                transformed, PatchedFreezerClientData,
-                OriginalFreezerClientData,
+                transformed, FreezerWaterText(FreezerWaterHelpers, namespaced) + FreezerClientDataHeader,
+                FreezerClientDataHeader,
                 "Freezer water-source helpers");
+            transformed = ReplaceUnique(transformed, PatchedFreezerActive,
+                FreezerWaterText(OriginalFreezerActive, namespaced),
+                "Freezer water-source expression");
             transformed = ReplaceUnique(
                 transformed, PatchedFreezerContainer,
                 OriginalFreezerContainer,
@@ -223,6 +232,24 @@ namespace RaidRescue
                 transformed, OriginalBeehiveContainer,
                 PatchedBeehiveContainer,
                 "Beehive new-machine input container");
+        }
+
+        private const string FreezerClientDataHeader =
+            "function Freezer.sv_setClientData( self )";
+        private const string OriginalFreezerActive =
+            "active = self.sv.container:canSpend( obj_consumable_water, NumConsumed )";
+        private const string PatchedFreezerActive =
+            "active = self:sv_getWaterSource() ~= nil";
+        private static readonly string FreezerWaterHelpers =
+            PatchedFreezerClientData.Substring(0,
+                PatchedFreezerClientData.IndexOf(FreezerClientDataHeader,
+                    StringComparison.Ordinal));
+
+        private static string FreezerWaterText(string snippet, bool namespaced)
+        {
+            // Adapt only our protected snippets, never the surrounding game code.
+            return namespaced ? snippet.Replace("obj_consumable_water",
+                "ITEMS.obj_consumable_water") : snippet;
         }
 
         internal static string UnpatchBeehiveText(string text)

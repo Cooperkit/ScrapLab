@@ -1,0 +1,20 @@
+# Embedded resources have byte-exact installation and upgrade receipts.
+# Keep Windows checkouts consistent with the source package.
+source/Patching/Parts/** text=auto eol=lf
+source/Patching/Scripts/** text=auto eol=lf
+source/Patching/Parts/**/*.fbx binary
+source/Patching/Parts/**/*.tga binary
+source/Patching/Parts/**/*.png binary
+modeling/scenes/*.blend binary
+modeling/preview/*.png binary
+
+# The bundle copies web files verbatim. Keep the exact bytes reviewers tested,
+# including mixed endings, on both Windows checkouts and source archives.
+source/WorldMap/Web/** -text
+source/WorldMap/Game/*.lua text eol=lf
+source/WorldMap/Renderer/** text=auto eol=lf
+source/ToolForge/Web/vendor/** text=auto eol=lf
+source/ToolForge/Vendor/WebView2/*.txt text eol=lf
+docs/PORTABLE-README.txt text eol=lf
+source/**/*.cs text eol=lf
+source/**/*.manifest text eol=lf

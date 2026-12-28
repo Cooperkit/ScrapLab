@@ -38,7 +38,7 @@ import {
 	VectorKeyframeTrack,
 	SRGBColorSpace,
 	ShapeUtils
-} from 'three';
+} from '../../three.module.min.js';
 
 import { getElementsByTagName, parseFloats } from './ColladaParser.js';
 
@@ -47,12 +47,13 @@ import { getElementsByTagName, parseFloats } from './ColladaParser.js';
  */
 class ColladaComposer {
 
-	constructor( library, collada, textureLoader, tgaLoader ) {
+	constructor( library, collada, textureLoader, tgaLoader, loadTextures = true ) {
 
 		this.library = library;
 		this.collada = collada;
 		this.textureLoader = textureLoader;
 		this.tgaLoader = tgaLoader;
+		this.loadTextures = loadTextures;
 
 		this.tempColor = new Color();
 		this.animations = [];
@@ -1187,6 +1188,8 @@ class ColladaComposer {
 		const self = this;
 
 		function getTexture( textureObject, colorSpace = null ) {
+
+			if ( self.loadTextures === false ) return null;
 
 			const sampler = effect.profile.samplers[ textureObject.id ];
 			let image = null;

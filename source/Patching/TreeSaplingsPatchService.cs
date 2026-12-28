@@ -10,8 +10,19 @@ namespace RaidRescue
 {
     internal static class TreeSaplingsPatchService
     {
+        internal static string RemoveSharedContribution(string relative, string text, string language)
+        {
+            if (relative == ShapesIndexRelative && text.Contains(ShapesSetPath)) return UnpatchShapes(text);
+            if (relative == ItemsRelative && text.Contains(ItemUuids[0])) return UnpatchItems(text);
+            if (relative == TradesRelative && text.Contains(ItemUuids[0])) return UnpatchTrades(text);
+            if (relative == TraderRelative && text.Contains("Tree Saplings trades.")) return UnpatchTrader(text);
+            if (language != null && text.Contains(ItemUuids[0]))
+                return UnpatchLanguage(text, LoadLocalization()[language]);
+            return text;
+        }
+
         private const string ModKey = "TreeSaplings";
-        private const string DefinitionVersion = "38";
+        private const string DefinitionVersion = "43";
         private const string LegacyV37ShapesHash = "8D3CBF49C49A34DF9B8958C519CAD4A6A401301C4FB4ADC355EED7DABBEE7650";
         private const string LegacyV37ToolsHash = "81EF0F86F896D1CFF21029DAC7787B1F9D87BB62DBBCD25AAE7B15E1F42AE9E2";
         private const string LegacyV37HarvestableSetHash = "C23B7B816B6AB4A4E426C239D45197A9DF035A53373E7A809D2E97A62BC8A8A0";
@@ -152,7 +163,7 @@ namespace RaidRescue
         }
         private sealed class OwnedAsset
         {
-            public string RelativePath, DisplayName, Path, ResourceName;
+            public string RelativePath, DisplayName, Path, ResourceName, CurrentHash;
             public byte[] Bytes;
             public bool Missing, Exact, LegacyExact, AdditiveAsset;
         }
@@ -181,6 +192,7 @@ namespace RaidRescue
             {
                 SteamBuildInfo build = ReadBuild(gamePath, result);
                 ProbeState state = Probe(gamePath);
+                if (CanRepair(state, build)) return SteamUpdateRepair.Available(result, build);
                 result.Success = true;
                 if (state.AllInstalled)
                 {
@@ -191,7 +203,7 @@ namespace RaidRescue
                             state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "A verified Tree Saplings Pine-family update is ready."
+                            ? "Update all four sapling icons and placeable items to nursery bags. Planting previews and growing saplings stay rooted in soil."
                             : "Tree Saplings items, growth scripts, trades, drops, languages, and icons are intact.");
                 }
                 else if (state.AllClean)
@@ -199,7 +211,7 @@ namespace RaidRescue
                     string reason; bool canApply = CanApplyClean(state, build, out reason);
                     if (AdaptivePatchSupport.HasReceiptOrSupersededState(ModKey) && canApply)
                         AdaptivePatchSupport.FillResult(result, build, "REINSTALL REQUIRED - SAPLINGS AT RISK", true, true,
-                            "Steam removed Tree Saplings registrations. Reinstall before loading worlds that contain sapling items or planted pots.");
+                            "Steam removed Tree Saplings registrations. Reinstall before loading worlds that contain sapling items or planted saplings.");
                     else
                         AdaptivePatchSupport.FillResult(result, build,
                             state.AllKnownClean ? PatchCompatibilityState.KnownClean : canApply ? PatchCompatibilityState.CompatibleUpdate : PatchCompatibilityState.OtherModification,
@@ -242,9 +254,9 @@ namespace RaidRescue
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(gamePath, backupRoot, state.IconCatalog);
                     ApplyDefinitionUpdate(state, BuildDefinitionUpdatePlans(state), result, gamePath, backupRoot, build);
                     result.Success = true; result.Installed = true; result.NeedsUpdate = false;
-                    result.Changes.Add("Updated Tree Saplings with a separate Pine Sapling, exact spruce-crown drops, a matching Hideout trade, and a shared-atlas icon.");
+                    result.Changes.Add("All four saplings now use nursery bags in inventory, in hand and when placed as items. Planting shows roots and soil.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Tree Saplings definition 38 was installed and verified.");
+                        !state.AllKnownClean, true, "Tree Saplings models and scripts were installed and verified.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -257,7 +269,12 @@ namespace RaidRescue
                 }
                 if (!enabled && state.AllClean)
                 {
-                    CleanupOwnedFiles(state); AdaptivePatchSupport.DeleteReceipt(ModKey); AdaptivePatchSupport.DeleteBuildActivation(ModKey);
+                    CustomPartModels.CleanOrphans(gamePath, ModKey, result);
+                    foreach (OwnedAsset owned in state.Owned)
+                        if (owned.Exact || owned.LegacyExact)
+                            CustomPartModels.DeleteVerifiedOrphan(owned.Path, owned.CurrentHash, result);
+                    AdaptivePatchSupport.DeleteReceipt(ModKey);
+                    AdaptivePatchSupport.DeleteBuildActivation(ModKey);
                     result.Success = true; result.Installed = false; result.AlreadyPatched = true;
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.KnownClean, !state.AllKnownClean, true, "Tree Saplings is already removed.");
                     return result;
@@ -265,9 +282,11 @@ namespace RaidRescue
                 bool retired = false;
                 if (enabled)
                 {
-                    if (!state.AllClean) throw new InvalidOperationException("Tree Saplings cannot be installed because its protected state is partial or conflicting.");
-                    string reason; if (!CanApplyClean(state, build, out reason)) throw new InvalidOperationException("Tree Saplings cannot be installed: " + reason);
-                    retired = AdaptivePatchSupport.RetireVerifiedSupersededReceipt(ModKey, "Steam Verify removed Tree Saplings registrations while leaving its old receipt behind.");
+                    bool repair = CanRepair(state, build);
+                    if (repair) state.OrphanedOwnedAssets = true;
+                    if (!repair && !state.AllClean) throw new InvalidOperationException("Tree Saplings cannot be installed because its protected state is partial or conflicting.");
+                    string reason; if (!repair && !CanApplyClean(state, build, out reason)) throw new InvalidOperationException("Tree Saplings cannot be installed: " + reason);
+                    retired = !repair && AdaptivePatchSupport.RetireVerifiedSupersededReceipt(ModKey, "Steam Verify removed Tree Saplings registrations while leaving its old receipt behind.");
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(gamePath, backupRoot, state.IconCatalog);
                 }
                 else
@@ -331,48 +350,32 @@ namespace RaidRescue
             TextState xml = FindText(s, IconXmlRelative);
             s.AtlasPath = Path.Combine(gamePath, IconPngRelative); if (!File.Exists(s.AtlasPath)) throw new FileNotFoundException("IconMapSurvival.png was not found.", s.AtlasPath);
             s.AtlasBytes = File.ReadAllBytes(s.AtlasPath); s.AtlasHash = AdaptivePatchSupport.Sha256(s.AtlasBytes); s.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
-            s.AtlasInstalled = true; s.AtlasClean = true;
+            // One verified pass over the shared atlas handles current and
+            // previous art. Unregistered preloaded pixels are a clean state.
+            s.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
+                xml.Document.NormalizedText, s.AtlasBytes, s.IconCatalog);
+            HashSet<string> registered = s.CatalogPlan.Registered;
+            s.AtlasClean = true;
+            s.AtlasInstalled = true;
             foreach (string uuid in ItemUuids)
             {
-                byte[] icon = ScrapLabIconAtlasCoordinator.FindCatalogIcon(s.IconCatalog, uuid).Bytes;
-                ScrapLabIconAtlasCoordinator.AtlasInfo info = ScrapLabIconAtlasCoordinator.Inspect(xml.Document.NormalizedText, s.AtlasBytes, icon, uuid);
-                s.AtlasInstalled &= info.EntryPresent && info.IconPresent;
-                // Shared ScrapLab catalog tiles are intentionally preloaded by
-                // any custom-part mod. An absent XML registration is the clean
-                // state even when the managed tile is already present.
-                s.AtlasClean &= !info.EntryPresent;
+                s.AtlasClean &= !registered.Contains(uuid);
+                s.AtlasInstalled &= registered.Contains(uuid);
             }
-            bool legacyAtlas = true;
+            s.LegacyAtlasInstalled = !registered.Contains(ItemUuids[2]);
             foreach (string uuid in LegacyItemUuids)
-            {
-                byte[] icon = ScrapLabIconAtlasCoordinator.FindCatalogIcon(s.IconCatalog, uuid).Bytes;
-                ScrapLabIconAtlasCoordinator.AtlasInfo info = ScrapLabIconAtlasCoordinator.Inspect(xml.Document.NormalizedText, s.AtlasBytes, icon, uuid);
-                legacyAtlas &= info.EntryPresent && info.IconPresent;
-            }
-            int pineX, pineY;
-            s.LegacyAtlasInstalled = legacyAtlas && !ScrapLabIconAtlasCoordinator.TryGetEntry(xml.Document.NormalizedText, ItemUuids[2], out pineX, out pineY);
-            if (s.LegacyAtlasInstalled) s.AtlasInstalled = true;
-            try { s.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, s.AtlasBytes, s.IconCatalog); }
-            catch { if (!s.AtlasInstalled) s.AtlasClean = false; }
+                s.LegacyAtlasInstalled &= registered.Contains(uuid);
+            s.AtlasInstalled |= s.LegacyAtlasInstalled;
             ScrapLabIconAtlasCoordinator.SharedAtlasReceipt receipt = ScrapLabIconAtlasCoordinator.LoadReceipt(AdaptivePatchSupport.GetSharedStatePath("ScrapLab-Icon-Pack.json"));
             s.AtlasKnown = String.Equals(s.AtlasHash, "4288CAA081C8674E8D69640C717802C3883E1AA53181C6A9ABA86BBCFE7D9146", StringComparison.OrdinalIgnoreCase) || String.Equals(s.AtlasHash, "C33A5A5DE6E7B11B7F9319BA928383E5DDF02E78C35BBCF25CA789AEF627A4D5", StringComparison.OrdinalIgnoreCase) || ScrapLabIconAtlasCoordinator.IsTrustedReceipt(receipt, s.AtlasHash, s.IconCatalog);
             if (receipt != null && String.Equals(receipt.IconXmlHash, xml.Document.OriginalHash, StringComparison.OrdinalIgnoreCase)) xml.Known = true;
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeld.fbx"), "Tree Sapling held mesh", ResourcePrefix + "TreeSaplingHeld.fbx", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeld.dae"), "Tree Sapling skinned held mesh", ResourcePrefix + "TreeSaplingHeld.dae", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeld.rend"), "Tree Sapling held renderable", ResourcePrefix + "TreeSaplingHeld.rend");
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldFp.fbx"), "Tree Sapling first-person held mesh", ResourcePrefix + "TreeSaplingHeldFp.fbx", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldFp.dae"), "Tree Sapling first-person skinned mesh", ResourcePrefix + "TreeSaplingHeldFp.dae", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldFp.rend"), "Tree Sapling first-person renderable", ResourcePrefix + "TreeSaplingHeldFp.rend", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldTp.fbx"), "Tree Sapling third-person held mesh", ResourcePrefix + "TreeSaplingHeldTp.fbx", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldTp.dae"), "Tree Sapling third-person skinned mesh", ResourcePrefix + "TreeSaplingHeldTp.dae", true);
-            AddOwned(s, gamePath, Path.Combine("Survival", "Character", "Char_Tools", "ScrapLab", "TreeSaplings", "TreeSaplingHeldTp.rend"), "Tree Sapling third-person renderable", ResourcePrefix + "TreeSaplingHeldTp.rend", true);
             AddOwned(s, gamePath, Path.Combine("Survival", "Scripts", "ScrapLab", "Parts", "TreeSaplings", "TreeSaplingVisual.generated.lua"), "Tree Sapling held visual setup", ResourcePrefix + "TreeSaplingVisual.generated.lua", true);
             AddOwned(s, gamePath, Path.Combine("Survival", "Scripts", "ScrapLab", "Parts", "TreeSaplings", "TreeSaplingTool.lua"), "Tree Sapling placement tools", ResourcePrefix + "TreeSaplingTool.lua");
             AddOwned(s, gamePath, Path.Combine("Survival", "Scripts", "ScrapLab", "Parts", "TreeSaplings", "TreeSaplingHarvestable.lua"), "Tree Sapling growth script", ResourcePrefix + "TreeSaplingHarvestable.lua");
             AddOwned(s, gamePath, Path.Combine("Survival", "Objects", "Database", "ShapeSets", "ScrapLab", "Parts", "TreeSaplings.shapeset"), "Tree Saplings shape set", ResourcePrefix + "TreeSaplings.shapeset");
             AddOwned(s, gamePath, Path.Combine("Survival", "Tools", "ToolSets", "ScrapLab", "TreeSaplings.tools.json"), "Tree Saplings tool set", ResourcePrefix + "TreeSaplings.tools.json");
             AddOwned(s, gamePath, Path.Combine("Survival", "Harvestables", "Database", "HarvestableSets", "ScrapLab", "TreeSaplings.harvestableset"), "Tree Saplings harvestable set", ResourcePrefix + "TreeSaplings.harvestableset");
-            AddOwned(s, gamePath, Path.Combine("Survival", "Harvestables", "Collision", "ScrapLab", "TreeSaplings", "TreeSaplingPotCollision.obj"), "Tree Sapling pot interaction collision", ResourcePrefix + "TreeSaplingPotCollision.obj", true);
+            AddOwned(s, gamePath, Path.Combine("Survival", "Harvestables", "Collision", "ScrapLab", "TreeSaplings", "TreeSaplingPotCollision.obj"), "Tree Sapling interaction collision", ResourcePrefix + "TreeSaplingPotCollision.obj", true);
             s.OwnedClean = true;
             bool coreInstalled = true;
             bool addedAssetsInstalled = true;
@@ -413,6 +416,9 @@ namespace RaidRescue
             foreach (TextState text in s.Texts) { if (text.IsIconXml) { textsClean &= s.AtlasClean; textsInstalled &= s.AtlasInstalled; } else { textsClean &= text.Clean; textsInstalled &= text.Installed; } known &= text.Known; }
             s.OrphanedOwnedAssets = textsClean && s.OwnedInstalled;
             s.AllClean = textsClean && (s.OwnedClean || s.OwnedInstalled);
+            bool modelUpdate = CustomPartModels.NeedsUpdate(gamePath, ModKey);
+            s.DefinitionUpdateAvailable |= s.OwnedInstalled &&
+                (modelUpdate || (s.AtlasInstalled && s.CatalogPlan.IconUpdates.Contains(ModKey)));
             s.AllInstalled = textsInstalled && s.OwnedInstalled && s.AtlasInstalled;
             s.AllKnownClean = known;
             return s;
@@ -431,6 +437,22 @@ namespace RaidRescue
             return s;
         }
 
+        private static bool CanRepair(ProbeState state, SteamBuildInfo build)
+        {
+            if (state.AllClean || state.AllInstalled || !state.OwnedInstalled ||
+                !state.AtlasKnown || (!state.AtlasClean && !state.AtlasInstalled)) return false;
+            SteamUpdateRepair repair = new SteamUpdateRepair(ModKey, build);
+            foreach (TextState text in state.Texts)
+            {
+                bool icon = String.Equals(text.RelativePath, IconXmlRelative,
+                    StringComparison.OrdinalIgnoreCase);
+                repair.Check(text.RelativePath, text.Document.OriginalHash,
+                    icon ? state.AtlasClean : text.Clean,
+                    icon ? state.AtlasInstalled : text.Installed);
+            }
+            return repair.Ready;
+        }
+
         private static bool CanApplyClean(ProbeState state, SteamBuildInfo build, out string reason)
         {
             if (state.AllKnownClean) { reason = "Verified Steam build 24529696 Tree Saplings targets."; return true; }
@@ -443,7 +465,23 @@ namespace RaidRescue
         {
             List<AtomicCustomPartFilePlan> plans = new List<AtomicCustomPartFilePlan>(); foreach (TextState t in state.Texts) if (!t.IsIconXml) AddTextPlan(plans, t, t.PatchedText);
             TextState xml = FindText(state, IconXmlRelative); ScrapLabIconAtlasCoordinator.CatalogPlan catalog = state.CatalogPlan ?? ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
-            string xmlOutput = xml.Document.NormalizedText; foreach (string uuid in ItemUuids) { ScrapLabIconAtlasCoordinator.IconPlacement p = catalog.Placements[uuid]; xmlOutput = PatchIconXml(xmlOutput, uuid, p.X, p.Y); }
+            string xmlOutput = xml.Document.NormalizedText;
+            if (state.AtlasInstalled)
+            {
+                xml.CleanText = xmlOutput;
+                foreach (string uuid in ItemUuids)
+                {
+                    int x, y;
+                    if (!ScrapLabIconAtlasCoordinator.TryGetEntry(xml.CleanText, uuid, out x, out y))
+                        throw new InvalidDataException("A Tree Saplings icon registration is missing.");
+                    xml.CleanText = UnpatchIconXml(xml.CleanText, uuid, x, y);
+                }
+            }
+            else foreach (string uuid in ItemUuids)
+            {
+                ScrapLabIconAtlasCoordinator.IconPlacement p = catalog.Placements[uuid];
+                xmlOutput = PatchIconXml(xmlOutput, uuid, p.X, p.Y);
+            }
             AddTextPlan(plans, xml, xmlOutput); if (catalog.AtlasChanged) AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath, state.AtlasBytes, catalog.AtlasBytes, true, false);
             foreach (OwnedAsset o in state.Owned) AddOwnedPlan(plans, o, o.Bytes, state.OrphanedOwnedAssets); return plans;
         }
@@ -517,6 +555,7 @@ namespace RaidRescue
             string path = Path.Combine(gamePath, relative);
             bool missing = !File.Exists(path);
             byte[] current = missing ? null : File.ReadAllBytes(path);
+            string currentHash = missing ? null : AdaptivePatchSupport.Sha256(current);
             bool exact = !missing &&
                 StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
                     relative, cleanBytes, current);
@@ -529,13 +568,16 @@ namespace RaidRescue
                 Bytes = bytes,
                 Missing = missing,
                 Exact = exact,
+                CurrentHash = currentHash,
                 AdditiveAsset = additiveAsset,
-                LegacyExact = !missing && !exact && IsLegacyOwnedHash(relative, AdaptivePatchSupport.Sha256(current))
+                LegacyExact = !missing && !exact && (CustomPartModels.IsPreviousShape(relative, current) ||
+                    IsLegacyOwnedHash(relative, currentHash))
             });
         }
 
-        private static bool IsLegacyOwnedHash(string relative, string hash)
+        internal static bool IsLegacyOwnedHash(string relative, string hash)
         {
+            if (CustomPartModels.IsPreviousFile(relative, hash)) return true;
             string file = Path.GetFileName(relative);
             if (String.Equals(file, "TreeSaplings.shapeset", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV37ShapesHash, StringComparison.OrdinalIgnoreCase);
@@ -693,12 +735,10 @@ namespace RaidRescue
                     ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
                 ScrapLabIconAtlasCoordinator.IconPlacement pinePlacement = catalog.Placements[ItemUuids[2]];
                 AddTextPlan(plans, xml, PatchIconXml(xml.Document.NormalizedText, ItemUuids[2], pinePlacement.X, pinePlacement.Y));
-                if (catalog.AtlasChanged)
-                    AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath,
-                        state.AtlasBytes, catalog.AtlasBytes, true, false);
             }
-            if (plans.Count == 0)
-                throw new InvalidOperationException("No verified Tree Saplings definition targets were found.");
+            if (state.CatalogPlan.AtlasChanged)
+                AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath,
+                    state.AtlasBytes, state.CatalogPlan.AtlasBytes, true, false);
             return plans;
         }
 
@@ -717,112 +757,24 @@ namespace RaidRescue
                         throw new InvalidOperationException(plan.DisplayName + " has an unexpected existing install receipt.");
                 }
                 else if (IsOwnedTarget(state, plan.RelativePath) &&
-                    (file == null || !String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase)))
+                    (file == null || !String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase)) &&
+                    !StackSizeModifierPatchService.IsTrustedInstalledShape(plan.RelativePath, plan.SourceHash, build))
                     throw new InvalidOperationException(plan.DisplayName + " no longer matches its verified install receipt.");
             }
 
-            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string backupPath = Path.Combine(backupRoot, "Update-" + ModKey + "-" + stamp);
-            Directory.CreateDirectory(backupPath);
-            result.BackupPath = backupPath;
-            List<AdaptivePatchReceiptFile> manifest = new List<AdaptivePatchReceiptFile>();
-            foreach (AtomicCustomPartFilePlan plan in plans)
-            {
-                if (plan.SourceExists)
-                {
-                    string backup = Path.Combine(backupPath, plan.RelativePath);
-                    Directory.CreateDirectory(Path.GetDirectoryName(backup));
-                    File.WriteAllBytes(backup, plan.SourceBytes);
-                    if (!String.Equals(AdaptivePatchSupport.Sha256(backup), plan.SourceHash, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException(plan.DisplayName + " update backup failed checksum verification.");
-                }
-                manifest.Add(new AdaptivePatchReceiptFile
-                {
-                    RelativePath = plan.RelativePath,
-                    SourceHash = plan.SourceHash,
-                    OutputHash = plan.OutputHash,
-                    Newline = "PRESERVED",
-                    HasBom = false
-                });
-            }
-            AdaptivePatchSupport.WriteBackupManifest(backupPath, "Tree Saplings",
-                "Gameplay Definition Update", gamePath, build, DefinitionVersion, manifest);
-
-            List<AtomicCustomPartFilePlan> changed = new List<AtomicCustomPartFilePlan>();
-            try
-            {
-                foreach (AtomicCustomPartFilePlan plan in plans)
-                {
-                    WriteDefinitionOutput(plan, ModKey + "-definition-update");
-                    changed.Add(plan);
-                    if (!File.Exists(plan.Path) || !String.Equals(AdaptivePatchSupport.Sha256(plan.Path), plan.OutputHash, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException(plan.DisplayName + " failed final update verification.");
-                }
-                foreach (AtomicCustomPartFilePlan plan in plans)
-                {
-                    AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
-                    if (file == null && !IsOwnedTarget(state, plan.RelativePath)) continue;
-                    if (file == null)
-                    {
-                        file = new AdaptivePatchReceiptFile
-                        {
-                            RelativePath = plan.RelativePath,
-                            SourceHash = "MISSING",
-                            BackupPath = "",
-                            Newline = "PRESERVED",
-                            HasBom = false
-                        };
-                        receipt.Files.Add(file);
-                    }
-                    file.OutputHash = plan.OutputHash;
-                }
-                receipt.DefinitionVersion = DefinitionVersion;
-                AdaptivePatchSupport.SaveReceipt(ModKey, receipt);
-            }
-            catch
-            {
-                for (int index = changed.Count - 1; index >= 0; index--)
-                {
-                    AtomicCustomPartFilePlan plan = changed[index];
-                    if (plan.SourceExists)
-                        AdaptivePatchSupport.ReplaceFile(plan.Path, plan.SourceBytes, ModKey + "-definition-update-rollback");
-                    else if (File.Exists(plan.Path)) File.Delete(plan.Path);
-                }
-                foreach (AtomicCustomPartFilePlan plan in changed)
-                {
-                    bool restored = plan.SourceExists
-                        ? File.Exists(plan.Path) && String.Equals(AdaptivePatchSupport.Sha256(plan.Path), plan.SourceHash, StringComparison.OrdinalIgnoreCase)
-                        : !File.Exists(plan.Path);
-                    if (!restored)
-                        throw new IOException("Tree Saplings update rollback could not restore " + plan.DisplayName + ".");
-                }
-                throw;
-            }
-            result.FilesPatched = plans.Count;
+            AtomicCustomPartPatchSupport.Upgrade(ModKey, "Tree Saplings", DefinitionVersion,
+                plans, result, gamePath, backupRoot, build, state.IconCatalog);
         }
+
         private static bool IsOwnedTarget(ProbeState state, string relative)
         {
             foreach (OwnedAsset owned in state.Owned)
                 if (String.Equals(owned.RelativePath, relative, StringComparison.OrdinalIgnoreCase)) return true;
             return false;
         }
-        private static void WriteDefinitionOutput(AtomicCustomPartFilePlan plan, string operation)
-        {
-            if (plan.SourceExists)
-            {
-                AdaptivePatchSupport.ReplaceFile(plan.Path, plan.OutputBytes, operation);
-                return;
-            }
-            Directory.CreateDirectory(Path.GetDirectoryName(plan.Path));
-            string temporary = plan.Path + ".scraplab-" + operation + "-" + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllBytes(temporary, plan.OutputBytes);
-                File.Move(temporary, plan.Path);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        private static void AddTextPlan(List<AtomicCustomPartFilePlan> p, TextState s, string output) { if (output == null) throw new InvalidDataException(s.DisplayName + " has no verified output."); AddBinaryPlan(p, s.RelativePath, s.DisplayName, s.Path, s.Document.OriginalBytes, s.Document.Render(output), false, false);
+            if (s.CleanText != null) p[p.Count - 1].UninstallBytes = s.Document.Render(s.CleanText);
         }
-        private static void AddTextPlan(List<AtomicCustomPartFilePlan> p, TextState s, string output) { if (output == null) throw new InvalidDataException(s.DisplayName + " has no verified output."); AddBinaryPlan(p, s.RelativePath, s.DisplayName, s.Path, s.Document.OriginalBytes, s.Document.Render(output), false, false); }
         private static void AddOwnedPlan(List<AtomicCustomPartFilePlan> p, OwnedAsset o, byte[] output, bool restoreAsMissing) { byte[] source = File.Exists(o.Path) ? File.ReadAllBytes(o.Path) : null; AtomicCustomPartFilePlan plan = AddBinaryPlan(p, o.RelativePath, o.DisplayName, o.Path, source, output, false, output == null); plan.ReceiptSourceMissing = restoreAsMissing; }
         private static AtomicCustomPartFilePlan AddBinaryPlan(List<AtomicCustomPartFilePlan> p, string relative, string display, string path, byte[] source, byte[] output, bool atlas, bool forceDelete) { AtomicCustomPartFilePlan plan = new AtomicCustomPartFilePlan { RelativePath = relative, DisplayName = display, Path = path, SourceExists = source != null, SourceBytes = source, OutputBytes = output, SourceHash = source == null ? "MISSING" : AdaptivePatchSupport.Sha256(source), OutputHash = output == null ? "MISSING" : AdaptivePatchSupport.Sha256(output), IsAtlas = atlas, ForceDeleteOnRemove = forceDelete }; p.Add(plan); return plan; }
         private static Dictionary<string, List<LocalizedEntry>> LoadLocalization() { Dictionary<string, List<LocalizedEntry>> result = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Deserialize<Dictionary<string, List<LocalizedEntry>>>(Encoding.UTF8.GetString(GetResource(ResourcePrefix + "TreeSaplings.localization.json"))); if (result == null || result.Count != 11) throw new InvalidDataException("The embedded Tree Saplings localization catalog is incomplete."); foreach (List<LocalizedEntry> e in result.Values) if (e == null || e.Count != 4) throw new InvalidDataException("Every Tree Saplings language needs four entries."); return result; }
@@ -870,7 +822,6 @@ namespace RaidRescue
             catch (InvalidDataException) { return false; }
         }
         private static SteamBuildInfo ReadBuild(string gamePath, GamePatchResult result) { string exe = Path.Combine(gamePath, "Release", "ScrapMechanic.exe"); if (!File.Exists(exe)) throw new FileNotFoundException("ScrapMechanic.exe was not found.", exe); result.GameVersion = FileVersionInfo.GetVersionInfo(exe).FileVersion; return AdaptivePatchSupport.GetSteamBuild(gamePath, result.GameVersion); }
-        private static void CleanupOwnedFiles(ProbeState s) { foreach (OwnedAsset o in s.Owned) if (File.Exists(o.Path) && BytesEqual(File.ReadAllBytes(o.Path), o.Bytes)) File.Delete(o.Path); }
         private static string InsertAfterUnique(string t, string a, string b) { RequireCount(t, a, 1); return t.Replace(a, a + b); }
         private static string InsertBeforeUnique(string t, string a, string b) { RequireCount(t, a, 1); return t.Replace(a, b + a); }
         private static string ReplaceUnique(string t, string a, string b) { RequireCount(t, a, 1); return t.Replace(a, b); }

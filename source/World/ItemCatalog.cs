@@ -554,6 +554,41 @@ namespace RaidRescue
                 first >= 0 && second >= 0;
         }
 
+        // Several marker variants often occupy the same large sprite sheet.
+        // Reuse a decode within one request. Only the usual small PNGs survive.
+        internal static void PrimeIcons(IEnumerable<string> uuids)
+        {
+            EnsureLoaded();
+            lock (Sync)
+            {
+                var sheets = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (string id in uuids)
+                {
+                    ItemCatalogEntry entry;
+                    ItemIconLocation location;
+                    if (String.IsNullOrEmpty(id) || !Items.TryGetValue(id, out entry) ||
+                        entry.IconDataUrl != null || !Icons.TryGetValue(id, out location)) continue;
+                    List<string> group;
+                    if (!sheets.TryGetValue(location.AtlasPath, out group))
+                        sheets.Add(location.AtlasPath, group = new List<string>());
+                    group.Add(id);
+                }
+                foreach (var pair in sheets)
+                {
+                    try
+                    {
+                        using (Image atlas = Image.FromFile(pair.Key))
+                            foreach (string id in pair.Value)
+                                Items[id].IconDataUrl = CropIcon(atlas, Icons[id]);
+                    }
+                    catch
+                    {
+                        // Unresolved entries retain the ordinary per-item fallback.
+                    }
+                }
+            }
+        }
+
         private static string ReadIcon(string uuid)
         {
             ItemIconLocation location;
@@ -564,30 +599,40 @@ namespace RaidRescue
             try
             {
                 using (Image atlas = Image.FromFile(location.AtlasPath))
-                {
-                    if (location.X + location.Width > atlas.Width ||
-                        location.Y + location.Height > atlas.Height)
-                        return String.Empty;
+                    return CropIcon(atlas, location);
+            }
+            catch
+            {
+                return String.Empty;
+            }
+        }
 
-                    using (Bitmap icon = new Bitmap(
-                        location.Width, location.Height,
-                        PixelFormat.Format32bppArgb))
-                    using (Graphics graphics = Graphics.FromImage(icon))
-                    using (MemoryStream output = new MemoryStream())
-                    {
-                        graphics.Clear(Color.Transparent);
-                        graphics.DrawImage(
-                            atlas,
-                            new Rectangle(
-                                0, 0, location.Width, location.Height),
-                            new Rectangle(
-                                location.X, location.Y,
-                                location.Width, location.Height),
-                            GraphicsUnit.Pixel);
-                        icon.Save(output, ImageFormat.Png);
-                        return "data:image/png;base64," +
-                            Convert.ToBase64String(output.ToArray());
-                    }
+        private static string CropIcon(Image atlas, ItemIconLocation location)
+        {
+            try
+            {
+                if (location.X + location.Width > atlas.Width ||
+                    location.Y + location.Height > atlas.Height)
+                    return String.Empty;
+
+                using (Bitmap icon = new Bitmap(
+                    location.Width, location.Height,
+                    PixelFormat.Format32bppArgb))
+                using (Graphics graphics = Graphics.FromImage(icon))
+                using (MemoryStream output = new MemoryStream())
+                {
+                    graphics.Clear(Color.Transparent);
+                    graphics.DrawImage(
+                        atlas,
+                        new Rectangle(
+                            0, 0, location.Width, location.Height),
+                        new Rectangle(
+                            location.X, location.Y,
+                            location.Width, location.Height),
+                        GraphicsUnit.Pixel);
+                    icon.Save(output, ImageFormat.Png);
+                    return "data:image/png;base64," +
+                        Convert.ToBase64String(output.ToArray());
                 }
             }
             catch

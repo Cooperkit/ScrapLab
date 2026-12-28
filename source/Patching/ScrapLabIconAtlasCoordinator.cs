@@ -15,7 +15,7 @@ namespace RaidRescue
         internal const int CellSize = 96;
         internal const int CurrentBuildX = 3936;
         internal const int CurrentBuildY = 3936;
-        internal const string CatalogVersion = "4";
+        internal const string CatalogVersion = "7";
 
         internal sealed class IconAsset
         {
@@ -54,7 +54,13 @@ namespace RaidRescue
         {
             public byte[] AtlasBytes;
             public bool AtlasChanged;
+            // Any successful transaction refreshes the complete shared image.
+            // Only offer an icon update to the owners of stale registered cells.
+            public HashSet<string> IconUpdates;
             public Dictionary<string, IconPlacement> Placements;
+            // Includes only registered UUIDs with verified current or former
+            // pixels. Placements also includes the preloaded, inactive cells.
+            public HashSet<string> Registered;
         }
 
         internal sealed class AtlasInfo
@@ -86,7 +92,8 @@ namespace RaidRescue
                         "RaidRescue.Parts.RaidDetector.RaidDetectorIcon.png",
                     LegacyResourceNames = new string[]
                     {
-                        "RaidRescue.Parts.RaidDetector.RaidDetectorIconLegacyOpaque.png"
+                        "RaidRescue.Parts.RaidDetector.RaidDetectorIconLegacyOpaque.png",
+                        "RaidRescue.Parts.Previous.RaidDetectorIcon.png"
                     }
                 },
                 new IconAsset
@@ -95,7 +102,7 @@ namespace RaidRescue
                     Uuid = "a34d9af0-4ba0-431d-b647-2d5435ecf138",
                     ResourceName =
                         "RaidRescue.Parts.WirelessVacuumPipe.WirelessVacuumPipeIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] { "RaidRescue.Parts.Previous.WirelessVacuumPipeIcon.png" }
                 },
                 new IconAsset
                 {
@@ -103,35 +110,43 @@ namespace RaidRescue
                     Uuid = "bc7576a7-f226-459a-883c-e8460e955d63",
                     ResourceName =
                         "RaidRescue.Parts.NetworkStorageChest.NetworkStorageChestIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] { "RaidRescue.Parts.Previous.NetworkStorageChestIcon.png" }
                 },
                 new IconAsset
                 {
                     ModKey = "TreeSaplings",
                     Uuid = "790d34b8-f006-47e4-9ebc-49a84a68ed16",
                     ResourceName = "RaidRescue.Parts.TreeSaplings.SmallTreeSaplingIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] {
+                        "RaidRescue.Parts.Previous.SmallTreeSaplingIcon.png",
+                        "RaidRescue.Parts.Previous.PottedSmallTreeSaplingIcon.png" }
                 },
                 new IconAsset
                 {
                     ModKey = "TreeSaplings",
                     Uuid = "33511c78-354b-4a60-af6b-778c427c47d5",
                     ResourceName = "RaidRescue.Parts.TreeSaplings.MediumTreeSaplingIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] {
+                        "RaidRescue.Parts.Previous.MediumTreeSaplingIcon.png",
+                        "RaidRescue.Parts.Previous.PottedMediumTreeSaplingIcon.png" }
                 },
                 new IconAsset
                 {
                     ModKey = "TreeSaplings",
                     Uuid = "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2",
                     ResourceName = "RaidRescue.Parts.TreeSaplings.PineTreeSaplingIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] {
+                        "RaidRescue.Parts.Previous.PineTreeSaplingIcon.png",
+                        "RaidRescue.Parts.Previous.PottedPineTreeSaplingIcon.png" }
                 },
                 new IconAsset
                 {
                     ModKey = "TreeSaplings",
                     Uuid = "c9413781-5a0e-4025-a2cb-bc2090803e50",
                     ResourceName = "RaidRescue.Parts.TreeSaplings.LargeTreeSaplingIcon.png",
-                    LegacyResourceNames = new string[0]
+                    LegacyResourceNames = new[] {
+                        "RaidRescue.Parts.Previous.LargeTreeSaplingIcon.png",
+                        "RaidRescue.Parts.Previous.PottedLargeTreeSaplingIcon.png" }
                 }
             };
 
@@ -227,6 +242,8 @@ namespace RaidRescue
             RawImage atlas = LoadImage(atlasBytes, "item icon atlas");
             RequireAtlasDimensions(atlas);
             HashSet<string> used = ReadUsedCells(xml);
+            HashSet<string> registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> iconUpdates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             HashSet<string> owned = new HashSet<string>(
                 StringComparer.Ordinal);
             Dictionary<string, IconPlacement> placements =
@@ -248,9 +265,11 @@ namespace RaidRescue
                             throw new InvalidDataException(
                                 asset.ModKey + " has an icon registration, but its atlas pixels are missing or edited.");
                         WriteIcon(atlas, icons[asset.Uuid], x, y);
+                        iconUpdates.Add(asset.ModKey);
                         changed = true;
                     }
                     AddPlacement(placements, owned, asset, x, y);
+                    registered.Add(asset.Uuid);
                     continue;
                 }
 
@@ -308,6 +327,8 @@ namespace RaidRescue
             {
                 AtlasBytes = output,
                 AtlasChanged = changed,
+                IconUpdates = iconUpdates,
+                Registered = registered,
                 Placements = placements
             };
         }
@@ -317,7 +338,10 @@ namespace RaidRescue
             IList<IconAsset> catalog, byte[] baselineBytes)
         {
             if (AnyCatalogRegistration(xmlAfterRemoval, catalog))
-                return atlasBytes;
+                // A removal can be the first operation after updating ScrapLab.
+                // Keep active registrations and upgrade verified old pixels in
+                // place before the shared receipt is refreshed.
+                return EnsureCatalog(xmlAfterRemoval, atlasBytes, catalog).AtlasBytes;
 
             RawImage atlas = LoadImage(atlasBytes, "item icon atlas");
             RequireAtlasDimensions(atlas);

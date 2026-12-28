@@ -9,8 +9,20 @@ namespace RaidRescue
 {
     internal static class RaidDetectorPatchService
     {
+        internal static string RemoveSharedContribution(string relative, string text, string language)
+        {
+            if (relative == ShapesIndexRelative && text.Contains(ShapeSetPath)) return UnpatchShapesIndex(text);
+            if (relative == ItemsRelative && text.Contains(PartUuid)) return UnpatchItems(text);
+            if (relative == TradesRelative && text.Contains(PartUuid)) return UnpatchTrades(text);
+            if (relative == TraderRelative && text.Contains("Raid Detector trade.")) return UnpatchTrader(text);
+            if (language != null && text.Contains(PartUuid))
+                for (int i = 0; i < Languages.GetLength(0); i++)
+                    if (language == Languages[i, 0]) return UnpatchLanguage(text, Languages[i, 2], Languages[i, 3]);
+            return text;
+        }
+
         private const string ModKey = "RaidDetector";
-        private const string DefinitionVersion = "3";
+        private const string DefinitionVersion = "8";
         internal const string PartUuid =
             "a638a8aa-6f4f-41c2-9e31-702687066092";
         internal const string VerifiedSteamBuildId = "24529696";
@@ -87,9 +99,9 @@ namespace RaidRescue
             public byte[] OutputBytes;
             public string SourceHash;
             public string OutputHash;
-            public string BackupFile;
             public bool SourceExists;
             public bool ReceiptSourceMissing;
+            public byte[] UninstallBytes;
         }
 
         private sealed class TextState
@@ -112,16 +124,15 @@ namespace RaidRescue
             public byte[] AtlasBytes;
             public string AtlasPath;
             public string AtlasHash;
-            public byte[] IconBytes;
             public List<ScrapLabIconAtlasCoordinator.IconAsset> IconCatalog;
             public ScrapLabIconAtlasCoordinator.CatalogPlan CatalogPlan;
             public ScrapLabIconAtlasCoordinator.SharedAtlasReceipt
                 SharedAtlasReceipt;
-            public ScrapLabIconAtlasCoordinator.AtlasInfo AtlasInfo;
             public byte[] ScriptBytes;
             public byte[] LegacyScriptBytes;
             public byte[] PreviousScriptBytes;
             public byte[] ShapeBytes;
+            public string VerifiedScriptHash, VerifiedShapeHash;
             public string ScriptPath;
             public string ShapePath;
             public bool OwnedClean;
@@ -131,6 +142,7 @@ namespace RaidRescue
             public bool AtlasKnown;
             public bool IconUpdateAvailable;
             public bool LogicUpdateAvailable;
+            public bool ShapeUpdateAvailable, ModelUpdateAvailable;
             public bool OrphanedOwnedAssets;
             public bool AllClean;
             public bool AllInstalled;
@@ -156,6 +168,7 @@ namespace RaidRescue
             {
                 SteamBuildInfo build = ReadBuild(gamePath, result);
                 ProbeState state = Probe(gamePath);
+                if (CanRepair(state, build)) return SteamUpdateRepair.Available(result, build);
                 AdaptivePatchReceipt receipt =
                     AdaptivePatchSupport.LoadReceipt(ModKey);
                 if (state.AllInstalled)
@@ -278,13 +291,15 @@ namespace RaidRescue
                     result.Success = true;
                     result.Installed = true;
                     result.NeedsUpdate = false;
-                    result.FilesPatched = updatePlans.Count;
+                    if (state.ModelUpdateAvailable)
+                        result.Changes.Add(
+                            "Restored the blue signal panel and animated arcs on both Raid Detector models.");
                     if (state.LogicUpdateAvailable)
                         result.Changes.Add(
                             "Fixed the Raid Detector world lookup so scheduled and active raids drive its logic output.");
                     if (state.IconUpdateAvailable)
                         result.Changes.Add(
-                            "Replaced the verified legacy Raid Detector icon with its transparent-background version.");
+                            "Verified the original Raid Detector inventory icon.");
                     AdaptivePatchSupport.FillResult(result, build,
                         PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
@@ -295,7 +310,9 @@ namespace RaidRescue
                 }
                 if (!enabled && state.AllClean)
                 {
-                    CleanupOwnedFiles(state);
+                    CustomPartModels.CleanOrphans(gamePath, ModKey, result);
+                    CustomPartModels.DeleteVerifiedOrphan(state.ScriptPath, state.VerifiedScriptHash, result);
+                    CustomPartModels.DeleteVerifiedOrphan(state.ShapePath, state.VerifiedShapeHash, result);
                     AdaptivePatchSupport.DeleteReceipt(ModKey);
                     AdaptivePatchSupport.DeleteBuildActivation(ModKey);
                     result.Success = true;
@@ -312,15 +329,17 @@ namespace RaidRescue
                 bool retiredSupersededState = false;
                 if (enabled)
                 {
-                    if (!state.AllClean)
+                    bool repair = CanRepair(state, build);
+                    if (repair) state.OrphanedOwnedAssets = true;
+                    if (!repair && !state.AllClean)
                         throw new InvalidOperationException(
                             "Raid Detector cannot be installed because a registration, owned file, or atlas tile is partial or conflicting.");
                     string reason;
-                    if (!CanApplyClean(state, build, out reason))
+                    if (!repair && !CanApplyClean(state, build, out reason))
                         throw new InvalidOperationException(
                             "Raid Detector cannot be installed: " + reason);
                     retiredSupersededState =
-                        AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
+                        !repair && AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
                             ModKey,
                             "Steam Verify removed the Raid Detector registrations while leaving its old install receipt behind.");
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(
@@ -342,9 +361,8 @@ namespace RaidRescue
                     build, enabled, false);
                 result.Success = true;
                 result.Installed = enabled;
-                result.FilesPatched = plans.Count;
                 result.Changes.Add(enabled
-                    ? "Added the beacon-based Raid Detector and its 256-meter logic output."
+                    ? "Added the Raid Detector and its 256-meter logic output."
                     : "Removed the Raid Detector registrations and owned part files.");
                 result.Changes.Add(enabled
                     ? "Added a repeatable Hideout trade costing four Caged Farmers."
@@ -423,40 +441,11 @@ namespace RaidRescue
             state.AtlasBytes = File.ReadAllBytes(state.AtlasPath);
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
-            state.IconBytes = ScrapLabIconAtlasCoordinator.FindCatalogIcon(
-                state.IconCatalog, PartUuid).Bytes;
-            state.AtlasInfo = ScrapLabIconAtlasCoordinator.Inspect(
-                iconXml.Document.NormalizedText, state.AtlasBytes,
-                state.IconBytes, PartUuid);
-            state.AtlasInstalled = state.AtlasInfo.EntryPresent &&
-                state.AtlasInfo.IconPresent;
-            if (!state.AtlasInfo.EntryPresent)
-            {
-                try
-                {
-                    state.CatalogPlan =
-                        ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                        iconXml.Document.NormalizedText, state.AtlasBytes,
-                        state.IconCatalog);
-                    state.AtlasClean = true;
-                }
-                catch { state.AtlasClean = false; }
-            }
-            else
-            {
-                state.CatalogPlan =
-                    ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                        iconXml.Document.NormalizedText, state.AtlasBytes,
-                        state.IconCatalog);
-            }
-            if (state.AtlasInfo.EntryPresent &&
-                state.CatalogPlan != null &&
-                state.CatalogPlan.Placements.ContainsKey(PartUuid))
-            {
-                state.AtlasInstalled = true;
-                state.IconUpdateAvailable =
-                    state.CatalogPlan.AtlasChanged;
-            }
+            state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+            state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
+            state.AtlasClean = !state.AtlasInstalled;
+            state.IconUpdateAvailable = state.AtlasInstalled && state.CatalogPlan.IconUpdates.Contains(ModKey);
             state.SharedAtlasReceipt =
                 ScrapLabIconAtlasCoordinator.LoadReceipt(
                     AdaptivePatchSupport.GetSharedStatePath(
@@ -486,17 +475,25 @@ namespace RaidRescue
             state.ShapePath = Path.Combine(gamePath, ShapeRelative);
             bool scriptMissing = !File.Exists(state.ScriptPath);
             bool shapeMissing = !File.Exists(state.ShapePath);
-            bool scriptExact = !scriptMissing && BytesEqual(
-                File.ReadAllBytes(state.ScriptPath), state.ScriptBytes);
             byte[] installedScript = scriptMissing ? null :
                 File.ReadAllBytes(state.ScriptPath);
+            byte[] installedShape = shapeMissing ? null :
+                File.ReadAllBytes(state.ShapePath);
+            bool scriptExact = !scriptMissing && BytesEqual(installedScript, state.ScriptBytes);
             bool scriptLegacy = !scriptMissing &&
                 (BytesEqual(installedScript, state.LegacyScriptBytes) ||
                  BytesEqual(installedScript, state.PreviousScriptBytes));
             bool shapeExact = !shapeMissing &&
                 StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
-                    ShapeRelative, cleanShapeBytes,
-                    File.ReadAllBytes(state.ShapePath));
+                    ShapeRelative, cleanShapeBytes, installedShape);
+            state.ShapeUpdateAvailable = !shapeMissing && !shapeExact &&
+                CustomPartModels.IsPreviousShape(ShapeRelative, installedShape);
+            state.ModelUpdateAvailable = CustomPartModels.NeedsUpdate(gamePath, ModKey);
+            shapeExact |= state.ShapeUpdateAvailable;
+            if (scriptExact || scriptLegacy)
+                state.VerifiedScriptHash = AdaptivePatchSupport.Sha256(installedScript);
+            if (shapeExact)
+                state.VerifiedShapeHash = AdaptivePatchSupport.Sha256(installedShape);
             state.LogicUpdateAvailable = scriptLegacy;
             state.OwnedInstalled = (scriptExact || scriptLegacy) && shapeExact;
             state.OwnedClean = (scriptMissing || scriptExact || scriptLegacy) &&
@@ -510,8 +507,8 @@ namespace RaidRescue
                 if (String.Equals(text.RelativePath, IconXmlRelative,
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    textsClean &= !state.AtlasInfo.EntryPresent;
-                    textsInstalled &= state.AtlasInfo.EntryPresent;
+                    textsClean &= state.AtlasClean;
+                    textsInstalled &= state.AtlasInstalled;
                 }
                 else
                 {
@@ -630,6 +627,22 @@ namespace RaidRescue
             return state;
         }
 
+        private static bool CanRepair(ProbeState state, SteamBuildInfo build)
+        {
+            if (state.AllClean || state.AllInstalled || !state.OwnedInstalled ||
+                !state.AtlasKnown || (!state.AtlasClean && !state.AtlasInstalled)) return false;
+            SteamUpdateRepair repair = new SteamUpdateRepair(ModKey, build);
+            foreach (TextState text in state.Texts)
+            {
+                bool icon = String.Equals(text.RelativePath, IconXmlRelative,
+                    StringComparison.OrdinalIgnoreCase);
+                repair.Check(text.RelativePath, text.Document.OriginalHash,
+                    icon ? state.AtlasClean : text.Clean,
+                    icon ? state.AtlasInstalled : text.Installed);
+            }
+            return repair.Ready;
+        }
+
         private static bool CanApplyClean(
             ProbeState state, SteamBuildInfo build, out string reason)
         {
@@ -678,8 +691,9 @@ namespace RaidRescue
                 catalogPlan.Placements[PartUuid];
             int x = placement.X;
             int y = placement.Y;
-            string xmlOutput = PatchIconXml(
-                iconXml.Document.NormalizedText, x, y);
+            string xmlOutput = iconXml.Document.NormalizedText;
+            if (state.AtlasInstalled) iconXml.CleanText = UnpatchIconXml(xmlOutput, x, y);
+            else xmlOutput = PatchIconXml(xmlOutput, x, y);
             AddTextPlan(plans, iconXml, xmlOutput);
             if (catalogPlan.AtlasChanged)
                 AddBinaryPlan(plans, IconPngRelative,
@@ -740,16 +754,15 @@ namespace RaidRescue
                 throw new InvalidOperationException(
                     "The Raid Detector definition update is not available.");
             List<FilePlan> plans = new List<FilePlan>();
-            if (state.IconUpdateAvailable)
+            if (state.CatalogPlan.AtlasChanged)
             {
-                if (state.CatalogPlan == null ||
-                    !state.CatalogPlan.AtlasChanged)
-                    throw new InvalidOperationException(
-                        "The Raid Detector icon update is incomplete.");
                 AddBinaryPlan(plans, IconPngRelative,
                     "IconMapSurvival.png", state.AtlasPath,
                     state.AtlasBytes, state.CatalogPlan.AtlasBytes);
             }
+            if (state.ShapeUpdateAvailable)
+                AddOwnedPlan(plans, ShapeRelative, "RaidDetector.shapeset",
+                    state.ShapePath, state.ShapeBytes, false);
             if (state.LogicUpdateAvailable)
                 AddOwnedPlan(plans, ScriptRelative, "RaidDetector.lua",
                     state.ScriptPath, state.ScriptBytes, false);
@@ -759,16 +772,19 @@ namespace RaidRescue
         private static bool UpdateAvailable(ProbeState state)
         {
             return state != null &&
-                (state.IconUpdateAvailable || state.LogicUpdateAvailable);
+                (state.IconUpdateAvailable || state.LogicUpdateAvailable ||
+                 state.ShapeUpdateAvailable || state.ModelUpdateAvailable);
         }
 
         private static string UpdateReason(ProbeState state)
         {
+            if (state.ModelUpdateAvailable || state.ShapeUpdateAvailable)
+                return "Update the Raid Detector to fix the striped display and restore its animated signal arcs.";
             if (state.LogicUpdateAvailable && state.IconUpdateAvailable)
-                return "Verified Raid Detector controller-output and transparent-icon updates are ready.";
+                return "The Raid Detector logic update and original icon are ready.";
             if (state.LogicUpdateAvailable)
                 return "A verified Raid Detector logic fix is ready for engines, controllers, and other logic consumers.";
-            return "A verified transparent-background Raid Detector icon update is ready.";
+            return "The original Raid Detector inventory icon is ready.";
         }
 
         private static void ApplyPlans(
@@ -777,190 +793,32 @@ namespace RaidRescue
             SteamBuildInfo build, bool enabled,
             bool preserveModReceipt)
         {
-            if (!preserveModReceipt)
-            {
-                List<AtomicCustomPartFilePlan> atomicPlans =
-                    new List<AtomicCustomPartFilePlan>();
-                foreach (FilePlan plan in plans)
-                {
-                    atomicPlans.Add(new AtomicCustomPartFilePlan
-                    {
-                        RelativePath = plan.RelativePath,
-                        DisplayName = plan.DisplayName,
-                        Path = plan.Path,
-                        SourceBytes = plan.SourceBytes,
-                        OutputBytes = plan.OutputBytes,
-                        SourceHash = plan.SourceHash,
-                        OutputHash = plan.OutputHash,
-                        SourceExists = plan.SourceExists,
-                        ReceiptSourceMissing = plan.ReceiptSourceMissing,
-                        ForceDeleteOnRemove = plan.OutputBytes == null,
-                        IsAtlas = IsAtlasPlan(plan)
-                    });
-                }
-                AtomicCustomPartPatchSupport.Apply(
-                    ModKey, "Raid Detector", DefinitionVersion,
-                    atomicPlans, result, gamePath, backupRoot, build,
-                    enabled, ScrapLabIconAtlasCoordinator.LoadCatalog());
-                return;
-            }
-
-            AdaptivePatchReceipt prior =
-                AdaptivePatchSupport.LoadReceipt(ModKey);
-            if (prior == null || prior.Files == null)
-                throw new InvalidOperationException(
-                    "The original Raid Detector receipt is missing, so its definition cannot be updated safely.");
-            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string backupPath = Path.Combine(backupRoot,
-                (enabled ? "Install-" : "Remove-") + ModKey + "-" + stamp);
-            Directory.CreateDirectory(backupPath);
-            result.BackupPath = backupPath;
-            string sharedAtlasBaseline =
-                AdaptivePatchSupport.GetActiveSharedAtlasBaselinePath();
-            string sharedStatePath = AdaptivePatchSupport.GetSharedStatePath(
-                "ScrapLab-Icon-Pack.json");
-            bool sharedStateExisted = File.Exists(sharedStatePath);
-            byte[] sharedStateBytes = sharedStateExisted
-                ? File.ReadAllBytes(sharedStatePath) : null;
-            bool baselineExisted = File.Exists(sharedAtlasBaseline);
-            byte[] baselineBytes = baselineExisted
-                ? File.ReadAllBytes(sharedAtlasBaseline) : null;
-            List<AdaptivePatchReceiptFile> manifest =
-                new List<AdaptivePatchReceiptFile>();
+            List<AtomicCustomPartFilePlan> atomicPlans =
+                new List<AtomicCustomPartFilePlan>();
             foreach (FilePlan plan in plans)
             {
-                bool atlas = IsAtlasPlan(plan);
-                plan.BackupFile = atlas
-                    ? sharedAtlasBaseline
-                    : Path.Combine(backupPath, plan.RelativePath);
-                if (plan.SourceExists)
-                {
-                    Directory.CreateDirectory(
-                        Path.GetDirectoryName(plan.BackupFile));
-                    if (!atlas)
-                    {
-                        File.WriteAllBytes(plan.BackupFile, plan.SourceBytes);
-                    }
-                    else if (enabled && !File.Exists(plan.BackupFile))
-                    {
-                        List<ScrapLabIconAtlasCoordinator.IconAsset> catalog =
-                            ScrapLabIconAtlasCoordinator.LoadCatalog();
-                        if (ScrapLabIconAtlasCoordinator.
-                            ContainsAnyCatalogPixels(plan.SourceBytes, catalog))
-                            throw new InvalidOperationException(
-                                "The shared ScrapLab icon pack baseline is missing while managed icon pixels are already present.");
-                        WriteAtomic(plan.BackupFile, plan.SourceBytes,
-                            ModKey + "-shared-atlas-baseline");
-                    }
-                    if (!atlas && !HashEquals(
-                        AdaptivePatchSupport.Sha256(plan.BackupFile),
-                        plan.SourceHash))
-                        throw new IOException(
-                            plan.DisplayName + " backup failed checksum verification.");
-                    if (atlas && enabled &&
-                        !File.Exists(plan.BackupFile))
-                        throw new IOException(
-                            "The shared ScrapLab icon atlas baseline could not be created.");
-                }
-                manifest.Add(new AdaptivePatchReceiptFile
+                atomicPlans.Add(new AtomicCustomPartFilePlan
                 {
                     RelativePath = plan.RelativePath,
+                    DisplayName = plan.DisplayName,
+                    Path = plan.Path,
+                    SourceBytes = plan.SourceBytes,
+                    OutputBytes = plan.OutputBytes,
                     SourceHash = plan.SourceHash,
                     OutputHash = plan.OutputHash,
-                    Newline = "PRESERVED",
-                    HasBom = false
+                    SourceExists = plan.SourceExists,
+                    ReceiptSourceMissing = plan.ReceiptSourceMissing,
+                    UninstallBytes = plan.UninstallBytes,
+                    ForceDeleteOnRemove = plan.OutputBytes == null,
+                    IsAtlas = IsAtlasPlan(plan)
                 });
             }
-            AdaptivePatchSupport.WriteBackupManifest(backupPath,
-                "Raid Detector", enabled ? "Install" : "Remove",
-                gamePath, build, DefinitionVersion, manifest);
-
-            bool exactRestore = !enabled && CanExactRestore(plans, prior);
-            List<FilePlan> changed = new List<FilePlan>();
-            try
-            {
-                foreach (FilePlan plan in plans)
-                {
-                    byte[] output = plan.OutputBytes;
-                    bool delete = output == null;
-                    if (exactRestore && !IsAtlasPlan(plan))
-                    {
-                        AdaptivePatchReceiptFile receiptFile =
-                            AdaptivePatchSupport.FindReceiptFile(
-                                prior, plan.RelativePath);
-                        if (String.Equals(receiptFile.SourceHash,
-                            "MISSING", StringComparison.Ordinal))
-                        {
-                            delete = true;
-                            output = null;
-                        }
-                        else
-                        {
-                            delete = false;
-                            output = File.ReadAllBytes(receiptFile.BackupPath);
-                            plan.OutputHash = receiptFile.SourceHash;
-                        }
-                    }
-                    changed.Add(plan);
-                    if (delete)
-                    {
-                        if (File.Exists(plan.Path)) File.Delete(plan.Path);
-                    }
-                    else
-                    {
-                        WriteAtomic(plan.Path, output,
-                            ModKey + (exactRestore
-                                ? "-exact-restore" : "-adaptive"));
-                    }
-                    VerifyPlanOutput(plan, delete);
-                }
-                UpdateSharedAtlasState(
-                    gamePath, backupRoot, sharedAtlasBaseline);
-                foreach (FilePlan plan in plans)
-                {
-                    AdaptivePatchReceiptFile file =
-                        AdaptivePatchSupport.FindReceiptFile(
-                            prior, plan.RelativePath);
-                    if (file == null)
-                        throw new InvalidOperationException(
-                            plan.DisplayName +
-                            " is missing from the Raid Detector install receipt.");
-                    file.OutputHash = plan.OutputHash;
-                }
-                prior.DefinitionVersion = DefinitionVersion;
-                AdaptivePatchSupport.SaveReceipt(ModKey, prior);
-                AdaptivePatchSupport.PruneUnreferencedBaseBackups(
-                    ModKey, prior);
-            }
-            catch
-            {
-                foreach (FilePlan plan in changed)
-                {
-                    if (plan.SourceExists)
-                        WriteAtomic(plan.Path, plan.SourceBytes,
-                            ModKey + "-rollback");
-                    else if (File.Exists(plan.Path))
-                        File.Delete(plan.Path);
-                }
-                foreach (FilePlan plan in changed)
-                {
-                    if (plan.SourceExists && (!File.Exists(plan.Path) ||
-                        !HashEquals(AdaptivePatchSupport.Sha256(plan.Path),
-                            plan.SourceHash)))
-                        throw new IOException(
-                            "Raid Detector rollback could not restore " +
-                            plan.DisplayName + ".");
-                    if (!plan.SourceExists && File.Exists(plan.Path))
-                        throw new IOException(
-                            "Raid Detector rollback could not remove " +
-                            plan.DisplayName + ".");
-                }
-                RestoreSnapshot(sharedStatePath, sharedStateExisted,
-                    sharedStateBytes, ModKey + "-shared-state-rollback");
-                RestoreSnapshot(sharedAtlasBaseline, baselineExisted,
-                    baselineBytes, ModKey + "-atlas-baseline-rollback");
-                throw;
-            }
+            if (preserveModReceipt)
+                AtomicCustomPartPatchSupport.Upgrade(ModKey, "Raid Detector", DefinitionVersion,
+                    atomicPlans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadCatalog());
+            else
+                AtomicCustomPartPatchSupport.Apply(ModKey, "Raid Detector", DefinitionVersion,
+                    atomicPlans, result, gamePath, backupRoot, build, enabled, ScrapLabIconAtlasCoordinator.LoadCatalog());
         }
 
         private static bool IsAtlasPlan(FilePlan plan)
@@ -968,90 +826,6 @@ namespace RaidRescue
             return plan != null && String.Equals(
                 plan.RelativePath, IconPngRelative,
                 StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static void UpdateSharedAtlasState(
-            string gamePath, string backupRoot, string baselinePath)
-        {
-            List<ScrapLabIconAtlasCoordinator.IconAsset> catalog =
-                ScrapLabIconAtlasCoordinator.LoadCatalog();
-            AtomicCustomPartPatchSupport.UpdateSharedAtlasState(
-                gamePath, backupRoot, baselinePath, catalog);
-        }
-
-        private static bool CanExactRestore(
-            List<FilePlan> plans, AdaptivePatchReceipt receipt)
-        {
-            if (receipt == null || receipt.Files == null)
-                return false;
-            foreach (FilePlan plan in plans)
-            {
-                if (IsAtlasPlan(plan)) continue;
-                AdaptivePatchReceiptFile file =
-                    AdaptivePatchSupport.FindReceiptFile(
-                        receipt, plan.RelativePath);
-                if (file == null || !plan.SourceExists ||
-                    !HashEquals(plan.SourceHash, file.OutputHash))
-                    return false;
-                if (!String.Equals(file.SourceHash, "MISSING",
-                    StringComparison.Ordinal) &&
-                    (!File.Exists(file.BackupPath) ||
-                     !HashEquals(AdaptivePatchSupport.Sha256(
-                        file.BackupPath), file.SourceHash)))
-                    return false;
-            }
-            return true;
-        }
-
-        private static void VerifyPlanOutput(FilePlan plan, bool deleted)
-        {
-            if (deleted)
-            {
-                if (File.Exists(plan.Path))
-                    throw new IOException(
-                        plan.DisplayName + " could not be removed.");
-                return;
-            }
-            if (!File.Exists(plan.Path) ||
-                !HashEquals(AdaptivePatchSupport.Sha256(plan.Path),
-                    plan.OutputHash))
-                throw new IOException(
-                    plan.DisplayName + " failed final checksum verification.");
-        }
-
-        private static void WriteAtomic(
-            string path, byte[] bytes, string operation)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            if (File.Exists(path))
-            {
-                AdaptivePatchSupport.ReplaceFile(path, bytes, operation);
-                return;
-            }
-            string temporary = path + ".scraplab-" +
-                Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllBytes(temporary, bytes);
-                File.Move(temporary, path);
-            }
-            finally
-            {
-                try { if (File.Exists(temporary)) File.Delete(temporary); }
-                catch { }
-            }
-        }
-
-        private static void RestoreSnapshot(
-            string path, bool existed, byte[] bytes, string operation)
-        {
-            if (existed)
-                WriteAtomic(path, bytes, operation);
-            else
-            {
-                try { if (File.Exists(path)) File.Delete(path); }
-                catch { }
-            }
         }
 
         private static void AddTextPlan(
@@ -1064,6 +838,8 @@ namespace RaidRescue
                 state.DisplayName, state.Path,
                 state.Document.OriginalBytes,
                 state.Document.Render(output));
+            if (state.CleanText != null)
+                plans[plans.Count - 1].UninstallBytes = state.Document.Render(state.CleanText);
         }
 
         private static void AddBinaryPlan(
@@ -1349,22 +1125,6 @@ namespace RaidRescue
                 executable).FileVersion;
             return AdaptivePatchSupport.GetSteamBuild(
                 gamePath, result.GameVersion);
-        }
-
-        private static void CleanupOwnedFiles(ProbeState state)
-        {
-            if (File.Exists(state.ScriptPath) && BytesEqual(
-                File.ReadAllBytes(state.ScriptPath), state.ScriptBytes))
-                File.Delete(state.ScriptPath);
-            else if (File.Exists(state.ScriptPath) && BytesEqual(
-                File.ReadAllBytes(state.ScriptPath), state.LegacyScriptBytes))
-                File.Delete(state.ScriptPath);
-            else if (File.Exists(state.ScriptPath) && BytesEqual(
-                File.ReadAllBytes(state.ScriptPath), state.PreviousScriptBytes))
-                File.Delete(state.ScriptPath);
-            if (File.Exists(state.ShapePath) && BytesEqual(
-                File.ReadAllBytes(state.ShapePath), state.ShapeBytes))
-                File.Delete(state.ShapePath);
         }
 
         private static bool BytesEqual(byte[] left, byte[] right)

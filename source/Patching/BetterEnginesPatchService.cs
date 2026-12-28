@@ -166,7 +166,7 @@ namespace RaidRescue
                 text, OriginalElectricGears,
                 PatchedElectricGears,
                 "Electric Engine gear table");
-            return ReplaceUnique(
+            return ReplaceLevelFive(
                 transformed, OriginalElectricLevelFive,
                 PatchedElectricLevelFive,
                 "Electric Engine level-5 efficiency records");
@@ -174,7 +174,7 @@ namespace RaidRescue
 
         internal static string UnpatchElectricText(string text)
         {
-            string transformed = ReplaceUnique(
+            string transformed = ReplaceLevelFive(
                 text, PatchedElectricLevelFive,
                 OriginalElectricLevelFive,
                 "Electric Engine level-5 efficiency records");
@@ -186,7 +186,7 @@ namespace RaidRescue
 
         internal static string PatchGasText(string text)
         {
-            return ReplaceUnique(
+            return ReplaceLevelFive(
                 text, OriginalGasLevelFive,
                 PatchedGasLevelFive,
                 "Gas Engine level-5 efficiency records");
@@ -194,10 +194,27 @@ namespace RaidRescue
 
         internal static string UnpatchGasText(string text)
         {
-            return ReplaceUnique(
+            return ReplaceLevelFive(
                 text, PatchedGasLevelFive,
                 OriginalGasLevelFive,
                 "Gas Engine level-5 efficiency records");
+        }
+
+        // Steam increased both level-five bearing limits together. Neither
+        // the regular nor the creative record should lose its native limit.
+        private static string ReplaceLevelFive(
+            string text, string before, string after, string description)
+        {
+            const string legacy = "bearingCount = 10,";
+            const string current = "bearingCount = 12,";
+            string updated = before.Replace(legacy, current);
+            if (AdaptivePatchSupport.Count(text, before) +
+                AdaptivePatchSupport.Count(text, updated) != 1)
+                throw new InvalidDataException(
+                    "Expected one supported " + description + " pair.");
+            return text.Contains(updated)
+                ? ReplaceUnique(text, updated, after.Replace(legacy, current), description)
+                : ReplaceUnique(text, before, after, description);
         }
 
         private static AdaptiveMultiFileModDefinition GetDefinition()

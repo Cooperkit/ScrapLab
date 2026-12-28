@@ -1,0 +1,67 @@
+{
+  "lodList": [
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Radar.fbx",
+      "subMeshMap": {
+        "Housing": {
+          "material": "PoseAnimDifAsgNor_Metal",
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_nor.tga"
+          ],
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        },
+        "Sweep": {
+          "material": "PoseUVAnimDifAsg",
+          "custom": {
+            "uv0": {
+              "u": 1.0,
+              "v": 0.25
+            }
+          },
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Sweep_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Sweep_asg.tga",
+            ""
+          ]
+        }
+      },
+      "pose0": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Radar_pose0.fbx",
+      "minViewSize": 65
+    },
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Radar_lod.fbx",
+      "subMeshMap": {
+        "Housing": {
+          "material": "PoseAnimDifAsgNor_Metal",
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Radar_nor.tga"
+          ],
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        },
+        "Sweep": {
+          "material": "PoseUVAnimDifAsg",
+          "custom": {
+            "uv0": {
+              "u": 1.0,
+              "v": 0.25
+            }
+          },
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Sweep_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Sweep_asg.tga",
+            ""
+          ]
+        }
+      },
+      "pose0": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Radar_lod_pose0.fbx"
+    }
+  ]
+}

@@ -29,6 +29,18 @@ namespace RaidRescue
             return null;
         }
 
+        public object Get(long index)
+        {
+            foreach (LuaEntry entry in Entries)
+            {
+                if (entry.Key is long && (long)entry.Key == index)
+                    return entry.Value;
+                if (entry.Key is int && (int)entry.Key == index)
+                    return entry.Value;
+            }
+            return null;
+        }
+
         public int Count
         {
             get { return Entries.Count; }
@@ -120,6 +132,27 @@ namespace RaidRescue
 
     internal static class LuaStorage
     {
+        internal static object ParseStorageKey(byte[] key)
+        {
+            if (key == null || key.Length < 8 || key.Length > 4096)
+                throw new InvalidDataException("Invalid Lua storage key size.");
+            return ParseSerializedValue(key, false);
+        }
+
+        // Older saves have a separate envelope for each kind of storage.
+        // The bounded in-memory value uses the same Lua serialization.
+        internal static object ParseSerializedValue(byte[] bytes, bool requireVersionOne)
+        {
+            var reader = new BitReader(bytes);
+            byte[] magic = reader.ReadBytes(3);
+            if (magic[0] != 76 || magic[1] != 85 || magic[2] != 65)
+                throw new InvalidDataException("Invalid Lua storage key header.");
+            ulong version = reader.ReadUnsigned(32);
+            if (requireVersionOne && version != 1)
+                throw new InvalidDataException("Unsupported Lua value version.");
+            return ParseValue(reader, 0);
+        }
+
         public static ScriptPayload ParseScriptData(byte[] blob)
         {
             if (blob == null || blob.Length < 29)
@@ -373,7 +406,12 @@ namespace RaidRescue
                     table.IsArray = reader.ReadUnsigned(1) != 0;
                     if (table.IsArray)
                     {
-                        table.ArrayOffset = (long)reader.ReadUnsigned(32);
+                        // Scrap Mechanic serializes Lua array offsets as raw
+                        // 32-bit two's-complement values. Terrain tables use
+                        // negative world-cell coordinates, so preserving the
+                        // unsigned representation here would move every row
+                        // outside the Overworld.
+                        table.ArrayOffset = unchecked((int)(uint)reader.ReadUnsigned(32));
                         for (uint i = 0; i < count; i++)
                         {
                             table.Entries.Add(new LuaEntry
@@ -402,6 +440,8 @@ namespace RaidRescue
                     return reader.ReadSigned(16);
                 case 8:
                     return reader.ReadSigned(8);
+                case 11:
+                    return ReadDouble(reader);
                 case 100:
                     return ParseUserData(reader);
                 default:
@@ -496,6 +536,14 @@ namespace RaidRescue
             if (BitConverter.IsLittleEndian)
                 Array.Reverse(bytes);
             return BitConverter.ToSingle(bytes, 0);
+        }
+
+        private static double ReadDouble(BitReader reader)
+        {
+            byte[] bytes = reader.ReadBytes(8);
+            if (BitConverter.IsLittleEndian)
+                Array.Reverse(bytes);
+            return BitConverter.ToDouble(bytes, 0);
         }
 
         internal static byte[] DecompressLz4Block(byte[] source)

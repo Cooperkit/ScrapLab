@@ -715,6 +715,9 @@ namespace RaidRescue
             if (!String.IsNullOrWhiteSpace(query.Search))
             {
                 string search = query.Search.Trim();
+                if (search.StartsWith("id:", StringComparison.OrdinalIgnoreCase))
+                    result = result.Where(item => String.Equals(item.Key, search.Substring(3), StringComparison.Ordinal));
+                else
                 result = result.Where(item =>
                     Contains(item.Name, search) ||
                     Contains(item.WorldName, search) ||

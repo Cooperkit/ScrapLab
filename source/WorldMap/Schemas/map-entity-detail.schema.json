@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scraplab.local/schema/world-map/map-entity-detail-v1.json",
+  "title": "ScrapLab MapEntityDetail v1",
+  "type": "object",
+  "required": [
+    "SchemaVersion",
+    "StableId",
+    "Title",
+    "Summary",
+    "Fields",
+    "RelatedStableIds",
+    "Warnings"
+  ],
+  "properties": {
+    "SchemaVersion": { "const": 1 },
+    "StableId": { "type": "string", "minLength": 1 },
+    "Title": { "type": "string" },
+    "Summary": { "type": "string" },
+    "Fields": { "type": "object", "additionalProperties": { "type": "string" } },
+    "RelatedStableIds": { "type": "array", "items": { "type": "string" } },
+    "Warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

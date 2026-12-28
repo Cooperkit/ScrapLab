@@ -5,7 +5,7 @@ import {
 	Matrix4,
 	Vector3,
 	SRGBColorSpace
-} from 'three';
+} from '../../three.module.min.js';
 
 /**
  * Utility functions for parsing

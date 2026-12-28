@@ -2,8 +2,8 @@ dofile "$GAME_DATA/Scripts/game/AnimationUtil.lua"
 dofile "$SURVIVAL_DATA/Scripts/util.lua"
 dofile "$SURVIVAL_DATA/Scripts/game/survival_items.lua"
 dofile "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingVisual.generated.lua"
+ScrapLabTreeSaplingVisual.preload()
 
-local PotUuid = sm.uuid.new( "cec1d36c-b48a-43d2-9667-5e53b62dd4c5" )
 local InvalidColor = sm.color.new( 0xd02525ff )
 local MaxSaplingRadius = 1.25
 local ServerPlacementRetryTicks = 2
@@ -118,9 +118,10 @@ end
 TreeSaplingToolBase = class()
 
 function TreeSaplingToolBase.cl_initialize( self, size )
+	self.species = size
 	self.config = Config[size]
 	self.effect = sm.effect.createEffect( "ShapeRenderable" )
-	self.effect:setParameter( "uuid", PotUuid )
+	self.effect:setParameter( "uuid", ScrapLabTreeSaplingVisual.roots[size] )
 	self.effect:setParameter( "visualization", true )
 	self.effect:setParameter( "Color", self.config.color )
 	self.effect:setScale( sm.vec3.one() * 0.25 * self.config.scale )
@@ -129,11 +130,13 @@ end
 
 function TreeSaplingToolBase.client_onRefresh( self )
 	if self.tool:isEquipped() then
-		-- Renderables must be installed before AnimationUtil queries the Bucket
+		-- Renderables must be installed before AnimationUtil queries either set of
 		-- clips. Loading animations first produces missing FP animation info and
 		-- can leave Scrap Mechanic showing the auto-tool item's world mesh.
 		self:cl_updateRenderables()
 		self:cl_loadAnimations()
+		self.wantEquipped = false
+		self.equipped = true
 	end
 end
 
@@ -160,23 +163,19 @@ function TreeSaplingToolBase.cl_loadAnimations( self )
 	end
 	if self.tool:isLocal() then
 		self.fpAnimations = createFpAnimations( self.tool, {
-			idle = { "bucket_idle", { looping = true } },
-			use = { "bucket_use_full", { nextAnimation = "idle" } },
-			sprintInto = { "bucket_sprint_into", { nextAnimation = "sprintIdle", blendNext = 0.2 } },
-			sprintIdle = { "bucket_sprint_idle", { looping = true } },
-			sprintExit = { "bucket_sprint_exit", { nextAnimation = "idle", blendNext = 0 } },
-			jump = { "bucket_jump", { nextAnimation = "idle" } },
-			land = { "bucket_jump_land", { nextAnimation = "idle" } },
-			equip = { "bucket_pickup", { nextAnimation = "idle" } },
-			unequip = { "bucket_putdown" }
+			idle = { "soilbag_idle", { looping = true } },
+			use = { "soilbag_use", { nextAnimation = "idle" } },
+			equip = { "soilbag_pickup", { nextAnimation = "idle" } },
+			unequip = { "soilbag_putdown" }
 		} )
+		setFpAnimation( self.fpAnimations, "idle", 0 )
 	end
 	setTpAnimation( self.tpAnimations, "idle", 5.0 )
 	self.blendTime = 0.2
 end
 
 function TreeSaplingToolBase.cl_updateRenderables( self )
-	ScrapLabTreeSaplingVisual.apply( self.tool, self.config.color )
+	ScrapLabTreeSaplingVisual.apply( self.tool, self.config.color, self.species )
 end
 
 function TreeSaplingToolBase.client_onDestroy( self )
@@ -185,6 +184,8 @@ end
 
 function TreeSaplingToolBase.client_onUpdate( self, dt )
 	if self.tool:isLocal() and self.fpAnimations then
+		-- Like the game's soil bag, keep both palms supporting the pouch
+		-- while moving. This rig has no separate FP jump or sprint clips.
 		updateFpAnimations( self.fpAnimations, self.equipped, dt )
 	end
 	if not self.equipped then
@@ -241,7 +242,9 @@ function TreeSaplingToolBase.client_onEquippedUpdate( self, primaryState, second
 	if forceBuildActive then self.effect:stop(); return false, false end
 	local valid, position, normal, reason = self:cl_raycast()
 	if not position then self.effect:stop(); sm.gui.setInteractionText( reason or "AIM AT OPEN TERRAIN" ); return false, false end
-	self.effect:setPosition( position )
+	-- A shape is centred on the six-block placement cylinder, while the
+	-- harvestable and the validated server hit both use a ground origin.
+	self.effect:setPosition( position + sm.vec3.new( 0, 0, 3 * 0.25 * self.config.scale ) )
 	self.effect:setRotation( sm.quat.angleAxis( math.pi * 0.5, sm.vec3.new( 1, 0, 0 ) ) )
 	self.effect:setParameter( "Color", valid and self.config.color or InvalidColor )
 	self.effect:setParameter( "visualizationColor", valid and "Lift Valid" or "Lift Invalid" )
@@ -278,9 +281,9 @@ end
 
 function TreeSaplingToolBase.client_onUnequip( self )
 	self.effect:stop(); self.wantEquipped = false; self.equipped = false
-	if sm.exists( self.tool ) then
+	if sm.exists( self.tool ) and self.tpAnimations then
 		setTpAnimation( self.tpAnimations, "putdown" )
-		if self.tool:isLocal() and self.fpAnimations.currentAnimation ~= "unequip" then
+		if self.tool:isLocal() and self.fpAnimations and self.fpAnimations.currentAnimation ~= "unequip" then
 			swapFpAnimation( self.fpAnimations, "equip", "unequip", 0.2 )
 		end
 	end

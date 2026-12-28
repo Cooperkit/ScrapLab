@@ -1,7 +1,7 @@
 dofile "$SURVIVAL_DATA/Scripts/util.lua"
 dofile "$SURVIVAL_DATA/Scripts/game/survival_items.lua"
+dofile "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/TreeSaplings/TreeSaplingVisual.generated.lua"
 
-local PotUuid = sm.uuid.new( "cec1d36c-b48a-43d2-9667-5e53b62dd4c5" )
 local FertilizerUuid = sm.uuid.new( "ac0b5b0a-14e1-4b31-8944-0a351fbfcc67" )
 local SaveIntervalTicks = 40
 local MatureRecheckTicks = 400
@@ -165,6 +165,12 @@ function TreeSaplingHarvestable.sv_e_scrapLabGrowNow( self )
 	end
 end
 
+function TreeSaplingHarvestable.server_onSave( self )
+	-- Persist the current growth tick and pending conversion receipt only.
+	-- Conversion stays on the regular update path, outside the save callback.
+	if self.sv and self.sv.saved then self:sv_save() end
+end
+
 function TreeSaplingHarvestable.server_onDestroy( self )
 	if self.sv and self.sv.saved and not self.sv.converting then self:sv_save() end
 end
@@ -262,13 +268,16 @@ function TreeSaplingHarvestable.client_onCreate( self )
 	self.harvestable.clientPublicData = self.harvestable.clientPublicData or {}
 	self.harvestable.clientPublicData.fertilizer = false
 	self.cl.effect = sm.effect.createEffect( "ShapeRenderable" )
-	self.cl.effect:setParameter( "uuid", PotUuid )
-	self.cl.effect:setPosition( self.harvestable.worldPosition )
 	self.cl.effect:setRotation( self.harvestable.worldRotation )
 end
 
 function TreeSaplingHarvestable.client_onClientDataUpdate( self, data )
 	self.cl.data = data
+	local root = ScrapLabTreeSaplingVisual.roots[data.size]
+	if self.cl.root ~= root then
+		self.cl.effect:setParameter( "uuid", root )
+		self.cl.root = root
+	end
 	local growthTicks = math.max( 1, tonumber( data.growthTicks ) or 1 )
 	self.cl.growthFraction = math.max( 0, math.min( 1,
 		1 - ( tonumber( data.remainingTicks ) or growthTicks ) / growthTicks ) )
@@ -282,9 +291,7 @@ function TreeSaplingHarvestable.cl_updateVisualGrowth( self, force )
 	if not self.cl or not self.cl.data then return end
 	local progress = math.max( 0, math.min( 1, self.cl.growthFraction or 0 ) )
 	local eased = progress * progress * ( 3 - 2 * progress )
-	-- Preserve each size's existing newly-planted visual, then smoothly grow
-	-- toward a deliberately larger size-specific mature pot. Collision remains
-	-- fixed because only this client ShapeRenderable is scaled.
+	-- Grow the rooted model while leaving the collision and item ID alone.
 	local baseScale = self.cl.data.scale
 	local startingScale = 0.45 * baseScale
 	local matureScale = ( MatureVisualMultipliers[self.cl.data.size] or 1.0 ) * baseScale
@@ -292,6 +299,9 @@ function TreeSaplingHarvestable.cl_updateVisualGrowth( self, force )
 	if force or math.abs( visualScale - self.cl.appliedVisualScale ) >= 0.002 then
 		self.cl.appliedVisualScale = visualScale
 		self.cl.effect:setScale( sm.vec3.one() * 0.25 * visualScale )
+		-- Keep the soil mound fixed as the centred shape grows.
+		local offset = self.harvestable.worldRotation * sm.vec3.new( 0, 3 * 0.25 * visualScale, 0 )
+		self.cl.effect:setPosition( self.harvestable.worldPosition + offset )
 	end
 end
 

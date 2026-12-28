@@ -1,7 +1,7 @@
 import {
 	DataTextureLoader,
 	LinearMipmapLinearFilter
-} from 'three';
+} from '../three.module.min.js';
 
 /**
  * A loader for the TGA texture format.

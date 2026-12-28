@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scraplab.local/schema/world-map/map-delta-v1.json",
+  "title": "ScrapLab MapDelta v1",
+  "type": "object",
+  "required": [
+    "SchemaVersion",
+    "LiveSessionId",
+    "Sequence",
+    "GameTick",
+    "CreatedUtc",
+    "Layers",
+    "Coverage",
+    "Stale"
+  ],
+  "properties": {
+    "SchemaVersion": { "const": 1 },
+    "LiveSessionId": { "type": "string", "minLength": 1 },
+    "Sequence": { "type": "integer", "minimum": 0 },
+    "GameTick": { "type": "integer", "minimum": 0 },
+    "CreatedUtc": { "type": "string" },
+    "Layers": { "type": "array" },
+    "Coverage": { "type": "array" },
+    "Stale": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

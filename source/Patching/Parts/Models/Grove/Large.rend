@@ -1,0 +1,31 @@
+{
+  "lodList": [
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Large.fbx",
+      "subMeshMap": {
+        "Grove": {
+          "material": "DifAsgNorAlphaFlip",
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_nor.tga"
+          ]
+        }
+      },
+      "minViewSize": 65
+    },
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_Large_lod.fbx",
+      "subMeshMap": {
+        "Grove": {
+          "material": "DifAsgNorAlphaFlip",
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_nor.tga"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScrapLab World Map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="desktop-window-bar" id="desktopWindowBar" aria-label="ScrapLab window controls">
+    <div class="desktop-window-grip" id="desktopWindowGrip">
+      <button class="desktop-window-emblem" id="desktopWindowEmblem" type="button" aria-pressed="false" title="Enable debug mode (F3)" aria-label="Enable debug mode (F3)"><span class="desktop-window-emblem-mark" aria-hidden="true">
+        <svg class="desktop-logo-world" viewBox="0 0 22 22" focusable="false">
+          <circle class="desktop-logo-world-core" cx="11" cy="11" r="7.2"></circle>
+          <path class="desktop-logo-world-line" d="M4.6 11h12.8M11 3.8v14.4M6.5 6.7c2.6 1.4 6.4 1.4 9 0M6.5 15.3c2.6-1.4 6.4-1.4 9 0M8.4 4.4c-2.2 3.7-2.2 9.5 0 13.2M13.6 4.4c2.2 3.7 2.2 9.5 0 13.2"></path>
+          <path class="desktop-logo-world-glint" d="M6.5 6.1c1.1-1.1 2.4-1.7 4-1.9"></path>
+        </svg>
+      </span></button>
+      <div class="desktop-window-title">SCRAP LAB <span>INTERACTIVE WORLD MAP</span></div>
+    </div>
+    <div class="desktop-window-controls">
+      <button id="desktopWindowMinimize" type="button" class="desktop-window-button minimize" title="Minimize" aria-label="Minimize"></button>
+      <button id="desktopWindowMaximize" type="button" class="desktop-window-button maximize" title="Maximize" aria-label="Maximize"></button>
+      <button id="desktopWindowClose" type="button" class="desktop-window-button close" title="Close" aria-label="Close"></button>
+    </div>
+  </header>
+  <main class="map-shell" id="mapShell">
+    <header class="map-header">
+      <button class="map-badge" id="worldLab" type="button" title="Return to World Lab" aria-label="Return to World Lab"><span>M</span></button>
+      <div class="title-block"><span>SCRAPLAB CARTOGRAPHY SYSTEM</span><strong>WORLD MAP</strong></div>
+      <div class="world-nav">
+        <button class="world-back" id="worldBack" type="button" title="Previous view (Alt + Left)" aria-label="Previous world view" hidden>‹</button>
+        <button class="save-block" id="worldToggle" type="button" title="Switch saved world (W)" aria-haspopup="dialog" aria-controls="worldPicker" aria-expanded="false" disabled>
+          <span id="saveName">SELECTED SAVE</span><strong id="worldName">OVERWORLD</strong>
+        </button>
+      </div>
+      <span class="source-badge" id="sourceBadge">OFFLINE MAP · CONNECTING</span>
+      <label class="map-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" autocomplete="off" placeholder="Find a landmark, part, or cell…" aria-label="Search map"><kbd>/</kbd></label>
+      <button class="machine-button compact" id="openBrowser" type="button">OPEN IN BROWSER</button>
+      <button class="machine-button dark compact map-link-button" id="mapLink" type="button"><i></i><span>MAP LINK</span></button>
+      <button class="machine-button dark compact terrain-mode-button" id="cameraMode" type="button" aria-pressed="true" title="Cycle Game Map, Topographic, and Terrain Debug views">GAME MAP</button>
+      <button class="machine-button dark compact return-button" id="worldLabText" type="button">WORLD LAB</button>
+    </header>
+
+    <section class="world-picker" role="dialog" aria-labelledby="worldPickerTitle" id="worldPicker" hidden>
+      <div class="world-picker-head"><strong id="worldPickerTitle">SAVED WORLDS</strong><span id="worldCount"></span><button id="worldClose" type="button" aria-label="Close worlds">×</button></div>
+      <label class="world-filter"><span aria-hidden="true">⌕</span><input type="search" id="worldFilter" placeholder="World, floor, depth or cell (7, -2)" aria-label="Filter saved worlds by name, floor, depth or Overworld cell" autocomplete="off"><kbd>ESC</kbd></label>
+      <div class="world-options" id="worldOptions"></div>
+    </section>
+    <section class="world-picker scene-lighting" role="dialog" id="sceneLighting" aria-labelledby="sceneTitle" hidden>
+<div class="world-picker-head"><strong id="sceneTitle">SKY &amp; LIGHTING</strong><button id="sceneClose" type="button" aria-label="Close lighting controls">×</button></div>
+<div class="world-options">
+<div class="lighting-modes" role="group" aria-label="Lighting source">
+<button type="button" data-lighting="map" aria-pressed="true">MAP</button>
+<button type="button" data-lighting="saved" aria-pressed="false" id="sceneSaved">SAVED</button>
+<button type="button" data-lighting="preview" aria-pressed="false">PREVIEW</button>
+<button type="button" data-lighting="interior" hidden aria-pressed="false">ROOM PROFILE</button>
+</div>
+<label id="sceneHours"><span>TIME OF DAY</span><output id="sceneClock" for="sceneTime">12:00</output><input id="sceneTime" aria-label="Preview time of day" type="range" min="0" max="1439" step="1" value="720"></label>
+<label id="sceneContrast" hidden><span>EXPOSURE</span><output id="sceneEv" for="sceneExposure">0.0 EV</output><input id="sceneExposure" aria-label="Exposure in tenths of an EV" type="range" min="-10" max="10" step="1" value="0"></label>
+<p id="sceneSource"></p>
+<div id="sceneRendering" hidden></div>
+</div>
+</section>
+<section class="world-picker section-menu" role="dialog" id="sectionMenu" aria-labelledby="sectionMenuTitle" hidden>
+      <div class="world-picker-head"><strong id="sectionMenuTitle">VERTICAL VIEW</strong><button id="sectionClose" type="button" aria-label="Close vertical view">×</button></div>
+      <div class="world-options" id="sectionOptions"></div>
+    </section>
+    <section class="map-workspace">
+      <aside class="layer-rail" id="layerRail">
+        <div class="rail-head"><div><span>LAYER CONTROL</span><strong id="worldSystems">OVERWORLD SYSTEMS</strong></div><button id="collapseLayers" type="button" aria-label="Collapse layer rail">‹</button></div>
+        <div class="preset-grid" role="group" aria-label="Layer presets">
+          <button type="button" data-preset="clean">CLEAN</button><button type="button" data-preset="activity">ACTIVITY</button>
+          <button type="button" data-preset="builds">BUILDS</button><button type="button" data-preset="landmarks">LANDMARKS</button>
+          <button class="wide" type="button" data-preset="everything">EVERYTHING</button>
+        </div>
+        <div id="layerGroups" class="layer-groups"></div>
+        <div class="coverage-card"><i></i><div><strong id="coverageTitle">SAVE COVERAGE</strong><span id="coverageText">Waiting for the read-only Overworld scan.</span></div></div>
+      </aside>
+
+      <section class="map-viewport" id="viewport" tabindex="0" aria-label="Interactive Overworld map">
+        <canvas id="scene"></canvas>
+        <button class="train-jump" id="trainJump" type="button" hidden aria-label="Zoom to the saved train"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12V3l2-1h8l2 1v9l-2 1H5zM3 8h12M9 2v6M6 13l-3 4M12 13l3 4M5 15h8M5 10.5h2M11 10.5h2"/></svg>SAVED TRAIN</button>
+        <div class="world-work" id="worldWork" hidden><span role="status" id="worldMessage"></span><button id="worldCancel" type="button">CANCEL</button></div>
+        <div class="section-bar" id="sectionBar" role="group" aria-label="Visible elevation" hidden>
+          <button id="sectionLower" type="button" title="Lower by 1 m (Page Down)" aria-label="Lower cut">−</button>
+          <input type="range" id="sectionSlider" step=".25" aria-label="Cut height in metres">
+          <button id="sectionRaise" type="button" title="Raise by 1 m (Page Up)" aria-label="Raise cut">+</button>
+          <label><span>Z</span><input id="sectionHeight" type="number" step=".25" aria-label="Exact cut height in metres"></label>
+          <button id="sectionReset" type="button" title="Reset to the starting view height" aria-label="Reset cut height">↺</button>
+        </div>
+        <div class="viewport-status"><span id="rendererState">STARTING RENDERER</span><span id="progressiveState">CONNECTING TO SCRAPLAB</span></div>
+        <div class="session-notice" id="sessionNotice" hidden><div role="status" aria-live="polite"><strong id="sessionTitle"></strong><p id="sessionText"></p></div><button id="reconnectSession" class="machine-button dark" type="button">TRY RECONNECTING</button></div>
+        <div class="search-results" id="searchResults" hidden></div>
+        <div class="camera-switch" role="group" aria-label="Camera view"><button id="viewMap" type="button" aria-pressed="true" title="North-up map">MAP</button><button id="view3d" type="button" aria-pressed="false" title="Orbit and inspect the world in 3D">3D</button><button id="viewAvoid" type="button" hidden aria-label="Avoid solid walls in close 3D views" aria-pressed="false" title="Keep the camera clear of walls and rock within 160 m of focus (C)">AVOID</button><button type="button" id="viewLighting" hidden aria-controls="sceneLighting" aria-label="3D lighting" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" title="3D lighting (L)"><svg viewBox="0 0 20 20" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="10" cy="10" r="4"></circle><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.64 3.64l1.41 1.41m9.9 9.9 1.41 1.41m0-12.72-1.41 1.41m-9.9 9.9-1.41 1.41"></path></svg></button></div>
+        <button class="compass" id="compass" type="button" title="Reset north and frame world"><b>N</b><i></i></button>
+        <div class="scale-bar" id="scaleBar"><i></i><span>—</span></div>
+        <div class="map-tooltip" id="mapTooltip" hidden></div>
+        <div class="empty-state" id="emptyState" hidden><span>◇</span><strong>NO VISIBLE MAP OBJECTS</strong><p>Enable a layer or choose a preset.</p></div>
+        <div class="loading-state" id="loadingState"><div class="loading-diamond"><span>M</span></div><strong id="loadingTitle">SCANNING OFFLINE OVERWORLD</strong><p id="loadingText">Starting the read-only save scanner.</p><div class="loading-track"><i id="loadingProgress"></i></div><button class="machine-button dark loading-cancel" id="cancelScan" type="button">CANCEL SCAN</button></div>
+        <div class="error-state" id="errorState" hidden><span>!</span><strong id="errorTitle">MAP COULD NOT LOAD</strong><p id="errorText"></p><button class="machine-button" id="retryLoad" type="button">RETRY LOADING</button></div>
+        <div class="controls-hint" id="controlsHint">DRAG PAN · WHEEL ZOOM · DOUBLE-CLICK FOCUS · ARROWS MOVE · +/− ZOOM · F FRAME · N NORTH · ESC CLEAR</div>
+        <div class="perf-overlay" id="perfOverlay" hidden><strong>RENDER DIAGNOSTICS</strong><pre id="perfText"></pre></div>
+      </section>
+
+      <aside class="inspector" id="inspector">
+        <div class="inspector-head"><div><span>SELECTION INSPECTOR</span><strong id="selectionName">NOTHING SELECTED</strong></div><button id="collapseInspector" type="button" aria-label="Collapse inspector">›</button></div>
+        <div class="inspector-empty" id="inspectorEmpty"><span>◇</span><strong>SELECT A MAP OBJECT</strong><p>Click a marker, cluster, or terrain cell to inspect its complete position and source data.</p></div>
+        <div id="inspectorContent" hidden>
+          <div class="selection-identity"><i id="selectionSwatch"></i><div><strong id="selectionType">—</strong><span id="selectionState">SNAPSHOT · FIXTURE</span></div></div>
+          <div class="inspector-tabs" role="tablist"><button class="active" type="button" data-tab="overview">OVERVIEW</button><button type="button" data-tab="position">POSITION</button><button type="button" id="contentsTab" data-tab="contents" hidden>CONTENTS</button><button type="button" data-tab="details">DETAILS</button></div>
+          <section class="tab-panel active" data-panel="overview">
+            <div id="unitPortrait" class="unit-portrait" hidden>
+              <div class="unit-picture">
+                <canvas id="unitStill" width="4" height="3" hidden role="img"></canvas>
+                <img id="unitEmblem" alt="" hidden>
+                <button type="button" id="unitLeft" aria-label="Turn model left" hidden>‹</button>
+                <button type="button" id="unitRight" aria-label="Turn model right" hidden>›</button>
+              </div>
+              <div class="unit-caption"><span id="unitPose" role="status"></span><span id="unitBearing"></span></div>
+            </div>
+            <div id="worldRoutes" hidden></div>
+            <dl><dt>WORLD</dt><dd id="detailWorld">—</dd><dt>CELL</dt><dd id="detailCell">—</dd><dt>SOURCE</dt><dd id="detailSource">—</dd><dt>CONFIDENCE</dt><dd id="detailConfidence">—</dd></dl><dl id="inspectionFacts" class="inspection-facts"></dl><div id="inspectionRelated"></div><div id="inspectionNote" role="status" class="inspection-note"></div></section>
+          <section class="tab-panel" data-panel="contents"><div id="inspectionItems"></div></section>
+          <section class="tab-panel" data-panel="position"><dl><dt>WORLD XYZ</dt><dd id="detailPosition">—</dd><dt>ROTATION XYZW</dt><dd id="detailRotation">—</dd><dt>BOUNDS XYZ</dt><dd id="detailBounds">—</dd><dt>FOCUS DISTANCE</dt><dd id="detailDistance">—</dd></dl></section>
+          <section class="tab-panel" data-panel="details"><p id="detailDescription">—</p><dl><dt>STABLE ID</dt><dd id="detailStableId">—</dd><dt>LIFECYCLE</dt><dd id="detailLifecycle">—</dd></dl></section>
+          <div id="inspectionTools" class="inspection-tools"></div>
+          <div class="inspector-actions"><button id="focusSelection" class="machine-button" type="button">FOCUS</button><button id="copyCoordinates" class="machine-button dark" type="button">COPY XYZ</button><button id="isolateLayer" class="machine-button dark" type="button">ISOLATE LAYER</button></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="telemetry-rail">
+      <span><b>CURSOR</b><i id="cursorCoordinates">—</i></span><span><b>CELL</b><i id="cursorCell">—</i></span>
+      <span><b>WORLD</b><i id="telemetryWorld">OVERWORLD</i></span><span><b>SCALE</b><i id="telemetryScale">—</i></span>
+      <span><b>HEADING</b><i id="telemetryHeading">NORTH · 0°</i></span><span class="quality"><b>QUALITY</b><button id="qualityButton" type="button">HIGH</button></span>
+      <span><b>VISIBLE</b><i id="visibleCount">0 / 0</i></span><span><b>FPS</b><i id="frameRate">—</i></span>
+      <span class="telemetry-health"><i></i><b id="snapshotId">FIXTURE LOADING</b></span>
+    </footer>
+  </main>
+
+  <section class="map-link-backdrop" id="mapLinkModal" hidden aria-modal="true" role="dialog" aria-labelledby="mapLinkTitle">
+    <article class="map-link-panel">
+      <div class="map-link-hazard"></div>
+      <header>
+        <span class="map-link-diamond"><i>↯</i></span>
+        <div><small>SCRAPLAB READ-ONLY GAME BRIDGE</small><strong id="mapLinkTitle">WORLD MAP LINK</strong><p>Install or update the owned diagnostic runtime used by in-game map tests.</p></div>
+        <button id="mapLinkCloseX" type="button" aria-label="Close Map Link">×</button>
+      </header>
+      <div class="map-link-body">
+        <div class="map-link-state"><i id="mapLinkLamp"></i><div><small>PATCH STATUS</small><strong id="mapLinkState">CHECKING MAP LINK</strong><p id="mapLinkMessage">Reading the installed command runtime without changing it.</p></div><span id="mapLinkCompatibility">CHECKING</span></div>
+        <div class="map-link-progress"><i id="mapLinkProgress"></i></div>
+        <div class="map-link-facts">
+          <span><b>HOST ONLY</b><small>Only the Survival host can run `/slmaptest creation`.</small></span>
+          <span><b>READ ONLY</b><small>The probe records transforms and never moves or edits creations.</small></span>
+          <span><b>TARGET AUDIT</b><small>Warehouse roof · cell -20,-1 · 1 body · 80 shapes.</small></span>
+        </div>
+        <div class="map-link-guide" id="mapLinkGuide">Close Scrap Mechanic before installing. After a successful update, restart the game, aim at a bad pipe part, and run <b>/slmaptest creation</b>.</div>
+      </div>
+      <footer><button class="machine-button dark" id="mapLinkClose" type="button">CLOSE</button><button class="machine-button" id="mapLinkAction" type="button" disabled>CHECKING STATUS</button></footer>
+    </article>
+  </section>
+  <dialog class="session-dialog" id="browserSession" aria-labelledby="browserSessionTitle">
+    <header><div><small>LOCAL MAP SESSION</small><h2 id="browserSessionTitle">YOUR MAP IN A BROWSER</h2></div><button id="closeBrowserSession" type="button" aria-label="Close browser session details">×</button></header>
+    <p>This link works on this computer while the desktop map window stays open. You can minimize that window.</p>
+    <p>Closing the map or ScrapLab ends the link. Reopening the map creates a new one. Browser tabs share the same saved snapshot; each tab has its own view.</p>
+    <label for="browserSessionUrl">LOCAL LINK</label><input id="browserSessionUrl" type="text" readonly spellcheck="false">
+    <p id="browserSessionMessage" role="status" aria-live="polite"></p>
+    <footer><button id="copyBrowserLink" class="machine-button dark" type="button">COPY LINK</button><button id="launchBrowser" class="machine-button" type="button">OPEN IN BROWSER</button></footer>
+  </dialog>
+  <script src="host.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

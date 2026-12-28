@@ -211,7 +211,7 @@ namespace RaidRescue
                         definition.ModKey);
                     AdaptivePatchSupport.DeleteBuildActivation(
                         definition.ModKey);
-                    bool known = AreAllKnownClean(states);
+                    bool known = AreAllKnownClean(states, build);
                     AdaptivePatchSupport.FillResult(
                         result, build,
                         known
@@ -230,8 +230,9 @@ namespace RaidRescue
                 {
                     string reason = "";
                     List<string> unknownPaths =
-                        UnknownCleanPaths(states);
-                    bool trusted = cleanCount == states.Count &&
+                        UnknownCleanPaths(states, build);
+                    bool repair = CanRepair(definition.ModKey, build, states);
+                    bool trusted = repair || cleanCount == states.Count &&
                         (unknownPaths.Count == 0 ||
                          AdaptivePatchSupport.CanAdaptCleanFiles(
                             build, unknownPaths, out reason));
@@ -245,7 +246,7 @@ namespace RaidRescue
                             : reason));
                     }
 
-                    AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
+                    if (!repair) AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
                         definition.ModKey,
                         "Steam Verify restored every protected " +
                         definition.DisplayName + " target to a verified clean state.");
@@ -341,6 +342,9 @@ namespace RaidRescue
                 {
                     foreach (FileState state in states)
                     {
+                        // Include the current target even if replacement throws
+                        // after the filesystem has already committed the bytes.
+                        replaced.Add(state);
                         if (exactRestore)
                         {
                             AdaptivePatchReceiptFile file =
@@ -359,7 +363,6 @@ namespace RaidRescue
                                 state.Path, state.OutputBytes,
                                 definition.ModKey + "-adaptive");
                         }
-                        replaced.Add(state);
                         if (!HashEquals(
                             AdaptivePatchSupport.Sha256(state.Path),
                             state.OutputHash))
@@ -392,7 +395,7 @@ namespace RaidRescue
                 result.Success = true;
                 result.Installed = enabled;
                 result.FilesPatched = states.Count;
-                bool adaptive = !AreAllKnownClean(states);
+                bool adaptive = !AreAllKnownClean(states, build);
                 AdaptivePatchSupport.FillResult(
                     result, build,
                     enabled
@@ -427,18 +430,19 @@ namespace RaidRescue
                         };
                     foreach (FileState state in states)
                     {
-                        string activeBase =
-                            AdaptivePatchSupport.CaptureBaseBackup(
-                                definition.ModKey,
-                                state.Definition.RelativePath,
-                                state.BackupFile,
-                                state.CurrentHash);
+                        byte[] cleanBytes = state.Installed
+                            ? state.Document.Render(state.CleanText) : null;
+                        string cleanHash = cleanBytes == null ? state.CurrentHash :
+                            AdaptivePatchSupport.Sha256(cleanBytes);
+                        string activeBase = AdaptivePatchSupport.CaptureCleanBase(
+                            definition.ModKey, state.Definition.RelativePath,
+                            state.BackupFile, cleanHash, cleanBytes);
                         newReceipt.Files.Add(
                             new AdaptivePatchReceiptFile
                             {
                                 RelativePath =
                                     state.Definition.RelativePath,
-                                SourceHash = state.CurrentHash,
+                                SourceHash = cleanHash,
                                 OutputHash = state.OutputHash,
                                 BackupPath = activeBase,
                                 Newline = state.Document.Newline == "\r\n"
@@ -718,12 +722,15 @@ namespace RaidRescue
                 return result;
             }
 
+            if (clean > 0 && installed > 0 && CanRepair(definition.ModKey, build, states))
+                return SteamUpdateRepair.Available(result, build);
+
             if (clean == states.Count)
             {
                 AdaptivePatchSupport.DiscardReceiptIfSuperseded(
                     definition.ModKey, gamePath);
                 List<string> unknownPaths =
-                    UnknownCleanPaths(states);
+                    UnknownCleanPaths(states, build);
                 string reason = "";
                 bool known = unknownPaths.Count == 0;
                 bool canApply = known ||
@@ -739,8 +746,8 @@ namespace RaidRescue
                             : PatchCompatibilityState.OtherModification,
                     !known, canApply,
                     known
-                        ? "Verified official " +
-                            definition.DisplayName + " files."
+                        ? "Verified compatible " + definition.DisplayName +
+                            " files, including recognized ScrapLab changes."
                         : reason);
                 return result;
             }
@@ -755,17 +762,22 @@ namespace RaidRescue
                 }
             }
             result.Installed = false;
+            bool patchEvidence = installed > 0;
+            foreach (FileState state in states)
+                patchEvidence |= state.Document.NormalizedText.Contains(
+                    state.Definition.Marker);
             AdaptivePatchSupport.FillResult(
                 result, build,
-                clean + installed > 0
+                patchEvidence
                     ? PatchCompatibilityState.PartialConflict
                     : PatchCompatibilityState.UnsupportedCode,
                 false, false,
                 (failed == null
                     ? "A protected file"
                     : failed.Definition.DisplayName) +
-                " contains changed, duplicated, or partial " +
-                definition.DisplayName + " code.");
+                (patchEvidence
+                    ? " contains changed, duplicated, or partial " + definition.DisplayName + " code."
+                    : " has unsupported game code in a protected " + definition.DisplayName + " target."));
             return result;
         }
 
@@ -836,21 +848,33 @@ namespace RaidRescue
             return states;
         }
 
-        private static List<string> UnknownCleanPaths(
+        private static bool CanRepair(string key, SteamBuildInfo build,
             List<FileState> states)
+        {
+            SteamUpdateRepair repair = new SteamUpdateRepair(key, build);
+            foreach (FileState state in states)
+                repair.Check(state.Definition.RelativePath, state.CurrentHash,
+                    state.Clean, state.Installed);
+            return repair.Ready;
+        }
+
+        private static List<string> UnknownCleanPaths(
+            List<FileState> states, SteamBuildInfo build)
         {
             List<string> paths = new List<string>();
             foreach (FileState state in states)
             {
-                if (!HashEquals(
-                    state.CurrentHash,
-                    state.Definition.KnownCleanHash) &&
+                if (!SteamUpdateRepair.IsVerifiedNative(state.Definition.RelativePath, state.CurrentHash) &&
+                    !HashEquals(state.CurrentHash, state.Definition.KnownCleanHash) &&
                     (state.Definition.TrustedCleanVariant == null ||
                      !state.Definition.TrustedCleanVariant(
                         state.Document.NormalizedText)) &&
-                    !TreeSaplingsPatchService.IsTrustedOutput(
+                    !StackSizeModifierPatchService.IsTrustedInstalledShape(
                         state.Definition.RelativePath,
-                        state.CurrentHash) &&
+                        state.CurrentHash, build) &&
+                    !AdaptivePatchSupport.IsTrustedSharedPartOutput(
+                        state.Definition.RelativePath,
+                        state.CurrentHash, build) &&
                     !TreeSaplingsPatchService.HasIntactSharedPatch(
                         state.Definition.RelativePath,
                         state.Document.NormalizedText))
@@ -862,9 +886,9 @@ namespace RaidRescue
         }
 
         private static bool AreAllKnownClean(
-            List<FileState> states)
+            List<FileState> states, SteamBuildInfo build)
         {
-            return UnknownCleanPaths(states).Count == 0;
+            return UnknownCleanPaths(states, build).Count == 0;
         }
 
         private static int CountClean(List<FileState> states)

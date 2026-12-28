@@ -777,15 +777,36 @@ namespace RaidRescue
             return result;
         }
 
+        // A verified map snapshot already contains the raid analysis. Interior
+        // views only need the pickups and must never grant repair actions.
+        internal static AnalysisResult ReadInteriorDrops(string path)
+        {
+            ValidatePath(path);
+            if (IsGameRunning())
+                throw new InvalidOperationException("Close Scrap Mechanic before opening another world.");
+            var result = NewAnalysis(path);
+            using (var database = SqliteDatabase.OpenReadOnly(path))
+            {
+                long version, tick;
+                database.ReadGameInfo(out version, out tick);
+                result.SaveVersion = version;
+                result.GameTick = tick;
+                result.DroppedItems = ReadDroppedItems(database, tick, result, true, true);
+            }
+            result.DroppedItemCount = result.DroppedItems.Count;
+            result.DroppedItemsScanned = result.Success = true;
+            return result;
+        }
+
         private static List<DroppedItemInfo> ReadDroppedItems(
             SqliteDatabase database, long gameTick,
-            AnalysisResult analysis, bool includeIcons)
+            AnalysisResult analysis, bool includeIcons, bool interiorsOnly = false)
         {
             List<DroppedItemInfo> items = new List<DroppedItemInfo>();
             Dictionary<int, string> worldNames =
                 WorldStorage.ReadWorldNames(database);
             foreach (HarvestableRecord harvestable in
-                database.ReadHarvestables())
+                database.ReadHarvestables(interiorsOnly))
             {
                 string harvestableUuid;
                 PositionInfo position;
@@ -796,6 +817,19 @@ namespace RaidRescue
 
                 try
                 {
+                    if (position == null || Double.IsNaN(position.X) ||
+                        Double.IsNaN(position.Y) || Double.IsNaN(position.Z) ||
+                        Double.IsInfinity(position.X) ||
+                        Double.IsInfinity(position.Y) ||
+                        Double.IsInfinity(position.Z) ||
+                        (int)Math.Floor(position.X / 64.0) !=
+                            harvestable.CellX ||
+                        (int)Math.Floor(position.Y / 64.0) !=
+                            harvestable.CellY)
+                    {
+                        throw new InvalidDataException(
+                            "Its serialized transform does not agree with its Harvestable cell.");
+                    }
                     if (harvestable.Id < 0 ||
                         harvestable.Id > UInt32.MaxValue)
                     {
@@ -930,7 +964,7 @@ namespace RaidRescue
                 .ToList();
         }
 
-        private static bool TryReadHarvestableData(
+        internal static bool TryReadHarvestableData(
             byte[] data, out string uuid, out PositionInfo position)
         {
             uuid = null;
@@ -953,8 +987,10 @@ namespace RaidRescue
             position = new PositionInfo
             {
                 Z = ReadBigEndianSingle(data, 36),
-                X = ReadBigEndianSingle(data, 40),
-                Y = ReadBigEndianSingle(data, 44)
+                // Harvestable payloads serialize world Y before world X.
+                // The relational cell columns retain ordinary X/Y order.
+                X = ReadBigEndianSingle(data, 44),
+                Y = ReadBigEndianSingle(data, 40)
             };
             return true;
         }
@@ -969,7 +1005,7 @@ namespace RaidRescue
             return BitConverter.ToSingle(bytes, 0);
         }
 
-        private static bool IsLooseLootType(string uuid)
+        internal static bool IsLooseLootType(string uuid)
         {
             return String.Equals(
                     uuid, NormalLootUuid,
@@ -982,7 +1018,7 @@ namespace RaidRescue
                     StringComparison.OrdinalIgnoreCase);
         }
 
-        private static string LootTypeName(string uuid)
+        internal static string LootTypeName(string uuid)
         {
             if (String.Equals(
                 uuid, LimitedLootUuid,

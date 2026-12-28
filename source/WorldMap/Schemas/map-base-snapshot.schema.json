@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scraplab.local/schema/world-map/map-base-snapshot-v1.json",
+  "title": "ScrapLab MapBaseSnapshot v1",
+  "type": "object",
+  "required": [
+    "SchemaVersion",
+    "SnapshotId",
+    "SourceMode",
+    "CreatedUtc",
+    "TerrainFidelity",
+    "World",
+    "TerrainCells",
+    "Layers",
+    "Coverage",
+    "Warnings"
+  ],
+  "properties": {
+    "SchemaVersion": { "const": 1 },
+    "SnapshotId": { "type": "string", "minLength": 1 },
+    "SourceMode": {
+      "enum": ["OFFLINE_DB", "EXACT_EXPORT", "LIVE"]
+    },
+    "SaveFingerprint": { "type": "string" },
+    "GameVersion": { "type": "string" },
+    "SteamBuildId": { "type": "string" },
+    "CreatedUtc": { "type": "string" },
+    "TerrainFidelity": {
+      "enum": [
+        "SCHEMATIC",
+        "TILE_LAYOUT",
+        "TILE_ART",
+        "COARSE_HEIGHT",
+        "SURFACE_HEIGHT",
+        "ASSET_GEOMETRY"
+      ]
+    },
+    "World": { "$ref": "#/$defs/world" },
+    "TerrainBasemap": { "$ref": "#/$defs/terrainBasemap" },
+    "TerrainCells": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cell" }
+    },
+    "TerrainSurfaceProfiles": { "type": "array" },
+    "UnitSeedIcons": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "Layers": { "type": "array" },
+    "Coverage": { "type": "array" },
+    "Warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "world": {
+      "type": "object",
+      "required": ["Id", "Name", "Kind", "Seed", "CellSize", "Bounds", "CoordinateSystem"]
+    },
+    "cell": {
+      "type": "object",
+      "required": ["X", "Y", "TileUuid", "OffsetX", "OffsetY", "Rotation", "Flags", "GroupId"]
+    },
+    "terrainBasemap": {
+      "type": "object",
+      "required": [
+        "Route", "Sha256", "Width", "Height", "MetersPerPixel",
+        "WorldMinX", "WorldMaxX", "WorldMinY", "WorldMaxY",
+        "BakedLiquidKinds", "BakedLiquidPlacementCount",
+        "BakedChemicalPlacementCount", "BakedOilPlacementCount",
+        "RendererVersion", "Tiles", "CloseTerrain", "FlattenVolumes"
+      ],
+      "properties": {
+        "Route": { "type": "string", "minLength": 1 },
+        "Sha256": { "type": "string", "minLength": 1 },
+        "Width": { "type": "integer", "minimum": 1 },
+        "Height": { "type": "integer", "minimum": 1 },
+        "MetersPerPixel": { "type": "number", "exclusiveMinimum": 0 },
+        "WorldMinX": { "type": "number" },
+        "WorldMaxX": { "type": "number" },
+        "WorldMinY": { "type": "number" },
+        "WorldMaxY": { "type": "number" },
+        "PaletteSource": { "type": "string" },
+        "WaterFidelity": { "type": "string" },
+        "BakedLiquidKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["CHEMICAL", "OIL"] }
+        },
+        "BakedLiquidPlacementCount": { "type": "integer", "minimum": 0 },
+        "BakedChemicalPlacementCount": { "type": "integer", "minimum": 0 },
+        "BakedOilPlacementCount": { "type": "integer", "minimum": 0 },
+        "RendererVersion": { "type": "string", "minLength": 1 },
+        "DetailMetersPerPixel": { "type": "number", "exclusiveMinimum": 0 },
+        "DetailWidth": { "type": "integer", "minimum": 1 },
+        "DetailHeight": { "type": "integer", "minimum": 1 },
+        "TilePixels": { "type": "integer", "minimum": 1 },
+        "TileColumns": { "type": "integer", "minimum": 1 },
+        "TileRows": { "type": "integer", "minimum": 1 },
+        "Tiles": { "type": "array" },
+        "CloseTerrain": {
+          "type": "object",
+          "required": [
+            "Route", "Sha256", "ByteLength", "HeightResolution",
+            "MaterialResolution", "RecordBytes", "Profiles"
+          ],
+          "properties": {
+            "Route": { "type": "string", "pattern": "^terrain-derived/close-[0-9a-f]{12}\\.bin$" },
+            "Sha256": { "type": "string", "minLength": 1 },
+            "ByteLength": { "type": "integer", "minimum": 1 },
+            "HeightResolution": { "const": 33 },
+            "MaterialResolution": { "const": 65 },
+            "RecordBytes": { "const": 38156 },
+            "Profiles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["Id", "ByteOffset", "ByteLength"],
+                "properties": {
+                  "Id": { "type": "string", "minLength": 1 },
+                  "ByteOffset": { "type": "integer", "minimum": 0 },
+                  "ByteLength": { "const": 38156 }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "FlattenVolumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["CenterX", "CenterY", "Radius", "TargetElevation", "LocalCellOnly", "CellX", "CellY"],
+            "properties": {
+              "CenterX": { "type": "number" },
+              "CenterY": { "type": "number" },
+              "Radius": { "type": "number", "exclusiveMinimum": 0 },
+              "TargetElevation": { "type": "number" },
+              "LocalCellOnly": { "type": "boolean" },
+              "CellX": { "type": "integer" },
+              "CellY": { "type": "integer" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

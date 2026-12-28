@@ -4,7 +4,7 @@ import {
 	LoaderUtils,
 	Scene,
 	TextureLoader
-} from 'three';
+} from '../three.module.min.js';
 
 import { TGALoader } from '../loaders/TGALoader.js';
 import { ColladaParser } from './collada/ColladaParser.js';
@@ -30,6 +30,17 @@ import { ColladaComposer } from './collada/ColladaComposer.js';
  * @three_import import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
  */
 class ColladaLoader extends Loader {
+
+	constructor( manager ) {
+
+		super( manager );
+		// ScrapLab's map replaces imported materials with the authoritative
+		// textures from the matching .rend definition. Geometry-only loading
+		// can disable stale author-workstation image references without changing
+		// the default ColladaLoader behavior used elsewhere.
+		this.loadTextures = true;
+
+	}
 
 	/**
 	 * Starts loading from the given URL and passes the loaded Collada asset
@@ -118,7 +129,7 @@ class ColladaLoader extends Loader {
 		}
 
 		// Compose Three.js objects from library data
-		const composer = new ColladaComposer( library, collada, textureLoader, tgaLoader );
+		const composer = new ColladaComposer( library, collada, textureLoader, tgaLoader, this.loadTextures );
 		const { scene, animations, kinematics } = composer.compose();
 
 		scene.animations = animations;

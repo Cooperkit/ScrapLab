@@ -9,6 +9,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using ScrapLab.WorldMap;
 
 namespace RaidRescue
 {
@@ -16,6 +17,19 @@ namespace RaidRescue
     {
         [STAThread]
         private static void Main(string[] args)
+        {
+            try { if (!AppUpdateService.CheckInstallationAtStartup()) return; }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message + "\r\n\r\nKeep the entire release folder together. If an update was interrupted, run ScrapLab.Updater.exe first.",
+                    "ScrapLab installation needs attention", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            RunApplication(args);
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void RunApplication(string[] args)
         {
             try { ProductPaths.EnsureLegacyDataMigrated(); }
             catch { }
@@ -278,6 +292,7 @@ namespace RaidRescue
         private readonly PerformanceScanOperationManager
             performanceScans;
         private readonly CreationOperationManager creationOperations;
+        private WorldMapForm worldMapForm;
         private int updateCheckActive;
         private int updateInstallActive;
         private int gamePatchOperationActive;
@@ -428,7 +443,51 @@ namespace RaidRescue
             }
             performanceScans.Dispose();
             creationOperations.Dispose();
+            if (worldMapForm != null && !worldMapForm.IsDisposed)
+                worldMapForm.Close();
             base.OnFormClosing(e);
+        }
+
+        internal bool OpenWorldMap(string selectedSave)
+        {
+            try
+            {
+                if (worldMapForm != null && !worldMapForm.IsDisposed)
+                {
+                    if (worldMapForm.WindowState == FormWindowState.Minimized)
+                        worldMapForm.WindowState = FormWindowState.Normal;
+                    worldMapForm.Show();
+                    worldMapForm.Activate();
+                    return true;
+                }
+                string webRoot = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "WorldMap", "Web");
+                worldMapForm = new WorldMapForm(webRoot, selectedSave);
+                worldMapForm.ToolHandoff = delegate(WorldMapForm.MapToolHandoff request)
+                {
+                    if (browser.Document == null) return false;
+                    object accepted = browser.Document.InvokeScript("openMapTool", new object[] { WorldMapUtilities.Serialize(request) });
+                    bool result = accepted is bool && (bool)accepted;
+                    // Owned windows otherwise stay above their owner and conceal
+                    // the destination. The map button restores this same session.
+                    if (result) { worldMapForm.Hide(); Show(); Activate(); }
+                    return result;
+                };
+                worldMapForm.FormClosed += delegate { worldMapForm = null; };
+                worldMapForm.Show(this);
+                return true;
+            }
+            catch
+            {
+                if (worldMapForm != null)
+                {
+                    try { worldMapForm.Dispose(); }
+                    catch { }
+                    worldMapForm = null;
+                }
+                return false;
+            }
         }
 
         internal PerformanceScanStartResult BeginPerformanceScan(
@@ -505,6 +564,9 @@ namespace RaidRescue
             return performanceScans.GetWorldCells(
                 operationId, worldId, offset, limit);
         }
+
+        internal PerformanceCellSummary GetPerformanceMapCell(string operationId, int worldId, int x, int y)
+        { return performanceScans.GetMapCell(operationId, worldId, x, y); }
 
         internal PerformanceReportExportResult ExportPerformanceReport(
             string operationId)
@@ -594,10 +656,6 @@ namespace RaidRescue
         }
 
         internal bool BeginUpdateInstall(
-            string assetUrl,
-            string digest,
-            string patchAssetUrl,
-            string patchDigest,
             string latestVersion)
         {
             if (Interlocked.CompareExchange(
@@ -608,8 +666,6 @@ namespace RaidRescue
             {
                 AppUpdateResult result =
                     AppUpdateService.PrepareAndLaunchUpdate(
-                        assetUrl, digest,
-                        patchAssetUrl, patchDigest,
                         latestVersion);
                 NotifyUpdateScript(
                     "receiveUpdateInstall", result, false,
@@ -849,6 +905,11 @@ namespace RaidRescue
             return Serialize(owner.BeginCreationScan(path));
         }
 
+        public bool OpenWorldMap(string selectedSave)
+        {
+            return owner.OpenWorldMap(selectedSave ?? String.Empty);
+        }
+
         public string GetCreationScanStatus(string operationId)
         {
             return Serialize(owner.GetCreationScanStatus(operationId));
@@ -901,6 +962,11 @@ namespace RaidRescue
             return Serialize(owner.GetPerformanceWorldCells(
                 operationId, worldId, offset, limit));
         }
+
+        public string GetPerformanceMapCell(string operationId, int worldId, int x, int y)
+        { return WorldMapUtilities.Serialize(owner.GetPerformanceMapCell(operationId, worldId, x, y)); }
+        public bool ValidateMapHandoffSource(string path, string fingerprint)
+        { try { return !RaidService.IsGameRunning() && CreationCleaner.Fingerprint(path) == fingerprint; } catch { return false; } }
 
         public string ExportPerformanceReport(string operationId)
         {
@@ -956,21 +1022,36 @@ namespace RaidRescue
             return AppUpdateService.CurrentVersion;
         }
 
+        public string ClearWorldMapCache()
+        {
+            try { return Serialize(new { Success = true, Count = WorldMapMaintenance.ClearCache() }); }
+            catch (Exception ex) { return Serialize(new { Success = false, Error = ex.Message }); }
+        }
+
+        public string ExportWorldMapDiagnostics()
+        {
+            try
+            {
+                string report = WorldMapMaintenance.Diagnostics();
+                using (var dialog = new SaveFileDialog { Title = "Save map diagnostics", Filter = "JSON report (*.json)|*.json", FileName = "ScrapLab-map-diagnostics.json" })
+                {
+                    if (dialog.ShowDialog(owner) != DialogResult.OK) return Serialize(new { Success = false, Cancelled = true });
+                    File.WriteAllText(dialog.FileName, report, new UTF8Encoding(false));
+                    return Serialize(new { Success = true });
+                }
+            }
+            catch { return Serialize(new { Success = false, Error = "The diagnostics report could not be saved. Choose another writable folder." }); }
+        }
+
         public bool CheckForUpdates(bool manual)
         {
             return owner.BeginUpdateCheck(manual);
         }
 
         public bool InstallAppUpdate(
-            string assetUrl,
-            string digest,
-            string patchAssetUrl,
-            string patchDigest,
             string latestVersion)
         {
             return owner.BeginUpdateInstall(
-                assetUrl, digest,
-                patchAssetUrl, patchDigest,
                 latestVersion);
         }
 

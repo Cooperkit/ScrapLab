@@ -1,5 +1,10 @@
 # ScrapLab Tool Forge architecture
 
+The Clay bind described here applies to the original Tool Forge template.
+The [current sapling models](../source/Patching/Parts/Models/Grove) use
+Bucket joint coordinates. See [TreeSaplingTool.lua](../source/Patching/Parts/TreeSaplings/TreeSaplingTool.lua)
+for the first-person and third-person equipment paths.
+
 Tool Forge is intentionally separate from the shipping ScrapLab save and patch
 application. Its first template turns a Blender binary or ASCII FBX 7.x file
 derived from the vanilla leaf-plant mesh into a reviewable Tree Saplings

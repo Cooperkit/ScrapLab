@@ -340,16 +340,15 @@ namespace RaidRescue
 
         internal static bool HasIntactCarryPatch(string text)
         {
-            if (AdaptivePatchSupport.Count(text, Level4Uuid) != 1 ||
-                AdaptivePatchSupport.Count(text, Level5Uuid) != 1)
+            // CarryTool indexes its casing table by ITEMS fields. Only
+            // survival_items.lua and the databases contain their actual IDs.
+            if (AdaptivePatchSupport.Count(text,
+                    "-- SCRAPLAB SECRET MOD: Better Plasma Drills casing insertion.") != 1)
                 return false;
-            try
-            {
-                string clean = UnpatchCarryText(text);
-                return AdaptivePatchSupport.Count(clean, Level4Uuid) == 0 &&
-                    AdaptivePatchSupport.Count(clean, Level5Uuid) == 0;
-            }
-            catch (InvalidDataException) { return false; }
+            return HasIntactComposablePatch(text,
+                "ITEMS.obj_interactive_plasmadrill_lvl4",
+                "ITEMS.obj_interactive_plasmadrill_lvl5",
+                UnpatchCarryText, PatchCarryText);
         }
 
         internal static bool HasIntactItemsPatch(string text)

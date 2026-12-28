@@ -25,9 +25,6 @@ namespace RaidRescue
         public string AssetUrl { get; set; }
         public string AssetDigest { get; set; }
         public long AssetSize { get; set; }
-        public string PatchAssetUrl { get; set; }
-        public string PatchAssetDigest { get; set; }
-        public long PatchAssetSize { get; set; }
     }
 
     public sealed class AppUpdateStartupStatus
@@ -87,12 +84,10 @@ namespace RaidRescue
             "/Cooperkit/Raid-Rescue/releases";
         private const string ScrapLabReleasePathPrefix =
             "/Cooperkit/ScrapLab/releases";
-        private const string MainAssetName = "ScrapLab.exe";
-        private const string PatchAssetName = "ScrapLab.PatchHelper.exe";
         private const string UpdaterFileName = "ScrapLab.Updater.exe";
         private const string UpdaterProduct =
             "ScrapLab Updater for Scrap Mechanic";
-        private const string StagePrefix = ".ScrapLab.Update.";
+        private static AppUpdateStartupStatus startupStatus = new AppUpdateStartupStatus();
         private static Timer cleanupTimer;
 
         public static string CurrentVersion
@@ -134,40 +129,7 @@ namespace RaidRescue
                     CompareVersions(latest, CurrentAssemblyVersion()) > 0;
                 result.Success = true;
 
-                GitHubReleaseAsset main =
-                    FindReleaseAsset(release.assets, MainAssetName);
-                GitHubReleaseAsset patch =
-                    FindReleaseAsset(release.assets, PatchAssetName);
-                if (main != null)
-                {
-                    result.AssetUrl = main.browser_download_url ?? "";
-                    result.AssetDigest = NormalizeDigest(main.digest);
-                    result.AssetSize = main.size;
-                }
-                if (patch != null)
-                {
-                    result.PatchAssetUrl =
-                        patch.browser_download_url ?? "";
-                    result.PatchAssetDigest =
-                        NormalizeDigest(patch.digest);
-                    result.PatchAssetSize = patch.size;
-                }
-
-                result.CanAutoUpdate =
-                    IsOfficialDownloadUrl(result.AssetUrl) &&
-                    IsSha256(result.AssetDigest) &&
-                    result.AssetSize > 0 &&
-                    IsOfficialDownloadUrl(result.PatchAssetUrl) &&
-                    IsSha256(result.PatchAssetDigest) &&
-                    result.PatchAssetSize > 0 &&
-                    HasValidUpdater();
-
-                if (result.UpdateAvailable && !result.CanAutoUpdate)
-                {
-                    result.Error =
-                        "This release needs the complete verified Windows bundle. " +
-                        "Open GitHub and keep ScrapLab.exe with both companion programs.";
-                }
+                ConfigureBundleAsset(result, release, HasValidUpdater());
                 return result;
             }
             catch (Exception exception)
@@ -180,138 +142,163 @@ namespace RaidRescue
             }
         }
 
-        public static AppUpdateResult PrepareAndLaunchUpdate(
-            string assetUrl,
-            string digest,
-            string patchAssetUrl,
-            string patchDigest,
-            string latestVersion)
+        internal static void ConfigureBundleAsset(AppUpdateResult result, GitHubRelease release, bool validUpdater)
+        {
+            string name = "ScrapLab-" + result.LatestVersion + ".zip";
+            GitHubReleaseAsset bundle = FindReleaseAsset(release.assets, name);
+            if (bundle != null)
+            {
+                result.AssetUrl = bundle.browser_download_url ?? "";
+                result.AssetDigest = NormalizeDigest(bundle.digest);
+                result.AssetSize = bundle.size;
+            }
+            result.CanAutoUpdate = validUpdater && IsOfficialDownloadUrl(result.AssetUrl) &&
+                IsSha256(result.AssetDigest) && result.AssetSize > 0 &&
+                result.AssetSize <= BundleUpdate.MaximumBytes &&
+                IsBundleUrl(result.AssetUrl, release.tag_name, name);
+            if (result.UpdateAvailable && !result.CanAutoUpdate)
+                result.Error = "Open GitHub and extract the complete ScrapLab ZIP into a writable folder. " +
+                    "Keep every file and the WorldMap folder together; this release cannot be installed automatically.";
+        }
+
+        internal static bool IsBundleUrl(string value, string tag, string name)
+        {
+            Uri uri;
+            return IsOfficialDownloadUrl(value) && Uri.TryCreate(value, UriKind.Absolute, out uri) &&
+                uri.AbsolutePath.EndsWith("/" + Uri.EscapeDataString(tag ?? "") + "/" + name, StringComparison.Ordinal);
+        }
+
+        public static AppUpdateResult PrepareAndLaunchUpdate(string latestVersion)
         {
             AppUpdateResult result = NewResult();
-            result.LatestVersion = latestVersion ?? "";
-            result.AssetUrl = assetUrl ?? "";
-            result.AssetDigest = NormalizeDigest(digest);
-            result.PatchAssetUrl = patchAssetUrl ?? "";
-            result.PatchAssetDigest = NormalizeDigest(patchDigest);
-            string mainStage = null;
-            string patchStage = null;
-
-            try
+            string directory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            using (Mutex gate = BundleUpdate.Gate(directory))
             {
-                Version expected;
-                if (!TryParseReleaseVersion(latestVersion, out expected) ||
-                    CompareVersions(expected, CurrentAssemblyVersion()) <= 0)
-                    throw new InvalidDataException(
-                        "The selected release is not newer than this copy.");
-                ValidateAsset(result.AssetUrl, result.AssetDigest);
-                ValidateAsset(
-                    result.PatchAssetUrl, result.PatchAssetDigest);
-
-                string targetMain = Path.GetFullPath(
-                    Assembly.GetExecutingAssembly().Location);
-                string directory = Path.GetDirectoryName(targetMain);
-                string targetPatch = Path.Combine(
-                    directory, PatchHelperProtocol.HelperFileName);
-                if (!File.Exists(targetPatch))
-                    throw new FileNotFoundException(
-                        "The patch companion is missing. Install the complete release bundle.",
-                        targetPatch);
-                string updater = Path.Combine(
-                    directory, UpdaterFileName);
-                CompanionSecurity.ValidateCompanion(
-                    updater, UpdaterProduct, false);
-
-                string suffix = Guid.NewGuid().ToString("N");
-                mainStage = Path.Combine(
-                    directory, StagePrefix + "Main." + suffix + ".tmp");
-                patchStage = Path.Combine(
-                    directory, StagePrefix + "Patch." + suffix + ".tmp");
-
-                EnableTls12();
-                using (TimedWebClient client = CreateWebClient())
+                bool entered = false, staged = false;
+                try
                 {
-                    client.DownloadFile(result.AssetUrl, mainStage);
-                    client.DownloadFile(result.PatchAssetUrl, patchStage);
+                    Version expected;
+                    if (!TryParseReleaseVersion(latestVersion, out expected) ||
+                        CompareVersions(expected, CurrentAssemblyVersion()) <= 0)
+                        throw new InvalidDataException("The selected release is not newer than this copy.");
+                    entered = BundleUpdate.Enter(gate, 0);
+                    if (!entered) throw new IOException("Another update is already running.");
+                    // Resolve URLs/digests again at installation time; never trust a
+                    // stale browser payload to choose executable content.
+                    result = CheckForUpdates();
+                    if (!result.Success || !result.UpdateAvailable || !result.CanAutoUpdate ||
+                        !String.Equals(result.LatestVersion, FormatVersion(expected), StringComparison.Ordinal))
+                        throw new InvalidDataException("The release changed or is unavailable. Check for updates again.");
+                    string state = BundleUpdate.State(directory);
+                    if (state == "applying" || state == "rolling-back")
+                        throw new IOException("An interrupted update needs recovery. Close ScrapLab and run ScrapLab.Updater.exe.");
+                    BundleUpdate.Cleanup(directory);
+                    string stage = BundleUpdate.Stage(directory);
+                    Directory.CreateDirectory(stage); staged = true;
+                    string zip = Path.Combine(stage, "package.zip");
+                    DownloadBundle(result.AssetUrl, zip, result.AssetSize);
+                    BundleUpdate.Extract(zip, Path.Combine(stage, "payload"), result.AssetDigest,
+                        result.LatestVersion, Assembly.GetExecutingAssembly().Location);
+                    BundleUpdate.AtomicText(Path.Combine(stage, "state"), "prepared");
+                    BundleUpdate.LaunchWorker(directory, "--apply-bundle", Process.GetCurrentProcess().Id, result.LatestVersion);
+                    result.Success = true; result.ReadyToRestart = true;
+                    return result;
                 }
-                VerifyDownloadedExecutable(
-                    mainStage, result.AssetDigest, expected,
-                    "ScrapLab Survival World Toolkit");
-                VerifyDownloadedExecutable(
-                    patchStage, result.PatchAssetDigest, expected,
-                    "ScrapLab Patch Helper for Scrap Mechanic");
-                CompanionSecurity.RequireMatchingSignerWhenSigned(
-                    targetMain, mainStage);
-                CompanionSecurity.RequireMatchingSignerWhenSigned(
-                    targetMain, patchStage);
-
-                ProcessStartInfo start = new ProcessStartInfo
+                catch (Exception ex)
                 {
-                    FileName = updater,
-                    UseShellExecute = false,
-                    WorkingDirectory = directory,
-                    CreateNoWindow = true,
-                    Arguments =
-                        "--apply-update " +
-                        Process.GetCurrentProcess().Id.ToString() + " " +
-                        QuoteArgument(mainStage) + " " +
-                        QuoteArgument(targetMain) + " " +
-                        QuoteArgument(result.AssetDigest) + " " +
-                        QuoteArgument(patchStage) + " " +
-                        QuoteArgument(targetPatch) + " " +
-                        QuoteArgument(result.PatchAssetDigest) + " " +
-                        QuoteArgument(FormatVersion(expected))
-                };
-                Process helper = Process.Start(start);
-                if (helper == null)
-                    throw new InvalidOperationException(
-                        "Windows could not start the fixed update helper.");
-
-                result.Success = true;
-                result.ReadyToRestart = true;
-                return result;
+                    if (staged) try { BundleUpdate.Cleanup(directory); } catch { }
+                    result.Success = false; result.ReadyToRestart = false;
+                    result.Error = "The update was not installed. " + FriendlyMessage(ex);
+                    return result;
+                }
+                finally { if (entered) gate.ReleaseMutex(); }
             }
-            catch (Exception exception)
+        }
+
+        private static void DownloadBundle(string url, string path, long expected)
+        {
+            EnableTls12();
+            Uri current = new Uri(url);
+            for (int redirects = 0; redirects <= 5; redirects++)
             {
-                TryDelete(mainStage);
-                TryDelete(patchStage);
-                result.Success = false;
-                result.Error =
-                    "The update was not installed. " +
-                    FriendlyMessage(exception);
-                return result;
+                if (current.Scheme != "https" || !current.IsDefaultPort || current.UserInfo.Length != 0 ||
+                    !(current.Host == "github.com" || current.Host == "release-assets.githubusercontent.com" ||
+                      current.Host == "objects.githubusercontent.com"))
+                    throw new InvalidDataException("The download redirected outside GitHub's HTTPS asset service.");
+                var request = (HttpWebRequest)WebRequest.Create(current);
+                request.AllowAutoRedirect = false; request.Timeout = 15000; request.ReadWriteTimeout = 15000;
+                request.UserAgent = "ScrapLab/" + CurrentVersion;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                {
+                    int code = (int)response.StatusCode;
+                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308)
+                    { current = new Uri(current, response.Headers["Location"]); continue; }
+                    if (code != 200 || (response.ContentLength >= 0 && response.ContentLength != expected))
+                        throw new InvalidDataException("The release download has an unexpected size or response.");
+                    using (var input = response.GetResponseStream())
+                    using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        var clock = Stopwatch.StartNew();
+                        byte[] buffer = new byte[65536]; long copied = 0; int count;
+                        while ((count = input.Read(buffer, 0, buffer.Length)) != 0)
+                        {
+                            copied += count;
+                            if (copied > expected || copied > BundleUpdate.MaximumBytes || clock.Elapsed.TotalMinutes > 5)
+                                throw new InvalidDataException("The update exceeded its download size or time limit.");
+                            output.Write(buffer, 0, count);
+                        }
+                        if (copied != expected) throw new InvalidDataException("The update download is incomplete.");
+                        output.Flush(true);
+                    }
+                    return;
+                }
+            }
+            throw new InvalidDataException("The release download redirected too many times.");
+        }
+
+        // Called before the UI (and before WebView2 types are loaded).
+        internal static bool CheckInstallationAtStartup()
+        {
+            string root = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            using (Mutex gate = BundleUpdate.Gate(root))
+            {
+                if (!BundleUpdate.Enter(gate, 5000))
+                    throw new IOException("ScrapLab is updating. Wait for the updater to reopen the app.");
+                try
+                {
+                    string state = BundleUpdate.State(root);
+                    if (state == "applying" || state == "rolling-back" || state == "prepared")
+                    {
+                        BundleUpdate.LaunchWorker(root, "--recover", Process.GetCurrentProcess().Id, "");
+                        return false;
+                    }
+                    if (state != "" && state != "committed" && state != "rolled-back")
+                        throw new InvalidDataException("The update recovery state is invalid. Keep its backup folder and reinstall the complete ZIP.");
+                    BundleUpdate.VerifyDirectory(root, CurrentVersion, null);
+                    string status = Path.Combine(BundleUpdate.Stage(root), "result.json");
+                    try
+                    {
+                        BundleUpdate.NoLinks(status);
+                        if (File.Exists(status) && new FileInfo(status).Length < 65536)
+                        {
+                            UpdateStatus saved = BundleUpdate.Json().Deserialize<UpdateStatus>(File.ReadAllText(status));
+                            if (saved != null) startupStatus = new AppUpdateStartupStatus {
+                                HasStatus = true, Success = saved.Success, Version = saved.Version, Error = saved.Error
+                            };
+                            File.Delete(status);
+                        }
+                    }
+                    catch { /* A missing or unreadable toast cannot block a verified app. */ }
+                    return true;
+                }
+                finally { gate.ReleaseMutex(); }
             }
         }
 
         public static AppUpdateStartupStatus ConsumeStartupStatus()
         {
-            AppUpdateStartupStatus result = new AppUpdateStartupStatus();
-            string path = GetStartupStatusPath();
-            try
-            {
-                if (!File.Exists(path))
-                    return result;
-                string[] lines = File.ReadAllLines(path);
-                TryDelete(path);
-                foreach (string line in lines)
-                {
-                    int split = line.IndexOf('=');
-                    if (split <= 0)
-                        continue;
-                    string key = line.Substring(0, split);
-                    string value = line.Substring(split + 1);
-                    if (String.Equals(
-                        key, "Success", StringComparison.OrdinalIgnoreCase))
-                        result.Success = value == "1";
-                    else if (String.Equals(
-                        key, "Version", StringComparison.OrdinalIgnoreCase))
-                        result.Version = value;
-                    else if (String.Equals(
-                        key, "Error", StringComparison.OrdinalIgnoreCase))
-                        result.Error = DecodeStatusValue(value);
-                }
-                result.HasStatus = true;
-            }
-            catch { }
+            var result = startupStatus;
+            startupStatus = new AppUpdateStartupStatus();
             return result;
         }
 
@@ -347,9 +334,7 @@ namespace RaidRescue
                 TagName = "",
                 ReleaseUrl = ReleasePrefix + "latest",
                 AssetUrl = "",
-                AssetDigest = "",
-                PatchAssetUrl = "",
-                PatchAssetDigest = ""
+                AssetDigest = ""
             };
         }
 
@@ -359,21 +344,12 @@ namespace RaidRescue
             {
                 CompanionSecurity.ValidateCompanion(
                     CompanionSecurity.GetSibling(UpdaterFileName),
-                    UpdaterProduct, false);
+                    UpdaterProduct, true);
                 return true;
             }
             catch { return false; }
         }
 
-        private static void ValidateAsset(string url, string digest)
-        {
-            if (!IsOfficialDownloadUrl(url))
-                throw new InvalidDataException(
-                    "The update download is not an official ScrapLab asset.");
-            if (!IsSha256(digest))
-                throw new InvalidDataException(
-                    "GitHub did not provide a valid SHA-256 digest.");
-        }
 
         private static TimedWebClient CreateWebClient()
         {
@@ -447,6 +423,7 @@ namespace RaidRescue
                 String.Equals(
                     uri.Scheme, Uri.UriSchemeHttps,
                     StringComparison.OrdinalIgnoreCase) &&
+                uri.IsDefaultPort && String.IsNullOrEmpty(uri.UserInfo) && String.IsNullOrEmpty(uri.Query) && String.IsNullOrEmpty(uri.Fragment) &&
                 String.Equals(
                     uri.Host, "github.com",
                     StringComparison.OrdinalIgnoreCase) &&
@@ -465,15 +442,12 @@ namespace RaidRescue
                 String.Equals(
                     uri.Scheme, Uri.UriSchemeHttps,
                     StringComparison.OrdinalIgnoreCase) &&
-                String.Equals(
-                    uri.Host, "github.com",
-                    StringComparison.OrdinalIgnoreCase) &&
-                (uri.AbsolutePath.StartsWith(
-                    LegacyReleasePathPrefix,
-                    StringComparison.OrdinalIgnoreCase) ||
-                 uri.AbsolutePath.StartsWith(
-                    ScrapLabReleasePathPrefix,
-                    StringComparison.OrdinalIgnoreCase));
+                uri.IsDefaultPort && String.IsNullOrEmpty(uri.UserInfo) && String.IsNullOrEmpty(uri.Query) && String.IsNullOrEmpty(uri.Fragment) &&
+                String.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) &&
+                (uri.AbsolutePath.Equals(LegacyReleasePathPrefix, StringComparison.OrdinalIgnoreCase) ||
+                 uri.AbsolutePath.StartsWith(LegacyReleasePathPrefix + "/", StringComparison.OrdinalIgnoreCase) ||
+                 uri.AbsolutePath.Equals(ScrapLabReleasePathPrefix, StringComparison.OrdinalIgnoreCase) ||
+                 uri.AbsolutePath.StartsWith(ScrapLabReleasePathPrefix + "/", StringComparison.OrdinalIgnoreCase));
         }
 
         internal static bool IsSha256(string value)
@@ -565,10 +539,6 @@ namespace RaidRescue
                 normalized.Minor + "." + normalized.Build;
         }
 
-        private static string QuoteArgument(string value)
-        {
-            return "\"" + (value ?? "").Replace("\"", "\\\"") + "\"";
-        }
 
         private static void EnableTls12()
         {
@@ -589,47 +559,24 @@ namespace RaidRescue
             return exception.Message;
         }
 
-        private static string GetStartupStatusPath()
-        {
-            return ProductPaths.LocalDataPath(
-                "Updates", "update-status.ini");
-        }
-
-        private static string DecodeStatusValue(string value)
-        {
-            try
-            {
-                return Encoding.UTF8.GetString(
-                    Convert.FromBase64String(value ?? ""));
-            }
-            catch { return ""; }
-        }
-
         private static void CleanupStaleFiles()
         {
+            string root = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             try
             {
-                string directory = Path.GetDirectoryName(
-                    Assembly.GetExecutingAssembly().Location);
-                foreach (string stage in Directory.GetFiles(
-                    directory, StagePrefix + "*.tmp"))
+                using (Mutex gate = BundleUpdate.Gate(root))
                 {
-                    if (File.GetLastWriteTimeUtc(stage) <
-                        DateTime.UtcNow.AddDays(-1))
-                        TryDelete(stage);
+                    if (!BundleUpdate.Enter(gate, 0)) return;
+                    try
+                    {
+                        string state = BundleUpdate.State(root);
+                        if (state == "committed" || state == "rolled-back") BundleUpdate.Cleanup(root);
+                    }
+                    finally { gate.ReleaseMutex(); }
                 }
             }
-            catch { }
+            catch { /* Recovery remains available; never erase a pending journal. */ }
         }
 
-        private static void TryDelete(string path)
-        {
-            try
-            {
-                if (!String.IsNullOrEmpty(path) && File.Exists(path))
-                    File.Delete(path);
-            }
-            catch { }
-        }
     }
 }

@@ -244,6 +244,24 @@ namespace RaidRescue
             }
         }
 
+        public PerformanceCellSummary GetMapCell(string operationId, int worldId, int x, int y)
+        {
+            lock (sync)
+            {
+                if (!IsCompletedOperation(operationId) || current.Result.Cells == null) return null;
+                // The established report exposes storage row/column as CellX/Y.
+                // The map uses world X/Y. Translate at this boundary and return
+                // a copy so the original report and exports keep their contract.
+                foreach (var cell in current.Result.Cells)
+                    if (cell.WorldId == worldId && cell.CellY == x && cell.CellX == y)
+                    {
+                        var result = CopyCell(cell); result.CellX = x; result.CellY = y;
+                        return result;
+                    }
+                return null;
+            }
+        }
+
         public void Dispose()
         {
             lock (sync)

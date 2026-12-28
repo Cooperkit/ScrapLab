@@ -19,7 +19,7 @@
 				"durability" : 6,
 				"friction" : 3
 			},
-			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/interactive/obj_interactive_beacon.rend",
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Radar.rend",
 			"rotationSet" : "PropY",
 			"scripted" :
 			{

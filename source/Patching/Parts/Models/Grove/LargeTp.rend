@@ -1,0 +1,26 @@
+{
+  "lodList": [
+    {
+      "mesh": "$SURVIVAL_DATA/Character/Char_Tools/ScrapLab/Grove/slab_LargeTp.dae",
+      "includes": [
+        "POSITION",
+        "UV0",
+        "NORMAL",
+        "TANGENTS",
+        "BLEND_INDICES",
+        "BLEND_WEIGHTS"
+      ],
+      "maxViewDistance": 1000.0,
+      "subMeshMap": {
+        "Grove": {
+          "material": "DifAsgNorAlphaFlip",
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Grove_nor.tga"
+          ]
+        }
+      }
+    }
+  ]
+}

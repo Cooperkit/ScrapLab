@@ -12,19 +12,7 @@
 			"name" : "obj_scraplab_tree_sapling_small",
 			"physicsMaterial" : "Grass",
 			"ratings" : { "buoyancy" : 2, "density" : 4, "durability" : 1, "friction" : 5 },
-			"renderable" : {
-				"lodList" : [ {
-					"mesh" : "$GAME_DATA/Objects/Mesh/plants/obj_plants_poleplant.fbx",
-					"subMeshList" : [ {
-						"material" : "DifAsgNorAlphaFlip",
-						"textureList" : [
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_dif.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_asg.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_nor.tga"
-						]
-					} ]
-				} ]
-			},
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/SmallBag.rend",
 			"restrictions" : { "paintable" : false },
 			"rotationSet" : "PropY",
 			"stackSize" : 20,
@@ -42,19 +30,7 @@
 			"name" : "obj_scraplab_tree_sapling_medium",
 			"physicsMaterial" : "Grass",
 			"ratings" : { "buoyancy" : 2, "density" : 4, "durability" : 1, "friction" : 5 },
-			"renderable" : {
-				"lodList" : [ {
-					"mesh" : "$GAME_DATA/Objects/Mesh/plants/obj_plants_poleplant.fbx",
-					"subMeshList" : [ {
-						"material" : "DifAsgNorAlphaFlip",
-						"textureList" : [
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_dif.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_asg.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_nor.tga"
-						]
-					} ]
-				} ]
-			},
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/MediumBag.rend",
 			"restrictions" : { "paintable" : false },
 			"rotationSet" : "PropY",
 			"stackSize" : 20,
@@ -72,19 +48,7 @@
 			"name" : "obj_scraplab_tree_sapling_pine",
 			"physicsMaterial" : "Grass",
 			"ratings" : { "buoyancy" : 2, "density" : 4, "durability" : 1, "friction" : 5 },
-			"renderable" : {
-				"lodList" : [ {
-					"mesh" : "$GAME_DATA/Objects/Mesh/plants/obj_plants_poleplant.fbx",
-					"subMeshList" : [ {
-						"material" : "DifAsgNorAlphaFlip",
-						"textureList" : [
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_dif.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_asg.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_nor.tga"
-						]
-					} ]
-				} ]
-			},
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/PineBag.rend",
 			"restrictions" : { "paintable" : false },
 			"rotationSet" : "PropY",
 			"stackSize" : 20,
@@ -102,24 +66,48 @@
 			"name" : "obj_scraplab_tree_sapling_large",
 			"physicsMaterial" : "Grass",
 			"ratings" : { "buoyancy" : 2, "density" : 4, "durability" : 1, "friction" : 5 },
-			"renderable" : {
-				"lodList" : [ {
-					"mesh" : "$GAME_DATA/Objects/Mesh/plants/obj_plants_poleplant.fbx",
-					"subMeshList" : [ {
-						"material" : "DifAsgNorAlphaFlip",
-						"textureList" : [
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_dif.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_asg.tga",
-							"$GAME_DATA/Objects/Textures/plants/obj_plants_poleplant_nor.tga"
-						]
-					} ]
-				} ]
-			},
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/LargeBag.rend",
 			"restrictions" : { "paintable" : false },
 			"rotationSet" : "PropY",
 			"stackSize" : 20,
 			"sticky" : "-Y",
 			"uuid" : "c9413781-5a0e-4025-a2cb-bc2090803e50"
+		},
+		{
+			"color" : "7eed56",
+			"cylinder" : { "axis" : "Y", "depth" : 6, "diameter" : 2, "margin" : 0.5 },
+			"physicsMaterial" : "Grass",
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Small.rend",
+			"rotationSet" : "PropY",
+			"showInInventory" : false,
+			"uuid" : "ce461d6e-8be3-4d5d-8bb4-f0bad2fa19bf"
+		},
+		{
+			"color" : "e2db13",
+			"cylinder" : { "axis" : "Y", "depth" : 6, "diameter" : 2, "margin" : 0.5 },
+			"physicsMaterial" : "Grass",
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Medium.rend",
+			"rotationSet" : "PropY",
+			"showInInventory" : false,
+			"uuid" : "bab9c80f-17c1-459a-ae84-ef3b8215918c"
+		},
+		{
+			"color" : "3f8f54",
+			"cylinder" : { "axis" : "Y", "depth" : 6, "diameter" : 2, "margin" : 0.5 },
+			"physicsMaterial" : "Grass",
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Pine.rend",
+			"rotationSet" : "PropY",
+			"showInInventory" : false,
+			"uuid" : "4f418f91-959d-430c-9843-731ed37dae98"
+		},
+		{
+			"color" : "df7f00",
+			"cylinder" : { "axis" : "Y", "depth" : 6, "diameter" : 2, "margin" : 0.5 },
+			"physicsMaterial" : "Grass",
+			"renderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Large.rend",
+			"rotationSet" : "PropY",
+			"showInInventory" : false,
+			"uuid" : "234c4e8b-b92c-4101-a6cd-01f9fc93107f"
 		}
 	]
 }

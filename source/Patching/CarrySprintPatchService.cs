@@ -98,6 +98,25 @@ namespace RaidRescue
             "\t\tself.tool:setBlockSprint( false )\n" +
             "\t\tlocal carryContainer = sm.localPlayer.getCarry()";
 
+        // The new carry tool may be equipped without a carry configuration.
+        // Keep the game's live equipment query and its empty-item guard.
+        private const string CurrentFirstPersonUpdate =
+            "    if self.tool:isLocal() then\n" +
+            "        updateFpAnimations( self.cl.fpAnimations, self.tool:isEquipped(), dt )\n" +
+            "    end";
+        private static readonly string CurrentSprintUpdate =
+            PatchedFirstPersonUpdate.Replace("\t", "    ")
+                .Replace("self.equipped", "self.tool:isEquipped()")
+                .Replace("if self.tool:isEquipped() then",
+                    "if self.tool:isEquipped() and self.cl.carryType and self.cl.fpAnimations and " +
+                    "self.cl.fpAnimations.animations and self.cl.fpAnimations.animations.sprintInto then");
+        private const string CurrentEquip =
+            "function CarryTool.client_onEquip( self, animate )\n" +
+            "\tif self.tool:isLocal() then\n" +
+            "\t\tself.tool:setBlockSprint( true )\n\tend";
+        private static readonly string CurrentSprintEquip =
+            CurrentEquip.Replace("setBlockSprint( true )", "setBlockSprint( false )");
+
         internal const string OriginalLiftSprintBlock =
             "\t\tlocal carry = self.selectedBodies and #self.selectedBodies > 0 and self.equipped\n" +
             "\t\tself.tool:setBlockSprint( carry )";
@@ -256,7 +275,8 @@ namespace RaidRescue
                 {
                     string reason = "";
                     List<string> unknownPaths = UnknownCleanPaths(states);
-                    bool trusted = cleanCount == states.Count &&
+                    bool repair = CanRepair(ModKey, build, states);
+                    bool trusted = repair || cleanCount == states.Count &&
                         (unknownPaths.Count == 0 ||
                          AdaptivePatchSupport.CanAdaptCleanFiles(
                             build, unknownPaths, out reason));
@@ -269,7 +289,7 @@ namespace RaidRescue
                             : reason));
                     }
 
-                    AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
+                    if (!repair) AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
                         ModKey,
                         "Steam Verify restored every protected Full-Speed Carrying target to a verified clean state.");
                 }
@@ -444,15 +464,18 @@ namespace RaidRescue
                         };
                     foreach (PatchState state in states)
                     {
-                        string activeBase =
-                            AdaptivePatchSupport.CaptureBaseBackup(
-                                ModKey, state.Target.RelativePath,
-                                state.BackupFile, state.CurrentHash);
+                        byte[] cleanBytes = state.Installed
+                            ? state.Document.Render(state.CleanText) : null;
+                        string cleanHash = cleanBytes == null ? state.CurrentHash :
+                            AdaptivePatchSupport.Sha256(cleanBytes);
+                        string activeBase = AdaptivePatchSupport.CaptureCleanBase(
+                            ModKey, state.Target.RelativePath,
+                            state.BackupFile, cleanHash, cleanBytes);
                         newReceipt.Files.Add(
                             new AdaptivePatchReceiptFile
                             {
                                 RelativePath = state.Target.RelativePath,
-                                SourceHash = state.CurrentHash,
+                                SourceHash = cleanHash,
                                 OutputHash = state.OutputHash,
                                 BackupPath = activeBase,
                                 Newline = state.Document.Newline == "\r\n"
@@ -496,6 +519,13 @@ namespace RaidRescue
                 transformed, OriginalFirstPersonAnimations,
                 PatchedFirstPersonAnimations,
                 "first-person carry animations");
+            if (transformed.Contains(CurrentFirstPersonUpdate))
+            {
+                transformed = ReplaceUnique(transformed, CurrentFirstPersonUpdate,
+                    CurrentSprintUpdate, "equipped first-person carry update");
+                return ReplaceUnique(transformed, CurrentEquip, CurrentSprintEquip,
+                    "equipped hand-carry sprint block");
+            }
             transformed = ReplaceUnique(
                 transformed, OriginalFirstPersonUpdate,
                 PatchedFirstPersonUpdate,
@@ -508,13 +538,14 @@ namespace RaidRescue
 
         internal static string UnpatchCarryText(string text)
         {
+            bool current = text.Contains(CurrentSprintUpdate);
             string transformed = ReplaceUnique(
-                text, PatchedCarrySprintBlock,
-                OriginalCarrySprintBlock,
+                text, current ? CurrentSprintEquip : PatchedCarrySprintBlock,
+                current ? CurrentEquip : OriginalCarrySprintBlock,
                 "hand-carry sprint block");
             transformed = ReplaceUnique(
-                transformed, PatchedFirstPersonUpdate,
-                OriginalFirstPersonUpdate,
+                transformed, current ? CurrentSprintUpdate : PatchedFirstPersonUpdate,
+                current ? CurrentFirstPersonUpdate : OriginalFirstPersonUpdate,
                 "first-person carry animation update");
             transformed = ReplaceUnique(
                 transformed, PatchedFirstPersonAnimations,
@@ -599,6 +630,9 @@ namespace RaidRescue
                     "CarryTool.lua and SurvivalLift.lua contain intact Full-Speed Carrying patches.");
                 return result;
             }
+
+            if (clean > 0 && installed > 0 && CanRepair(ModKey, build, states))
+                return SteamUpdateRepair.Available(result, build);
 
             if (clean == states.Count)
             {
@@ -690,6 +724,7 @@ namespace RaidRescue
                     {
                         unpatched = target.Unpatch(
                             document.NormalizedText);
+                        patched = target.Patch(unpatched);
                         installed = true;
                     }
                     catch (InvalidDataException) { }
@@ -780,15 +815,24 @@ namespace RaidRescue
             return count;
         }
 
+        private static bool CanRepair(string key, SteamBuildInfo build,
+            List<PatchState> states)
+        {
+            SteamUpdateRepair repair = new SteamUpdateRepair(key, build);
+            foreach (PatchState state in states)
+                repair.Check(state.Target.RelativePath, state.CurrentHash,
+                    state.Clean, state.Installed);
+            return repair.Ready;
+        }
+
         private static List<string> UnknownCleanPaths(
             List<PatchState> states)
         {
             List<string> paths = new List<string>();
             foreach (PatchState state in states)
             {
-                if (!HashEquals(
-                    state.CurrentHash,
-                    state.Target.KnownCleanHash) &&
+                if (!SteamUpdateRepair.IsVerifiedNative(state.Target.RelativePath, state.CurrentHash) &&
+                    !HashEquals(state.CurrentHash, state.Target.KnownCleanHash) &&
                     !(String.Equals(
                         state.Target.RelativePath,
                         CarryToolRelativePath,

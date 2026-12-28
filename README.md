@@ -12,6 +12,8 @@
 <p align="center">
   <a href="https://github.com/Cooperkit/ScrapLab/releases/latest"><strong>Download the latest release</strong></a>
   ·
+  <a href="docs/SCRAPLAB-2.15.0.md">What's new in 2.15</a>
+  ·
   <a href="#quick-start">Quick start</a>
   ·
   <a href="#safety">Safety</a>
@@ -24,7 +26,7 @@
 ScrapLab turns a Scrap Mechanic Survival save into a readable world report.
 It can inspect database health, locate likely performance hotspots, inventory
 loose pickups, recover persisted raid state, and manage optional guarded game
-patches—all without an installer, command prompt, or external dependencies.
+patches through a portable Windows app.
 
 ScrapLab is designed for ordinary players as well as technical world owners.
 Read-only tools stay read-only. Every save-editing action creates and verifies
@@ -35,6 +37,7 @@ a complete timestamped backup before the original database is changed.
 | Tool | What it provides |
 | --- | --- |
 | **World Diagnostics** | Database health, save version, game tick, decoded world names, stored raids, and actionable warnings. |
+| **Interactive World Map** | Explore saved worlds, underground terrain, builds, units, drops, portals, raids, landmarks and beacons in the desktop app or a local browser. |
 | **Performance Scanner** | Read-only cell-density analysis, evidence-backed hotspot ranking, coverage reporting, cancellation, World Explorer paging, and privacy-safe JSON export. |
 | **World Creation Cleaner** | Inspect creations, salvage, debris, and environment objects across every stored world, then remove only reviewed dependency-closed physical groups with a verified backup. |
 | **Loose Item Scanner** | Item icons, quantities, values, world names, positions, and despawn state for decoded ground pickups. |
@@ -50,23 +53,73 @@ selected.
 ## Download
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
-2. Download `ScrapLab-2.14.0.zip` or the newest complete ZIP.
+2. Download the newest complete `ScrapLab-<version>.zip`.
 3. Extract the ZIP into its own folder.
-4. Keep these three files together:
-   - `ScrapLab.exe`
-   - `ScrapLab.PatchHelper.exe`
-   - `ScrapLab.Updater.exe`
+4. Keep **all extracted files and folders together**: three ScrapLab programs,
+   `ScrapLab.bundle.json`, the WebView2 libraries and notices, `README.txt`,
+   and the complete `WorldMap/Web` folder.
 5. Run `ScrapLab.exe`.
 
-ScrapLab is portable and supports Windows 10 and Windows 11. Save inspection
+ScrapLab is portable and supports Windows 10 and Windows 11 with .NET Framework
+4.8. The embedded map uses Microsoft Edge WebView2 Runtime; if unavailable,
+its **Open in Browser** fallback uses a local browser while the desktop map
+window remains open. The bundled WebView2 DLLs are still required. Save inspection
 and repair do not require administrator access. Windows asks for administrator
 approval only when the optional Mod Workshop needs to change Steam game files.
 One approved helper session is reused until ScrapLab closes.
 
-> **Upgrading from Raid Rescue 1.x?** Install the ScrapLab 2.0 complete ZIP
-> manually once because the old updater cannot safely rename all three
-> programs. ScrapLab then migrates compatible settings and patch state, and
-> normal one-click updates resume from 2.x onward.
+> **Upgrading from a version before 2.15?** Close ScrapLab and extract the full
+> new ZIP into the app folder once, replacing the app files. Earlier updaters
+> cannot deliver map dependencies. Starting with 2.15, one-click updates install
+> the complete bundle. Legacy Raid Rescue settings and patch state still migrate.
+
+## Interactive World Map
+
+Close Scrap Mechanic, select a Survival save and choose **Open World Map**.
+The read-only viewer starts on the Overworld. It uses the selected save and
+local game installation. Other destinations appear as the save records them.
+
+| To do this | Use these controls |
+|---|---|
+| Switch worlds | Click the world name or press **W**. Type part of a name, `D3` for depth 3, `L2` for Grow Lab 2, `WH2 F1` for Warehouse 2 Floor 1 or `#12` for a world ID. Use arrows and Enter or click a result. |
+| Find an entrance | In the world picker, try `Cell 7, -2` to list destinations with a recorded entrance in that Overworld cell. Add a name or floor to narrow the list. |
+| Follow a link | Select a portal and choose a saved exit in **Overview**. Shared lifts offer multiple destinations. **Back** or **Alt + Left** restores the previous view. |
+| Explore the map | Drag or use arrow keys to pan. Wheel or +/− zooms. Click to inspect, double-click to focus, F to frame and Escape to clear. Home frames the world. |
+| Inspect a building or tunnel | Open the vertical view menu. Jump to the start, a lift, a named room, a key location or a structure height. **Cutaway** hides ceilings, **Slice** isolates a band and **Full** shows all heights. **Survey** hatches solid voxel material where available. Click rock to inspect it. Change Z with the slider, number field or Page Up/Down. |
+| Navigate in 3D | Left drag orbits. Right, middle or Shift-drag pans. Q/E rotates, R/T tilts and N or the compass restores north. **C** toggles close wall avoidance. **L** opens lighting options. |
+| Find an object | Search names, parts or signed cell/metre coordinates in the active world. Use layers and presets in both views. Press F3 or click the desktop emblem for diagnostic tooltips and rendering statistics. |
+
+Click a wall that crosses the cut to inspect its saved position and full
+dimensions. **F** frames the selected object and can move the cut to reveal
+its centre.
+
+The viewer can show warehouse floors, grow labs, underground destinations,
+the Drillbot arena, saved track sections and supported terrain edits. See
+the coverage panel for each world's data and limits. A portal without a
+saved destination stays unlinked. Missing models retain visible fallbacks.
+Some older or unfamiliar saves have limited coverage. Ore boundaries, unit
+animation, sky, lighting and effects approximate their in-game appearance.
+Positions and raid information describe a saved snapshot. Live tracking
+and free flight are unavailable.
+
+Each world remembers its camera, layers and cut for the current session.
+Back can show the last interior immediately when there is enough memory.
+It still restores your view if the map has to reload the detail. Reopening
+starts fresh. Landmarks are optional. Saved beacons use game icons and
+colors. The first scan can take tens of seconds. Nearby detail streams in
+after the map becomes usable. Desktop links to Cleaner and Cell Performance
+open separate reviews for supported saves.
+
+**Open in Browser / Map Session** provides a local link and Copy Link. Keep
+the desktop map window open. Minimizing works. Tabs share a scan and navigate
+independently. Stop Waiting affects just that tab. A disconnected tab can
+keep a loaded scene. Closing the desktop map ends the link. Obtain a new
+one from ScrapLab to reconnect after closing.
+
+Help provides **Clear Map Cache** after all map windows/scans close. Reopening
+rebuilds generated data. It also exports local diagnostics with app/cache versions,
+cache size and game availability, excluding save names, paths, Steam IDs,
+coordinates and browser links. Saves, settings and game patches are unaffected.
 
 ## Quick start
 
@@ -216,8 +269,10 @@ Legacy `.raidrescue-backup` files remain valid restore sources.
 ## Optional Mod Workshop
 
 Click the small ScrapLab emblem at the far left of the title bar to open the
-hidden workshop. These patches change installed Scrap Mechanic Lua files, not
-the selected save database.
+hidden workshop. Patches change installed Scrap Mechanic scripts, definitions
+and assets. The selected save database stays untouched during installation.
+After a Steam update, check [the 1.1 recovery steps](docs/SCRAPLAB-2.15.0.md#before-opening-a-modded-save)
+before loading a modded world.
 
 The compact **All Mods** switch beside the Patch Catalog search installs every
 currently compatible gameplay mod with one administrator approval. Its mixed
@@ -267,33 +322,39 @@ new limits.
 
 ### Custom parts
 
+[Raid Detector preview](modeling/preview/detector.png) ·
+[Game-ready models and textures](source/Patching/Parts/Models)
+
 - **Raid Detector** — UUID `a638a8aa-6f4f-41c2-9e31-702687066092`. Costs four
   Caged Farmers at the Hideout Trader and outputs logic while a scheduled or
   active raid is within 256 meters. Its synchronized Boolean and numeric output
   powers engines, controllers, and other native logic consumers together.
+  Its blue fin raises on placement. The three bands pulse outward during
+  an alert. The original inventory icon and 3 × 8 × 4 placement box stay in use.
 - **Tree Saplings** — four 20-stack items grow into matching native tree
   families. Small takes 5 minutes, Medium Leafy and Pine take 7, and Large
-  takes 10. Fertilizer runs remaining growth at 2.5× speed; E safely
-  uproots a pot. Their Tool Forge-generated held mesh uses a Clay-compatible
-  skinned DAE, the complete vanilla Clay/Bucket first- and third-person
-  animation family, and a size-specific green, yellow, or orange runtime tint.
-  Each of the 12 native leaf-bearing crowns makes one fair drop calculation;
-  the three medium spruce crowns produce Pine Saplings while the three leafy
-  crowns produce Medium Saplings. Normal falls have an 80% chance
-  regardless of its visible leaf-cluster count. Normal falls have an 80% chance
-  for one matching sapling; player-hammer falls guarantee it. Successful drops
+  takes 10. Fertilizer runs remaining growth at 2.5× speed. Press E to
+  uproot a planted sapling. Each species travels in a [nursery bag](modeling/preview/bags.png)
+  and takes root directly in the ground. The first-person soil bag pose
+  leaves the center clear. Other players see a two-handed carry.
+  Each of the 12 native leaf-bearing crowns rolls once per fall, regardless of
+  its visible leaf-cluster count. The three medium spruce crowns produce Pine
+  Saplings and the three leafy crowns produce Medium Saplings. Normal falls
+  have an 80% chance to drop one matching sapling. Player-hammer falls
+  guarantee it. Successful drops
   have a 25% chance for a second sapling, then a 10% chance for a third. The
-  planted visuals expand smoothly to size-specific mature targets: Small 2x,
-  Medium and Pine 3x, and Large 4x the former final pot size. This is visual only; the
-  interaction collision and tree-clearance rules remain unchanged. With both
-  updated mods installed, `/growalltree` instantly matures every loaded pot in
-  the requesting player's current world while obstructed pots safely wait. The
+  planted visuals expand smoothly to 2× base scale for Small, 3× for Medium
+  and Pine and 4× for Large. Interaction and tree-clearance rules stay the
+  same throughout growth. With both updated mods installed, `/growalltree`
+  matures every loaded sapling in the requesting player's current world.
+  Obstructed saplings wait for space. The
   Hideout sells five Small for one Carrot, five Medium or Pine for two Beetroots,
   and five Large for two Bananas plus one Caged Farmer. Remove all sapling items and
-  planted pots before disabling; fully grown native trees remain safe. Existing
+  planted saplings before disabling. Fully grown native trees remain safe. Existing
   Chemical Fertilizer Splash installs expose a one-click registry update so
   chemical impacts can fertilize saplings without treating them as watered crops.
 - **Wireless Vacuum Pipe** — UUID `a34d9af0-4ba0-431d-b647-2d5435ecf138`.
+  Uses the original straight Vacuum Pipe model and wireless inventory icon.
   Craft two from two Vacuum Pipes, two Component Kits, and four Circuit Boards.
   Matching colors use **Link** mode to join pipe systems, or route **Send** networks
   to **Receive**, including across worlds. Send and Receive default to
@@ -319,6 +380,7 @@ new limits.
   The Wireless Vacuum Pipe save warning must be followed before removal because
   worlds and creations can contain its custom UUID.
 - **Network Storage Chest** — UUID `bc7576a7-f226-459a-883c-e8460e955d63`.
+  Uses the original piped Small Chest model and network inventory icon.
   Craft one from a piped Small Chest, ten Component Kits, and twenty Circuit
   Boards. Browse connected storage with search, native colored-type filters,
   a Both/Local/Wireless source filter, and deterministic type/name sorting,
@@ -376,8 +438,10 @@ All custom icons share the verified **ScrapLab Icon Pack**.
 > affected worlds before disabling the mod or verifying game files.
 
 After a Steam update, ScrapLab offers **Update** or reinstall actions only when
-the protected game code is still compatible. Conflicts and partial patches are
-blocked without writing. When Steam Verify cleanly removes a patch, ScrapLab
+it can verify the files. A supported update may restore only part of a mod.
+ScrapLab checks the restored game files and the remaining patch receipts before
+repairing that combination. Unrecognized edits block writes. When Steam Verify
+cleanly removes a patch, ScrapLab
 automatically retires its old active receipt before reinstalling it. A compact
 superseded marker preserves save-sensitive warnings without allowing stale
 backup paths to affect the new transaction. Exact orphaned ScrapLab-owned files
@@ -394,10 +458,18 @@ ScrapLab checks the latest stable GitHub release shortly after startup and
 every 30 minutes while open. Network failures remain quiet and every offline
 tool continues working.
 
-One-click update accepts only official HTTPS assets, requires GitHub's
-published SHA-256 digests, verifies product names and versions, and uses the
-fixed updater companion for bounded rollback. Updating the application does
-not open a save or reinstall optional mods.
+One-click update accepts the official complete release ZIP with GitHub's
+published SHA-256 digest. It verifies every file against the bundle manifest,
+checks all three program identities/versions and preserves the publisher when
+the existing app is signed. The staged updater also replaces its installed copy.
+Verified backups and a durable journal support rollback across the entire bundle.
+Unknown app-folder files, saves, preferences and installed mods are retained.
+
+If interrupted, reopen ScrapLab to recover before UI startup. If the app cannot
+open, close its other windows and run `ScrapLab.Updater.exe`. Keep the hidden
+`.ScrapLab.Update` folder until recovery succeeds. Locked files require closing
+the other copy and retrying; damaged backups require reinstalling the full ZIP.
+Updates never elevate: move a read-only installation into a writable folder.
 
 On first start, ScrapLab copies missing compatible data from:
 
@@ -430,10 +502,15 @@ The build uses the .NET Framework compiler included with Windows and produces:
 dist\ScrapLab.exe
 dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
-release\ScrapLab-2.14.0.zip
+dist\ScrapLab.bundle.json
+dist\WorldMap\Web\...
+release\ScrapLab-2.15.0.zip
+release\ScrapLab-2.15.0.zip.sha256
 ```
 
-No runtime dependency download is required. To Authenticode-sign a release,
+The build uses vendored WebView2 libraries and Three.js; it does not download
+dependencies. WebView2 Runtime must be available for the embedded map.
+To Authenticode-sign a release,
 set `SCRAPLAB_SIGN_CERT_SHA1` to the certificate thumbprint and make
 `signtool.exe` available. The legacy `RAID_RESCUE_SIGN_CERT_SHA1` variable is
 also accepted for existing build machines.
@@ -442,6 +519,7 @@ Regression coverage includes database integrity, Lua-storage rewrites,
 dropped-item safety, creation grouping and protected-structure classification,
 disposable-copy creation cleanup, adaptive patch transactions, companion boundaries, Raid
 Detector atlas pixel isolation and byte-exact restoration, update validation,
+complete-bundle validation and interrupted-update recovery, cache maintenance,
 product migration, performance aggregation and ranking, operation
 cancellation, World Explorer paging, and privacy-safe export.
 
@@ -468,7 +546,9 @@ boundary, project format, CLI, and integration workflow.
 ## Privacy
 
 Save inspection and repair happen locally. ScrapLab never uploads a world.
-The only routine network request is the GitHub release check. Installed Scrap
+The routine external network request is the GitHub release check; requested
+updates download from GitHub. Browser map traffic stays on this computer's
+loopback interface. Installed Scrap
 Mechanic fonts and item icons are read locally at runtime and are not bundled
 with this repository.
 

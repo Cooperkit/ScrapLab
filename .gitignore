@@ -16,4 +16,9 @@ __pycache__/
 *.py[cod]
 /tools/
 /tests/
+/work/
+/outputs/
+/modeling/scenes/
+*.blend1
+/verification/**/results/
 

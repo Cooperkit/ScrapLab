@@ -163,8 +163,35 @@ function WirelessPipeManager.server_onCreate( self )
 	sm.log.info( "[ScrapLab Wireless Pipe] manager ready; saved endpoints=" .. tostring( self:sv_getEndpointCount() ) )
 end
 
+-- Full saves can fall between paint/logic polls or cursor flushes. Capture
+-- live state without registering shapes, changing groups, waking cells or
+-- sending events. The live cache must still notice these changes next tick.
+function WirelessPipeManager.server_onSave( self )
+	if not self.sv or not self.sv.saved then return end
+	WirelessPipeTransfer.Sv_FlushCursors( self )
+	local snapshot = {}
+	for key, value in pairs( self.sv.saved ) do snapshot[key] = value end
+	snapshot.endpoints = {}
+	for id, saved in pairs( self.sv.saved.endpoints ) do
+		local live = self.sv.live[id]
+		local record = saved
+		if live and live.owner and live.shape and sm.exists( live.shape ) then
+			local ok, updated = pcall( function()
+				local data = live.owner:sv_collectState()
+				if data and tostring( data.endpointId ) == id then return self:sv_makeRecord( data ) end
+			end )
+			if ok and updated then record = updated end
+		end
+		snapshot.endpoints[id] = record
+	end
+	self.storage:save( snapshot )
+	self.sv.hasSaveCallback = true
+end
+
 function WirelessPipeManager.server_onDestroy( self )
-	if self.sv then
+	-- Previous versions have no server_onSave. Never overwrite a newer
+	-- shutdown snapshot with the last periodic poll.
+	if self.sv and not self.sv.hasSaveCallback then
 		WirelessPipeTransfer.Sv_FlushCursors( self )
 		pcall( function() self:sv_saveIfDirty( true ) end )
 	end

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -107,6 +107,7 @@ namespace RaidRescue
         public int WorldId { get; set; }
         public string WorldName { get; set; }
         public PositionInfo Position { get; set; }
+        public QuaternionInfo Rotation { get; set; }
         public long BlockCount { get; set; }
         public long WedgeCount { get; set; }
         public long PartCount { get; set; }
@@ -126,6 +127,19 @@ namespace RaidRescue
         internal List<long> ContainerIds;
         internal List<long> ShapeGroupIds;
         internal List<long> HarvestableIds;
+        // Keep the authoritative Harvestable table cell so downstream map
+        // audits can prove that decoded payload coordinates land in the same
+        // cell (or an immediately adjacent cell for boundary-spanning props).
+        internal int HarvestableCellX;
+        internal int HarvestableCellY;
+        internal string HarvestableColor;
+        // World Map-only exact geometry. These fields never enter cleanup
+        // requests or the public cleaner page contract.
+        internal PositionInfo PhysicalBoundsMinimum;
+        internal PositionInfo PhysicalBoundsMaximum;
+        internal int PhysicalGeometryShapeCount;
+        internal int PhysicalGeometryOmittedCount;
+        internal int NonVisualShapeCount;
     }
 
     public sealed class CreationPageResult
@@ -202,6 +216,11 @@ namespace RaidRescue
         internal CreationScanSummary Summary;
         internal List<CreationInfo> Creations;
         internal Dictionary<string, CreationInfo> ByKey;
+        internal List<PhysicalCreationBodyRecord> PhysicalBodies;
+        internal List<PhysicalCreationShapeRecord> PhysicalShapes;
+        internal List<PhysicalCreationJointRecord> PhysicalJoints;
+        internal int PhysicalGeometryInvalidBodyCount;
+        internal int PhysicalGeometryInvalidShapeCount;
         internal readonly Dictionary<string, List<CreationInfo>> QueryCache =
             new Dictionary<string, List<CreationInfo>>(StringComparer.Ordinal);
         internal readonly Queue<string> QueryCacheOrder = new Queue<string>();
@@ -209,28 +228,6 @@ namespace RaidRescue
 
     internal static class CreationCleaner
     {
-        private const byte ShapeBlock = 0x1f;
-        private const byte ShapePart = 0x20;
-        private const byte ShapeWedge = 0x28;
-
-        private sealed class BodyRecord
-        {
-            internal long Id;
-            internal int WorldId;
-            internal bool Dynamic;
-            internal PositionInfo Position;
-            internal List<long> Shapes = new List<long>();
-        }
-
-        private sealed class ShapeRecord
-        {
-            internal long Id;
-            internal long BodyId;
-            internal byte Type;
-            internal string Uuid;
-            internal long Quantity;
-        }
-
         private sealed class JointRecord
         {
             internal long Id;
@@ -337,6 +334,38 @@ namespace RaidRescue
             CancellationToken cancellation,
             Action<CreationScanProgress> report)
         {
+            return Scan(path, cancellation, report, false);
+        }
+
+        internal static CreationScanSnapshot Scan(
+            string path,
+            CancellationToken cancellation,
+            Action<CreationScanProgress> report,
+            bool includePhysicalGeometry)
+        {
+            return ScanWorldRecords(path, cancellation, report, includePhysicalGeometry, 0, null);
+        }
+
+        // A map projection is never a cleanup candidate. Keep the cleaner on
+        // the complete database. Scope only the read-only map scans and reuse
+        // their immutable installed definitions within one verified session.
+        internal sealed class MapReader
+        {
+            private DefinitionCatalog catalog;
+
+            internal CreationScanSnapshot Read(string path, int world, CancellationToken token,
+                Action<CreationScanProgress> report = null)
+            {
+                if (world < 1 || world > 65533) throw new ArgumentOutOfRangeException("world");
+                return ScanWorldRecords(path, token, report, true, world,
+                    delegate { return catalog ?? (catalog = LoadDefinitions(token)); });
+            }
+        }
+
+        private static CreationScanSnapshot ScanWorldRecords(string path, CancellationToken cancellation,
+            Action<CreationScanProgress> report, bool includePhysicalGeometry, int selectedWorld,
+            Func<DefinitionCatalog> definitionsForMap)
+        {
             ValidatePath(path);
             if (RaidService.IsGameRunning())
                 throw new InvalidOperationException(
@@ -345,12 +374,13 @@ namespace RaidRescue
                 "Checking the database and creating a stable fingerprint.");
             cancellation.ThrowIfCancellationRequested();
             string fingerprint = Fingerprint(path);
-            Dictionary<long, BodyRecord> bodies =
-                new Dictionary<long, BodyRecord>();
-            Dictionary<long, ShapeRecord> shapes =
-                new Dictionary<long, ShapeRecord>();
+            Dictionary<long, PhysicalCreationBodyRecord> bodies =
+                new Dictionary<long, PhysicalCreationBodyRecord>();
+            Dictionary<long, PhysicalCreationShapeRecord> shapes =
+                new Dictionary<long, PhysicalCreationShapeRecord>();
             HashSet<long> bodyBounds = new HashSet<long>();
             List<JointRecord> joints = new List<JointRecord>();
+            List<PhysicalCreationJointRecord> physicalJoints = new List<PhysicalCreationJointRecord>();
             List<ControllerRecord> controllers =
                 new List<ControllerRecord>();
             Dictionary<long, ContainerRecord> containers =
@@ -373,25 +403,44 @@ namespace RaidRescue
                     throw new InvalidDataException(
                         "SQLite reported database damage. Creation scanning stopped.");
                 database.ReadGameInfo(out saveVersion, out gameTick);
-                RequireSchema(database);
+                // Format 26 predates ShapeGroup. Only a scoped map
+                // projection can operate without the cleaner's dependency table.
+                bool legacyMap = selectedWorld > 0 && definitionsForMap != null &&
+                    saveVersion == 26 && database.HasColumn("ScriptData", "channel") &&
+                    !database.HasColumn("ScriptData", "key");
+                RequireSchema(database, legacyMap);
                 worldNames = WorldStorage.ReadWorldNames(database);
 
                 Report(report, 2, 8, 14, "bodies", "READING PHYSICAL BODIES",
                     "Decoding worlds, positions, and physical state.");
                 using (SqliteDatabase.SqliteStatement statement =
-                    database.Prepare("SELECT id,worldId,data FROM RigidBody ORDER BY id"))
+                    database.Prepare(selectedWorld > 0 ?
+                        "SELECT id,worldId,data FROM RigidBody WHERE worldId = ?1 ORDER BY id" :
+                        "SELECT id,worldId,data FROM RigidBody ORDER BY id"))
                 {
+                    if (selectedWorld > 0) statement.BindInt64(1, selectedWorld);
                     while (statement.Read())
                     {
                         cancellation.ThrowIfCancellationRequested();
                         byte[] data = statement.GetBlob(2);
                         long id = statement.GetInt64(0);
-                        bodies[id] = new BodyRecord
+                        bool dynamic;
+                        PositionInfo position;
+                        QuaternionInfo rotation;
+                        string transformError;
+                        bool transformValid =
+                            PhysicalCreationTransforms.TryDecodeBody(data,
+                                out dynamic, out position, out rotation,
+                                out transformError);
+                        bodies[id] = new PhysicalCreationBodyRecord
                         {
                             Id = id,
                             WorldId = checked((int)statement.GetInt64(1)),
-                            Dynamic = data.Length >= 80,
-                            Position = ReadBodyPosition(data)
+                            Dynamic = dynamic,
+                            Position = position,
+                            Rotation = rotation,
+                            TransformValid = transformValid,
+                            TransformError = transformError
                         };
                     }
                 }
@@ -405,8 +454,11 @@ namespace RaidRescue
                 Report(report, 3, 8, 31, "shapes", "DECODING BUILD ITEMS",
                     "Counting compressed blocks, wedges, and placed parts.");
                 using (SqliteDatabase.SqliteStatement statement =
-                    database.Prepare("SELECT id,bodyId,data FROM ChildShape ORDER BY id"))
+                    database.Prepare(selectedWorld > 0 ?
+                        "SELECT id,bodyId,data FROM ChildShape WHERE bodyId IN (SELECT id FROM RigidBody WHERE worldId = ?1) ORDER BY id" :
+                        "SELECT id,bodyId,data FROM ChildShape ORDER BY id"))
                 {
+                    if (selectedWorld > 0) statement.BindInt64(1, selectedWorld);
                     int seen = 0;
                     while (statement.Read())
                     {
@@ -417,17 +469,11 @@ namespace RaidRescue
                             continue;
                         long id = statement.GetInt64(0);
                         long bodyId = statement.GetInt64(1);
-                        byte type = data.Length > 1 ? data[1] : (byte)0;
-                        ShapeRecord shape = new ShapeRecord
-                        {
-                            Id = id,
-                            BodyId = bodyId,
-                            Type = type,
-                            Uuid = ReadUuid(data, 11),
-                            Quantity = ShapeQuantity(type, data)
-                        };
+                        PhysicalCreationShapeRecord shape =
+                            PhysicalCreationTransforms.DecodeShape(
+                                id, bodyId, data);
                         shapes[id] = shape;
-                        BodyRecord body;
+                        PhysicalCreationBodyRecord body;
                         if (bodies.TryGetValue(bodyId, out body))
                             body.Shapes.Add(id);
                     }
@@ -437,10 +483,14 @@ namespace RaidRescue
                     "Joining bodies connected through bearings, pistons, and joints.");
                 using (SqliteDatabase.SqliteStatement statement =
                     database.Prepare(
-                        "SELECT id,childShapeIdA,childShapeIdB FROM Joint ORDER BY id"))
+                        "SELECT id,childShapeIdA,childShapeIdB,data FROM Joint ORDER BY id"))
                 {
                     while (statement.Read())
                     {
+                        if (includePhysicalGeometry)
+                            physicalJoints.Add(PhysicalCreationTransforms.DecodeJoint(
+                                statement.GetInt64(0), statement.GetInt64(1),
+                                statement.GetInt64(2), statement.GetBlob(3)));
                         joints.Add(new JointRecord
                         {
                             Id = statement.GetInt64(0),
@@ -478,6 +528,7 @@ namespace RaidRescue
                         containers[record.Id] = record;
                     }
                 }
+                if (!legacyMap)
                 using (SqliteDatabase.SqliteStatement statement =
                     database.Prepare("SELECT id,csId FROM ShapeGroup ORDER BY id"))
                 {
@@ -494,8 +545,11 @@ namespace RaidRescue
                     }
                 }
                 using (SqliteDatabase.SqliteStatement statement = database.Prepare(
+                    selectedWorld > 0 ?
+                    "SELECT id,worldId,x,y,size,data FROM Harvestable WHERE worldId = ?1 ORDER BY id" :
                     "SELECT id,worldId,x,y,size,data FROM Harvestable ORDER BY id"))
                 {
+                    if (selectedWorld > 0) statement.BindInt64(1, selectedWorld);
                     int seen = 0;
                     while (statement.Read())
                     {
@@ -521,12 +575,12 @@ namespace RaidRescue
 
             Report(report, 6, 8, 74, "classify", "CLASSIFYING RESULTS",
                 "Separating player candidates, loose parts, and protected structures.");
-            DefinitionCatalog definitions = LoadDefinitions(cancellation);
+            DefinitionCatalog definitions = definitionsForMap == null ? LoadDefinitions(cancellation) : definitionsForMap();
             UnionFind union = new UnionFind(bodies.Keys);
             HashSet<long> groundBodies = new HashSet<long>();
             foreach (JointRecord joint in joints)
             {
-                ShapeRecord left;
+                PhysicalCreationShapeRecord left;
                 if (!shapes.TryGetValue(joint.ShapeA, out left))
                     continue;
                 if (joint.ShapeB == -1)
@@ -534,14 +588,14 @@ namespace RaidRescue
                     groundBodies.Add(left.BodyId);
                     continue;
                 }
-                ShapeRecord right;
+                PhysicalCreationShapeRecord right;
                 if (shapes.TryGetValue(joint.ShapeB, out right))
                     union.Union(left.BodyId, right.BodyId);
             }
 
             Dictionary<long, CreationInfo> grouped =
                 new Dictionary<long, CreationInfo>();
-            foreach (BodyRecord body in bodies.Values)
+            foreach (PhysicalCreationBodyRecord body in bodies.Values)
             {
                 long root = union.Find(body.Id);
                 CreationInfo creation;
@@ -573,15 +627,17 @@ namespace RaidRescue
 
             Dictionary<CreationInfo, Dictionary<string, CreationItemInfo>> itemMaps =
                 new Dictionary<CreationInfo, Dictionary<string, CreationItemInfo>>();
-            foreach (ShapeRecord shape in shapes.Values)
+            foreach (PhysicalCreationShapeRecord shape in shapes.Values)
             {
                 CreationInfo creation;
                 if (!creationByBody.TryGetValue(shape.BodyId, out creation))
                     continue;
                 creation.ShapeIds.Add(shape.Id);
                 creation.ShapeCount++;
-                if (shape.Type == ShapeBlock) creation.BlockCount += shape.Quantity;
-                else if (shape.Type == ShapeWedge) creation.WedgeCount += shape.Quantity;
+                if (shape.Type == PhysicalCreationTransforms.ShapeBlock)
+                    creation.BlockCount += shape.Quantity;
+                else if (shape.Type == PhysicalCreationTransforms.ShapeWedge)
+                    creation.WedgeCount += shape.Quantity;
                 else creation.PartCount += Math.Max(1, shape.Quantity);
 
                 Dictionary<string, CreationItemInfo> map;
@@ -606,8 +662,10 @@ namespace RaidRescue
                         Description = catalog == null ? String.Empty : catalog.Description,
                         IconDataUrl = catalog == null ? String.Empty : catalog.IconDataUrl,
                         Quantity = 0,
-                        Kind = shape.Type == ShapeBlock ? "BLOCK" :
-                            (shape.Type == ShapeWedge ? "WEDGE" : "PART"),
+                        Kind = shape.Type == PhysicalCreationTransforms.ShapeBlock
+                            ? "BLOCK" : (shape.Type ==
+                                PhysicalCreationTransforms.ShapeWedge
+                                    ? "WEDGE" : "PART"),
                         InventoryVisible = shapeDefinition != null &&
                             shapeDefinition.InventoryVisible,
                         Unknown = unknown,
@@ -621,7 +679,7 @@ namespace RaidRescue
 
             foreach (JointRecord joint in joints)
             {
-                ShapeRecord left;
+                PhysicalCreationShapeRecord left;
                 CreationInfo creation;
                 if (shapes.TryGetValue(joint.ShapeA, out left) &&
                     creationByBody.TryGetValue(left.BodyId, out creation))
@@ -640,7 +698,7 @@ namespace RaidRescue
             foreach (ControllerRecord controller in controllers)
             {
                 CreationInfo creation = null;
-                ShapeRecord hostShape;
+                PhysicalCreationShapeRecord hostShape;
                 if (controller.HostType == 1 &&
                     shapes.TryGetValue(controller.HostId, out hostShape))
                     creationByBody.TryGetValue(hostShape.BodyId, out creation);
@@ -653,7 +711,7 @@ namespace RaidRescue
                         creationByBody.TryGetValue(hostShape.BodyId, out creation);
                         if (creation != null && hostJoint.ShapeB != -1)
                         {
-                            ShapeRecord secondShape;
+                            PhysicalCreationShapeRecord secondShape;
                             CreationInfo secondCreation;
                             if (!shapes.TryGetValue(hostJoint.ShapeB, out secondShape) ||
                                 !creationByBody.TryGetValue(secondShape.BodyId,
@@ -722,6 +780,12 @@ namespace RaidRescue
                 NameCreation(creation);
                 creation.Key = CreationKey(
                     fingerprint, creation.WorldId, creation.BodyIds);
+                foreach (long bodyId in creation.BodyIds)
+                {
+                    PhysicalCreationBodyRecord physicalBody;
+                    if (bodies.TryGetValue(bodyId, out physicalBody))
+                        physicalBody.CreationKey = creation.Key;
+                }
             }
 
             List<CreationInfo> creations = grouped.Values.ToList();
@@ -745,13 +809,32 @@ namespace RaidRescue
             Report(report, 8, 8, 100, "complete", "WORLD OBJECT INDEX READY",
                 creations.Count.ToString(CultureInfo.InvariantCulture) +
                 " creation and environment records indexed safely.");
+            List<PhysicalCreationBodyRecord> physicalBodies =
+                includePhysicalGeometry
+                    ? bodies.Values.Where(item => selectedWorld > 0 || item.WorldId == 1).ToList()
+                    : new List<PhysicalCreationBodyRecord>();
+            HashSet<long> physicalBodyIds = new HashSet<long>(
+                physicalBodies.Select(item => item.Id));
+            List<PhysicalCreationShapeRecord> physicalShapes =
+                includePhysicalGeometry
+                    ? shapes.Values.Where(item =>
+                        physicalBodyIds.Contains(item.BodyId)).ToList()
+                    : new List<PhysicalCreationShapeRecord>();
             return new CreationScanSnapshot
             {
                 Path = Path.GetFullPath(path),
                 Fingerprint = fingerprint,
                 Summary = summary,
                 Creations = creations,
-                ByKey = byKey
+                ByKey = byKey,
+                PhysicalBodies = physicalBodies,
+                PhysicalShapes = physicalShapes,
+                PhysicalJoints = selectedWorld == 0 ? physicalJoints : physicalJoints.Where(j =>
+                    shapes.ContainsKey(j.ShapeA) || shapes.ContainsKey(j.ShapeB)).ToList(),
+                PhysicalGeometryInvalidBodyCount = physicalBodies.Count(
+                    item => !item.TransformValid),
+                PhysicalGeometryInvalidShapeCount = physicalShapes.Count(
+                    item => !item.TransformValid)
             };
         }
 
@@ -970,7 +1053,7 @@ namespace RaidRescue
                 ComputeSha256(path);
         }
 
-        private static void RequireSchema(SqliteDatabase database)
+        private static void RequireSchema(SqliteDatabase database, bool legacyMap)
         {
             string[] tables =
             {
@@ -979,6 +1062,7 @@ namespace RaidRescue
             };
             foreach (string table in tables)
             {
+                if (legacyMap && table == "ShapeGroup") continue;
                 if (Scalar(database,
                     "SELECT COUNT(*) FROM sqlite_master WHERE " +
                     "(type='table' OR type='view') AND name='" + table + "'") == 0)
@@ -988,7 +1072,8 @@ namespace RaidRescue
         }
 
         private static CreationInfo NewCreation(
-            BodyRecord body, IDictionary<int, string> worldNames)
+            PhysicalCreationBodyRecord body,
+            IDictionary<int, string> worldNames)
         {
             return new CreationInfo
             {
@@ -1162,10 +1247,15 @@ namespace RaidRescue
                 WorldName = WorldStorage.ResolveName(worldNames, record.WorldId),
                 Position = new PositionInfo
                 {
-                    X = ReadBigFloat(record.Data, 40),
-                    Y = ReadBigFloat(record.Data, 44),
+                    // Scrap Mechanic serializes the horizontal payload as
+                    // world Y followed by world X. Offsets 40/44 therefore
+                    // cannot be copied into X/Y in their byte order.
+                    X = ReadBigFloat(record.Data, 44),
+                    Y = ReadBigFloat(record.Data, 40),
                     Z = ReadBigFloat(record.Data, 36)
                 },
+                Rotation = ReadHarvestableRotation(record.Data),
+                HarvestableColor = ReadHarvestableColor(record.Data),
                 ShapeCount = 1,
                 RepresentativeUuid = uuid,
                 SafetyEvidence = new List<string>(),
@@ -1176,7 +1266,9 @@ namespace RaidRescue
                 ControllerIds = new List<long>(),
                 ContainerIds = new List<long>(),
                 ShapeGroupIds = new List<long>(),
-                HarvestableIds = new List<long> { record.Id }
+                HarvestableIds = new List<long> { record.Id },
+                HarvestableCellX = record.CellX,
+                HarvestableCellY = record.CellY
             };
             creation.SafetyEvidence.Add(creation.ProtectionReason);
             if (definition != null && definition.Scripted)
@@ -1186,6 +1278,38 @@ namespace RaidRescue
                 creation.SafetyEvidence.Add(
                     "The object is visible for auditing but remains read-only in this safety revision.");
             return creation;
+        }
+
+        internal static string ReadHarvestableColor(byte[] data)
+        {
+            // Known harvestable payload: transform through byte 63, a four-byte
+            // state field, then RGBA. Unlike ChildShape paint this is RGB, not BGR.
+            // Alpha belongs to the saved color; it must not fade the whole tree.
+            if (data == null || data.Length < 72 || data[0] != 5)
+                return String.Empty;
+            return "#" + data[68].ToString("x2", CultureInfo.InvariantCulture) +
+                data[69].ToString("x2", CultureInfo.InvariantCulture) +
+                data[70].ToString("x2", CultureInfo.InvariantCulture);
+        }
+
+        internal static QuaternionInfo ReadHarvestableRotation(byte[] data)
+        {
+            if (data == null || data.Length < 64)
+                return new QuaternionInfo { W = 1 };
+            // Static harvestables serialize W,Z,Y,X, just as their position
+            // is stored Z,Y,X. Upright Y-up models often have X==W and Y==Z,
+            // hiding a reversed read until an object has authored pitch/roll.
+            double w = ReadBigFloat(data, 48), z = ReadBigFloat(data, 52),
+                y = ReadBigFloat(data, 56), x = ReadBigFloat(data, 60);
+            double length = Math.Sqrt(x * x + y * y + z * z + w * w);
+            if (Double.IsNaN(length) || Double.IsInfinity(length) ||
+                length < 0.000001 || length > 1.01)
+                return new QuaternionInfo { W = 1 };
+            return new QuaternionInfo
+            {
+                X = x / length, Y = y / length,
+                Z = z / length, W = w / length
+            };
         }
 
         private static void NameCreation(CreationInfo creation)
@@ -1568,18 +1692,6 @@ namespace RaidRescue
             return false;
         }
 
-        private static PositionInfo ReadBodyPosition(byte[] data)
-        {
-            if (data == null || data.Length < 55)
-                return new PositionInfo();
-            return new PositionInfo
-            {
-                X = ReadBigFloat(data, 43),
-                Y = ReadBigFloat(data, 47),
-                Z = ReadBigFloat(data, 51)
-            };
-        }
-
         private static float ReadBigFloat(byte[] data, int offset)
         {
             if (offset < 0 || offset + 4 > data.Length) return 0;
@@ -1603,18 +1715,6 @@ namespace RaidRescue
             return value.Substring(0, 8) + "-" + value.Substring(8, 4) + "-" +
                 value.Substring(12, 4) + "-" + value.Substring(16, 4) + "-" +
                 value.Substring(20, 12);
-        }
-
-        private static long ShapeQuantity(byte type, byte[] data)
-        {
-            if (type != ShapeBlock && type != ShapeWedge)
-                return 1;
-            if (data == null || data.Length <= 46)
-                return 1;
-            long x = Math.Max(1, (int)data[46]);
-            long y = Math.Max(1, (int)data[44]);
-            long z = Math.Max(1, (int)data[42]);
-            return checked(x * y * z);
         }
 
         private static string CreationKey(

@@ -1,344 +1,145 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Security.Cryptography;
-using System.Text;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace RaidRescue
 {
     internal static class UpdaterProgram
     {
-        private const string ApplySwitch = "--apply-update";
-        private const string StagePrefix = ".ScrapLab.Update.";
-
+        [STAThread]
         private static int Main(string[] args)
         {
-            string targetMain = null;
-            string targetPatch = null;
-            string backupMain = null;
-            string backupPatch = null;
-            string expectedVersion = "";
+            string root = null;
+            bool parentExited = false, installed = false;
+            string version = "";
             try
             {
-                if (args == null || args.Length != 9 ||
-                    !String.Equals(
-                        args[0], ApplySwitch, StringComparison.Ordinal))
-                    return 2;
-                int parentId;
-                if (!Int32.TryParse(args[1], out parentId) || parentId <= 0)
-                    throw new InvalidDataException(
-                        "The updater received an invalid parent process.");
-
-                string stageMain = Path.GetFullPath(args[2]);
-                targetMain = Path.GetFullPath(args[3]);
-                string mainDigest = NormalizeDigest(args[4]);
-                string stagePatch = Path.GetFullPath(args[5]);
-                targetPatch = Path.GetFullPath(args[6]);
-                string patchDigest = NormalizeDigest(args[7]);
-                expectedVersion = args[8] ?? "";
-                Version version;
-                if (!Version.TryParse(expectedVersion, out version) ||
-                    !IsSha256(mainDigest) || !IsSha256(patchDigest))
-                    throw new InvalidDataException(
-                        "The updater received invalid verification data.");
-
-                ValidatePaths(
-                    stageMain, targetMain, stagePatch, targetPatch);
-                WaitForParent(parentId);
-                VerifyExecutable(
-                    stageMain, mainDigest, version,
-                    "ScrapLab Survival World Toolkit");
-                VerifyExecutable(
-                    stagePatch, patchDigest, version,
-                    "ScrapLab Patch Helper for Scrap Mechanic");
-                CompanionSecurity.RequireMatchingSignerWhenSigned(
-                    targetMain, stageMain);
-                CompanionSecurity.RequireMatchingSignerWhenSigned(
-                    targetMain, stagePatch);
-
-                string data = GetUpdateDataDirectory();
-                Directory.CreateDirectory(data);
-                backupMain = Path.Combine(data, "previous-main.exe");
-                backupPatch = Path.Combine(data, "previous-patch-helper.exe");
-                File.Copy(targetMain, backupMain, true);
-                File.Copy(targetPatch, backupPatch, true);
-                string oldMainDigest = ComputeSha256(targetMain);
-                string oldPatchDigest = ComputeSha256(targetPatch);
-                VerifyCopy(backupMain, oldMainDigest);
-                VerifyCopy(backupPatch, oldPatchDigest);
-
-                Replace(stagePatch, targetPatch);
-                VerifyCopy(targetPatch, patchDigest);
-                Replace(stageMain, targetMain);
-                VerifyCopy(targetMain, mainDigest);
-
-                WriteStatus(true, expectedVersion, "");
-                try
+                string self = Path.GetFullPath(Assembly.GetExecutingAssembly().Location);
+                if (args.Length == 0)
                 {
-                    StartMain(targetMain);
-                }
-                catch
-                {
-                    Restore(
-                        backupMain, targetMain, oldMainDigest,
-                        backupPatch, targetPatch, oldPatchDigest);
-                    throw;
-                }
-                return 0;
-            }
-            catch (Exception exception)
-            {
-                string message =
-                    "The automatic update was rolled back. " +
-                    exception.Message;
-                try
-                {
-                    if (!String.IsNullOrEmpty(backupMain) &&
-                        !String.IsNullOrEmpty(backupPatch) &&
-                        File.Exists(backupMain) &&
-                        File.Exists(backupPatch))
+                    root = Path.GetDirectoryName(self);
+                    if (Path.GetFileName(root) == "worker") return 2;
+                    if (!Directory.Exists(BundleUpdate.Stage(root)))
                     {
-                        Restore(
-                            backupMain, targetMain,
-                            ComputeSha256(backupMain),
-                            backupPatch, targetPatch,
-                            ComputeSha256(backupPatch));
+                        MessageBox.Show("No interrupted update needs recovery. Open ScrapLab.exe to use the app.", "ScrapLab Updater");
+                        return 0;
                     }
+                    using (Mutex gate = BundleUpdate.Gate(root))
+                    {
+                        if (!BundleUpdate.Enter(gate, 0)) throw new IOException("Another update is already running.");
+                        try { BundleUpdate.LaunchWorker(root, "--recover", Process.GetCurrentProcess().Id, ""); }
+                        finally { gate.ReleaseMutex(); }
+                    }
+                    return 0;
                 }
-                catch { }
-                WriteStatus(false, expectedVersion, message);
-                try
+                if (args.Length != 5 || (args[0] != "--apply-bundle" && args[0] != "--recover")) return 2;
+                root = Path.GetFullPath(args[2]); version = args[3];
+                string worker = Path.Combine(BundleUpdate.Stage(root), "worker", "ScrapLab.Updater.exe");
+                if (!BundleUpdate.Equal(self, worker)) throw new InvalidDataException("The updater must run from this installation's staging folder.");
+                BundleUpdate.NoLinks(self);
+                int parent;
+                if (!Int32.TryParse(args[1], out parent) || parent <= 0 || parent == Process.GetCurrentProcess().Id)
+                    throw new InvalidDataException("The updater received an invalid parent process.");
+                WaitForParent(parent, root);
+                parentExited = true;
+                using (Mutex gate = BundleUpdate.Gate(root))
                 {
-                    if (!String.IsNullOrEmpty(targetMain) &&
-                        File.Exists(targetMain))
-                        StartMain(targetMain);
+                    if (!BundleUpdate.Enter(gate, 5000)) throw new IOException("Another update is already running.");
+                    try
+                    {
+                        if (args[0] == "--recover")
+                        {
+                            string state = BundleUpdate.State(root);
+                            if (state == "committed")
+                            {
+                                version = BundleUpdate.VerifyDirectory(root, null, null).Version;
+                                installed = true;
+                            }
+                            else
+                            {
+                                BundleUpdate.Recover(root);
+                                if (state == "prepared" || state == "")
+                                    BundleUpdate.AtomicText(Path.Combine(BundleUpdate.Stage(root), "state"), "rolled-back");
+                            }
+                        }
+                        else
+                        {
+                            if (!BundleUpdate.IsHash(args[4]) || !BundleUpdate.Equal(args[4], BundleUpdate.Hash(BundleUpdate.Under(Path.Combine(BundleUpdate.Stage(root), "payload"), BundleUpdate.ManifestName))))
+                                throw new InvalidDataException("The verified bundle inventory changed before installation.");
+                            BundleUpdate.Install(root, version); installed = true;
+                        }
+                        WriteStatus(root, installed, version, installed ? "" : "An interrupted update was recovered. The previous bundle is ready.");
+                    }
+                    catch (Exception failure)
+                    {
+                        string message; bool recovered = false;
+                        try
+                        {
+                            BundleUpdate.Recover(root);
+                            if (BundleUpdate.State(root) == "prepared")
+                                BundleUpdate.AtomicText(Path.Combine(BundleUpdate.Stage(root), "state"), "rolled-back");
+                            recovered = true;
+                            message = "The update was not installed. The previous bundle was preserved or restored. " + failure.Message;
+                        }
+                        catch (Exception recovery)
+                        {
+                            message = "Update recovery is incomplete. Close all ScrapLab windows and run ScrapLab.Updater.exe again. Keep the .ScrapLab.Update backup folder. " + recovery.Message;
+                        }
+                        WriteStatus(root, false, version, message);
+                        if (!recovered) { MessageBox.Show(message, "ScrapLab update needs recovery", MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
+                        installed = false;
+                    }
+                    finally { gate.ReleaseMutex(); }
                 }
-                catch { }
+                StartMain(root);
+                return installed ? 0 : 1;
+            }
+            catch (Exception ex)
+            {
+                string message = "ScrapLab could not finish the update. " + ex.Message;
+                if (parentExited) message += " Run ScrapLab.Updater.exe to recover, or extract the full release ZIP.";
+                MessageBox.Show(message, "ScrapLab Updater", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
         }
 
-        private static void ValidatePaths(
-            string stageMain,
-            string targetMain,
-            string stagePatch,
-            string targetPatch)
-        {
-            string updater = Path.GetFullPath(
-                System.Reflection.Assembly.GetExecutingAssembly().Location);
-            string directory = Path.GetDirectoryName(updater);
-            if (!String.Equals(
-                Path.GetFileName(updater), "ScrapLab.Updater.exe",
-                StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetDirectoryName(targetMain), directory,
-                    StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetDirectoryName(targetPatch), directory,
-                    StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetDirectoryName(stageMain), directory,
-                    StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetDirectoryName(stagePatch), directory,
-                    StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetFileName(targetMain), "ScrapLab.exe",
-                    StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(
-                    Path.GetFileName(targetPatch),
-                    "ScrapLab.PatchHelper.exe",
-                    StringComparison.OrdinalIgnoreCase) ||
-                !Path.GetFileName(stageMain).StartsWith(
-                    StagePrefix + "Main.",
-                    StringComparison.OrdinalIgnoreCase) ||
-                !Path.GetFileName(stagePatch).StartsWith(
-                    StagePrefix + "Patch.",
-                    StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException(
-                    "The updater rejected paths outside its release bundle.");
-            if (!File.Exists(stageMain) || !File.Exists(stagePatch) ||
-                !File.Exists(targetMain) || !File.Exists(targetPatch))
-                throw new FileNotFoundException(
-                    "An update component disappeared before installation.");
-        }
-
-        private static void WaitForParent(int parentId)
+        private static void WaitForParent(int id, string root)
         {
             try
             {
-                using (Process parent = Process.GetProcessById(parentId))
+                using (Process parent = Process.GetProcessById(id))
                 {
-                    string expected = Path.Combine(
-                        Path.GetDirectoryName(
-                            System.Reflection.Assembly
-                                .GetExecutingAssembly().Location),
-                        "ScrapLab.exe");
-                    if (!String.Equals(
-                        Path.GetFullPath(parent.MainModule.FileName),
-                        Path.GetFullPath(expected),
-                        StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException(
-                            "The updater rejected an unexpected parent program.");
-                    if (!parent.WaitForExit(60000))
-                        throw new TimeoutException(
-                            "ScrapLab did not close in time.");
+                    string file = Path.GetFullPath(parent.MainModule.FileName);
+                    if (!BundleUpdate.Equal(file, Path.Combine(root, "ScrapLab.exe")) &&
+                        !BundleUpdate.Equal(file, Path.Combine(root, "ScrapLab.Updater.exe")))
+                        throw new InvalidDataException("The updater rejected an unexpected parent program.");
+                    if (!parent.WaitForExit(60000)) throw new TimeoutException("ScrapLab did not close in time. Close all its windows and try again.");
                 }
             }
-            catch (ArgumentException)
-            {
-                // The verified parent already exited.
-            }
+            catch (ArgumentException) { /* Parent has already exited. */ }
         }
 
-        private static void VerifyExecutable(
-            string path,
-            string digest,
-            Version expected,
-            string product)
+        private static void StartMain(string root)
         {
-            FileInfo file = new FileInfo(path);
-            if (!file.Exists || file.Length < 50000 ||
-                file.Length > 12 * 1024 * 1024)
-                throw new InvalidDataException(
-                    "A staged executable has an unexpected size.");
-            VerifyCopy(path, digest);
-            FileVersionInfo info = FileVersionInfo.GetVersionInfo(path);
-            Version actual;
-            if (!Version.TryParse(info.FileVersion, out actual) ||
-                actual.Major != expected.Major ||
-                actual.Minor != expected.Minor ||
-                actual.Build != expected.Build ||
-                !String.Equals(
-                    info.ProductName, product, StringComparison.Ordinal))
-                throw new InvalidDataException(
-                    "A staged executable failed identity verification.");
-        }
-
-        private static void Restore(
-            string backupMain,
-            string targetMain,
-            string mainDigest,
-            string backupPatch,
-            string targetPatch,
-            string patchDigest)
-        {
-            File.Copy(backupPatch, targetPatch, true);
-            File.Copy(backupMain, targetMain, true);
-            VerifyCopy(targetPatch, patchDigest);
-            VerifyCopy(targetMain, mainDigest);
-        }
-
-        private static void Replace(string stage, string target)
-        {
-            try
-            {
-                File.Replace(stage, target, null, true);
-                return;
-            }
-            catch (PlatformNotSupportedException) { }
-            catch (IOException) { }
-
-            string displaced = target + ".previous-" +
-                Guid.NewGuid().ToString("N") + ".tmp";
-            File.Move(target, displaced);
-            try
-            {
-                File.Move(stage, target);
-                TryDelete(displaced);
-            }
-            catch
-            {
-                if (!File.Exists(target) && File.Exists(displaced))
-                    File.Move(displaced, target);
-                throw;
-            }
-        }
-
-        private static void VerifyCopy(string path, string digest)
-        {
-            if (!String.Equals(
-                ComputeSha256(path), digest,
-                StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException(
-                    "An update component failed SHA-256 verification.");
-        }
-
-        private static string ComputeSha256(string path)
-        {
-            using (FileStream stream = new FileStream(
-                path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (SHA256 algorithm = SHA256.Create())
-            {
-                StringBuilder text = new StringBuilder(64);
-                foreach (byte value in algorithm.ComputeHash(stream))
-                    text.Append(value.ToString("X2"));
-                return text.ToString();
-            }
-        }
-
-        private static string NormalizeDigest(string value)
-        {
-            return (value ?? "").Trim().ToUpperInvariant();
-        }
-
-        private static bool IsSha256(string value)
-        {
-            if (String.IsNullOrEmpty(value) || value.Length != 64)
-                return false;
-            foreach (char character in value)
-            {
-                if (!Uri.IsHexDigit(character))
-                    return false;
-            }
-            return true;
-        }
-
-        private static void StartMain(string path)
-        {
-            Process process = Process.Start(new ProcessStartInfo
-            {
-                FileName = path,
-                WorkingDirectory = Path.GetDirectoryName(path),
-                UseShellExecute = true
+            Process process = Process.Start(new ProcessStartInfo {
+                FileName = Path.Combine(root, "ScrapLab.exe"), WorkingDirectory = root,
+                UseShellExecute = true, WindowStyle = ProcessWindowStyle.Normal
             });
-            if (process == null)
-                throw new InvalidOperationException(
-                    "Windows could not reopen ScrapLab.");
+            if (process == null) throw new IOException("Windows could not reopen ScrapLab.");
+            process.Dispose();
         }
 
-        private static void WriteStatus(
-            bool success, string version, string error)
+        private static void WriteStatus(string root, bool success, string version, string error)
         {
             try
             {
-                string directory = GetUpdateDataDirectory();
-                Directory.CreateDirectory(directory);
-                File.WriteAllText(
-                    Path.Combine(directory, "update-status.ini"),
-                    "Success=" + (success ? "1" : "0") + Environment.NewLine +
-                    "Version=" + (version ?? "") + Environment.NewLine +
-                    "Error=" + Convert.ToBase64String(
-                        Encoding.UTF8.GetBytes(error ?? "")) +
-                    Environment.NewLine,
-                    new UTF8Encoding(false));
+                BundleUpdate.AtomicText(Path.Combine(BundleUpdate.Stage(root), "result.json"),
+                    BundleUpdate.Json().Serialize(new UpdateStatus { Success = success, Version = version, Error = error }));
             }
-            catch { }
-        }
-
-        private static string GetUpdateDataDirectory()
-        {
-            return ProductPaths.LocalDataPath("Updates");
-        }
-
-        private static void TryDelete(string path)
-        {
-            try
-            {
-                if (!String.IsNullOrEmpty(path) && File.Exists(path))
-                    File.Delete(path);
-            }
-            catch { }
+            catch { /* A toast is not part of the durable installation commit. */ }
         }
     }
 }

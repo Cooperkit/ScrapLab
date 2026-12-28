@@ -330,6 +330,13 @@ button{font:inherit}
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.perf-explorer-page{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;
  color:#839092;background:#171d1f;border-top:1px solid #35464a;font-size:8px}.perf-explorer-page .btn{height:28px;min-width:92px;margin-left:6px}
 .creation-station{margin-top:14px;border-top:1px solid #4a4d4e;padding-top:12px}
+.world-map-station{margin-top:14px;padding:12px 0 0;border-top:1px solid #4a4d4e}
+.world-map-card{position:relative;min-height:106px;padding:16px 190px 14px 76px;overflow:hidden;border:1px solid #3d626b;border-radius:3px 14px 3px 14px;background:linear-gradient(115deg,rgba(70,191,217,.12),transparent 43%),#171e20;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 5px 18px rgba(0,0,0,.24)}
+.world-map-card:before{content:'';position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,#66d9ef 0 18px,#102024 18px 32px)}
+.world-map-card:after{content:'';position:absolute;left:0;top:7px;bottom:0;width:5px;background:#66d9ef;box-shadow:0 0 12px rgba(102,217,239,.45)}
+.world-map-mark{position:absolute;left:21px;top:31px;width:39px;height:39px;transform:rotate(45deg);border:2px solid #66d9ef;border-radius:4px;background:#102126;box-shadow:0 0 0 3px #090d0f,0 0 14px rgba(102,217,239,.24)}
+.world-map-mark span{display:block;width:35px;height:35px;color:#ffd046;text-align:center;font:17px/35px Shentox,""Arial Black"",sans-serif;transform:rotate(-45deg)}
+.world-map-copy b{display:block;color:#73dff3;font:10px Shentox,""Arial Narrow"",sans-serif;letter-spacing:1.15px}.world-map-copy strong{display:block;margin-top:3px;color:#fff;font:16px Shentox,""Arial Black"",sans-serif;letter-spacing:.55px}.world-map-copy p{margin:7px 0 0;color:#adb9ba;font-size:10px;line-height:1.5}.world-map-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.world-map-tags span{padding:4px 6px;border:1px solid #38555c;background:#101719;color:#87a2a6;font:8px Shentox,""Arial Narrow"",sans-serif}.world-map-action{position:absolute;right:15px;top:37px;width:160px}.world-map-action .btn{width:100%;height:35px}.world-map-action small{display:block;margin-top:7px;color:#73878a;text-align:center;font-size:8px;line-height:1.35}
 .creation-station-card{position:relative;min-height:104px;padding:15px 185px 14px 72px;overflow:hidden;
  background:linear-gradient(105deg,#17262b,#20292b 57%,#352d18);border:1px solid #4a8492;border-left:5px solid #6dd8ed;
  border-radius:4px 16px 4px 16px;box-shadow:inset 0 1px #39545a,0 3px 10px rgba(0,0,0,.38)}
@@ -1052,6 +1059,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
     <div class=""panel-title""><strong>WORLD DIAGNOSTICS</strong><span>PERFORMANCE &middot; CREATIONS &middot; RAID RECOVERY &middot; LOOSE ITEMS</span></div>
     <div class=""diagnostic-body"" id=""result"">
       <div class=""empty""><div class=""diamond""><span>?</span></div><h4>NO WORLD ANALYZED</h4><p>Select a Survival world and run the world diagnostic.</p></div>
+      <div class=""world-map-station"" id=""worldMapStation""><div class=""world-map-card""><div class=""world-map-mark""><span>M</span></div><div class=""world-map-copy""><b>SURVIVAL CARTOGRAPHY LAB</b><strong>INTERACTIVE WORLD MAP</strong><p>Explore terrain, builds and tunnels in this save. Open the map and press W to switch worlds.</p><div class=""world-map-tags""><span>SAVED WORLDS</span><span>NO GAME EXPORT</span><span>WEBVIEW2 + BROWSER</span></div></div><div class=""world-map-action""><button type=""button"" class=""btn btn-primary"" onclick=""openWorldMap()"">OPEN WORLD MAP</button><small>GAME MUST BE CLOSED · READ-ONLY</small></div></div></div>
     </div>
   </div>
   <div class=""footer"">ONLY USER-CONFIRMED CREATIONS ARE EDITED &middot; VERIFIED BACKUP FIRST</div>
@@ -1166,7 +1174,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
         <div class=""secret-mod-row secret-mod-card locked"" id=""betterPlasmaDrillsRow"" data-category=""mining"" data-search=""better plasma drills mining power tool level 4 level 5 range radius battery speed save dangerous"">
           <div class=""secret-mod-copy""><span class=""secret-mod-tag"">MINING &middot; COMBAT &middot; SAVE-SENSITIVE</span><strong>BETTER PLASMA DRILLS</strong><span>Add level-4/5 upgrades, larger beams, and level-based unit damage up to 300 per second.</span><em id=""betterPlasmaDrillsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""betterPlasmaDrillsReason""></span></div>
           <div class=""secret-mod-actions"">
-            <button type=""button"" class=""secret-mod-options"" id=""betterPlasmaDrillsUpdate"" aria-label=""Update Better Plasma Drills damage"" onclick=""updateBetterPlasmaDrillsMod()"" style=""display:none"">UPDATE</button>
+            <button type=""button"" class=""secret-mod-options"" id=""betterPlasmaDrillsUpdate"" aria-label=""Update Better Plasma Drills"" onclick=""updateBetterPlasmaDrillsMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-switch"" id=""betterPlasmaDrillsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Better Plasma Drills"" onclick=""toggleBetterPlasmaDrillsMod()"" disabled=""disabled"">
               <span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span>
             </button>
@@ -1197,7 +1205,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
         <div class=""secret-mod-row secret-mod-card locked"" id=""networkStorageChestRow"" data-category=""logistics automation"" data-search=""network storage chest inventory catalog sorting deposit wireless cross world logistics craftbot save sensitive"">
           <div class=""secret-mod-copy""><span class=""secret-mod-tag"">LOGISTICS &middot; INVENTORY &middot; SAVE-SENSITIVE</span><strong>NETWORK STORAGE CHEST</strong><span>Browse local or wireless storage, smart-route deposits, and move selected stacks explicitly to either side.</span><em id=""networkStorageChestState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""networkStorageChestReason""></span></div>
           <div class=""secret-mod-actions"">
-            <button type=""button"" class=""secret-mod-options"" id=""networkStorageChestUpdate"" aria-label=""Update Network Storage Chest catalog"" onclick=""updateNetworkStorageChestMod()"" style=""display:none"">UPDATE</button>
+            <button type=""button"" class=""secret-mod-options"" id=""networkStorageChestUpdate"" aria-label=""Update Network Storage Chest"" onclick=""updateNetworkStorageChestMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-switch"" id=""networkStorageChestSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Network Storage Chest"" onclick=""toggleNetworkStorageChestMod()"" disabled=""disabled"">
               <span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span>
             </button>
@@ -1300,8 +1308,8 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
 
 <div class=""hotfix-modal cannon-danger-modal"" id=""treeSaplingsDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""treeSaplingsDangerTitle"" onclick=""treeSaplingsDangerBackdropClick(event)"">
   <div class=""hotfix-dialog""><div class=""hotfix-stripe""></div><div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""treeSaplingsDangerTitle"">SAVE PART COMPATIBILITY DANGER</strong><span>TREE SAPLINGS REMOVAL</span></div></div>
-    <div class=""hotfix-body""><p class=""hotfix-intro"">Removing this mod unregisters all four sapling items and planted pots. Fully grown native trees remain safe.</p><ul class=""hotfix-checks""><li>Remove every Small, Medium, Pine, and Large Sapling from inventories, hotbars, chests, lifts, dropped loot, and saved creations.</li><li>Uproot every planted potted sapling.</li><li>Save every affected world and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""treeSaplingsDangerAck"" onchange=""updateTreeSaplingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I removed every sapling item and planted pot.</span></label></div></div>
-    <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Fully grown native trees do not need removal.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeTreeSaplingsDangerConfirm()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""treeSaplingsDangerConfirmButton"" onclick=""confirmTreeSaplingsDangerChange()"" disabled=""disabled""><span>!</span>I REMOVED EVERY SAPLING ITEM AND PLANTED POT - DISABLE</button></div></div></div>
+    <div class=""hotfix-body""><p class=""hotfix-intro"">Removing this mod unregisters all four sapling items and planted saplings. Fully grown native trees remain safe.</p><ul class=""hotfix-checks""><li>Remove every Small, Medium, Pine, and Large Sapling from inventories, hotbars, chests, lifts, dropped loot, and saved creations.</li><li>Uproot every planted sapling.</li><li>Save every affected world and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""treeSaplingsDangerAck"" onchange=""updateTreeSaplingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I removed every sapling item and planted sapling.</span></label></div></div>
+    <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Fully grown native trees do not need removal.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeTreeSaplingsDangerConfirm()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""treeSaplingsDangerConfirmButton"" onclick=""confirmTreeSaplingsDangerChange()"" disabled=""disabled""><span>!</span>I REMOVED EVERY SAPLING ITEM AND PLANTED SAPLING - DISABLE</button></div></div></div>
 </div>
 <div class=""hotfix-modal cannon-danger-modal"" id=""networkStorageChestDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""networkStorageChestDangerTitle"" onclick=""networkStorageChestDangerBackdropClick(event)"">
   <div class=""hotfix-dialog"">
@@ -1538,6 +1546,24 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
       </div>
 
       <div class=""help-section"">
+        <div class=""help-section-title"">OFFLINE WORLD MAP</div>
+        <div class=""help-grid"">
+          <div class=""help-item""><b>EXPLORE A SAVE</b><p>Close Scrap Mechanic and select a Survival save. The map reads it locally and uses installed game art. The first scan can take tens of seconds. Detail continues to load as you explore. The map shows saved positions and raid information. It cannot track live players.</p></div>
+          <div class=""help-item""><b>SWITCH WORLDS</b><p>Click the world name or press W. Try a name, D3 for depth, L2 for a lab or WH2 F1 for a warehouse floor. Enter Cell 7, -2 to find entrances in that Overworld cell. Select a portal for saved exits. Back or Alt + Left restores your view. Each world remembers its layers and height until the map closes.</p></div>
+          <div class=""help-item""><b>NAVIGATE AND FIND</b><p>Drag or use arrow keys to pan the map. The wheel or +/− zooms. Click to select, double-click to focus, F to frame and Escape to clear. Home frames the world. Search names, parts or signed cell and metre coordinates. The emblem or F3 toggles debug tooltips and statistics.</p></div>
+          <div class=""help-item""><b>LOOK UNDERGROUND</b><p>Open the vertical view menu to jump to an entrance, lift, room, key location or level. Cutaway hides the ceiling. Slice isolates a band. Full shows all heights. Survey marks solid voxel terrain. Click rock to inspect it. Adjust height with the slider, the Z field or Page Up and Page Down.</p></div>
+          <div class=""help-item""><b>INSPECT IN 3D</b><p>Left drag orbits. Right, middle or Shift-drag pans. Q/E rotates and R/T tilts. N or the compass resets north. C toggles wall avoidance. L opens lighting controls. Select a saved unit to inspect its model when available.</p></div>
+          <div class=""help-item""><b>READ THE COVERAGE</b><p>Only worlds recorded in the save are listed. Some exits have no saved destination. The coverage panel flags missing data. Procedural ore edges, animation and lighting are approximations. Unsupported models retain fallbacks. New sessions start fresh with Landmarks optional and saved beacons in their game colors.</p></div>
+          <div class=""help-item""><b>LOCAL BROWSER LINK</b><p>Use Open in Browser to copy a local link. Keep the desktop map window open. Minimizing works. Tabs share one scan with independent views. A loaded tab can retain its scene when disconnected. Once the window closes, open a new link from ScrapLab.</p></div>
+          <div class=""help-item""><b>REBUILD MAP CACHE</b><p>Close every World Map window first. Clearing removes generated map files; reopening rebuilds them from the save and installed game. Saves, patches, settings and unknown files are retained.</p><button type=""button"" class=""btn"" onclick=""clearMapCache()"">CLEAR MAP CACHE</button></div>
+          <div class=""help-item""><b>LOCAL DIAGNOSTICS</b><p>Export app version, cache schema/size and game availability. The report excludes save names, paths, Steam IDs, coordinates and browser-session links. Nothing is uploaded.</p><button type=""button"" class=""btn"" onclick=""exportMapDiagnostics()"">SAVE DIAGNOSTICS</button></div>
+          <div class=""help-item""><b>INSTALLATION AND UPDATES</b><p>Keep the complete ZIP contents together, including WorldMap and WebView2 libraries. Versions before 2.15 need one complete-ZIP upgrade. Later automatic updates replace the full bundle. If interrupted, reopen ScrapLab or run ScrapLab.Updater.exe; keep the recovery folder until it succeeds.</p></div>
+          <div class=""help-item""><b>MISSING WEBVIEW2 RUNTIME</b><p>If the embedded map cannot start, use its Open in Browser fallback while leaving that window open, or install Microsoft Edge WebView2 Runtime. Missing bundled files require extracting the complete ScrapLab ZIP again.</p></div>
+        </div>
+        <div id=""mapMaintenanceStatus"" class=""help-status"" role=""status""></div>
+      </div>
+
+      <div class=""help-section"">
         <div class=""help-section-title"">LOOSE WORLD ITEMS</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>OPTIONAL SCAN</b><p>Click <strong>Scan Loose Items</strong> after analyzing a world. Pickups are then ordered by value and shown with their real Scrap Mechanic icon, stack quantity, world, coordinates, and remaining lifetime.</p></div>
@@ -1591,7 +1617,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
       <div class=""help-section"">
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; BACKUPS AND REMOVAL</div>
         <div class=""help-grid"">
-          <div class=""help-item""><b>ADAPTIVE GAME UPDATES</b><p>After Steam installs a new build, secret-mod switches turn off until you intentionally re-enable them. If the protected code is still exact, ScrapLab safely refreshes the generated script cache without rewriting unchanged Lua.</p></div>
+          <div class=""help-item""><b>ADAPTIVE GAME UPDATES</b><p>After Steam updates the game, close Scrap Mechanic and reapply the mods your save uses before opening it. Use Update or re-enable each one. ALL MODS enables every compatible gameplay mod. Check Stack Size Modifier, Developer Commands and Map Link separately. ScrapLab checks affected files and stops if it finds an unknown edit.</p></div>
           <div class=""help-item""><b>ALL MODS CONTROL</b><p>The compact three-state switch beside catalog search installs or updates compatible gameplay patches with one administrator approval. Mixed means compatible work remains; the skipped badge counts blocked mods without stopping safe independent patches.</p></div>
           <div class=""help-item""><b>MANUAL MODS STAY MANUAL</b><p>All Mods never installs, updates, removes, or changes Developer Commands or Stack Size Modifier. Bulk removal leaves both untouched, keeps the Patch Bay armed, and stops before later removals if any restoration fails.</p></div>
           <div class=""help-item""><b>PROTECTED CODE</b><p>Formatting or comments inside required code block the patch. Unrelated updated code elsewhere is preserved. The normal cumulative raid/fertilizer hotfix remains strictly version-locked.</p></div>
@@ -1666,8 +1692,8 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
 
       <div class=""help-section"">
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; TREE SAPLINGS</div>
-        <div class=""help-grid""><div class=""help-item""><b>FOUR TREE FAMILIES</b><p>Small grows birch, Medium grows leafy trees, Pine grows the game's medium spruce family, and Large grows full-size pine. Pine uses Medium's 7-minute growth, spacing, and mature scale.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>Plant only on Soil Bag-compatible terrain. Slope, neighboring trees and pots, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a pot for its state and press E to return it to your inventory; a full inventory leaves it planted.</p></div><div class=""help-item""><b>GROW ALL COMMAND</b><p>With updated Developer Commands installed, <strong>/growalltree</strong> matures every loaded planted sapling in your current world. Obstructed pots wait safely for clear space.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature pot waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>Each whole native crown rolls once. Spruce crowns now drop Pine Saplings; leafy crowns keep Medium Saplings. Normal falls have an 80% first-drop chance and hammer falls guarantee it. Five Medium or Pine Saplings each cost two Beetroots.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted pot before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
-        <div class=""help-danger""><b>CUSTOM ITEM AND HARVESTABLE UUIDS.</b> Do not disable Tree Saplings while sapling items or planted pots still exist in a save.</div>
+        <div class=""help-grid""><div class=""help-item""><b>FOUR TREE FAMILIES</b><p>Small grows birch, Medium grows leafy trees, Pine grows the game's medium spruce family, and Large grows full-size pine. Pine uses Medium's 7-minute growth, spacing, and mature scale.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>In inventory, in hand and when placed as an item, each sapling comes in a nursery bag. Plant on Soil Bag-compatible terrain to see a rooted preview and grow the tree directly in soil. Slope, neighboring trees and saplings, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a planted sapling to see its type and growth status. Press E to uproot it. It stays planted if your inventory is full.</p></div><div class=""help-item""><b>GROW ALL COMMAND</b><p>With updated Developer Commands installed, <strong>/growalltree</strong> matures every loaded planted sapling in your current world. Obstructed saplings wait safely for clear space.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature sapling waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>Each whole native crown rolls once. Spruce crowns drop Pine Saplings and leafy crowns drop Medium Saplings. Normal falls have an 80% first-drop chance and hammer falls guarantee it. Five Medium or Pine Saplings each cost two Beetroots.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted sapling before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
+        <div class=""help-danger""><b>CUSTOM ITEM AND HARVESTABLE UUIDS.</b> Do not disable Tree Saplings while sapling items or planted saplings still exist in a save.</div>
       </div>
 
       <div class=""help-section"">
@@ -1765,8 +1791,8 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
         <div class=""help-section-title"">SCRAP LAB UPDATES</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>AUTOMATIC CHECKS</b><p>ScrapLab checks the official GitHub release shortly after startup and every 30 minutes while the app remains open. Network failures stay quiet so save repair is never interrupted.</p></div>
-          <div class=""help-item""><b>ONE-CLICK UPDATE</b><p>Choose <strong>Update + Restart</strong> to download the official executable, verify GitHub's SHA-256 digest and version, replace this copy, and reopen automatically.</p></div>
-          <div class=""help-item""><b>SAFE REPLACEMENT</b><p>The updater keeps one bounded previous-executable backup, verifies the replacement again, and rolls back if installation or relaunch fails.</p></div>
+          <div class=""help-item""><b>ONE-CLICK UPDATE</b><p>Choose <strong>Update + Restart</strong> to download the complete official ZIP, verify GitHub's SHA-256 digest and every required file, then replace the app, companions, map interface and dependencies together.</p></div>
+          <div class=""help-item""><b>RECOVERABLE REPLACEMENT</b><p>The updater verifies backups before changing files and retains a journal until completion. Interrupted replacements recover before the UI opens. If the app cannot start, run ScrapLab.Updater.exe; keep its recovery folder until it succeeds.</p></div>
           <div class=""help-item""><b>INSTALLED VERSION</b><p>This copy is <strong id=""helpAppVersion"">loading...</strong>. Use <strong>Check Updates</strong> below whenever you want an immediate check.</p></div>
         </div>
       </div>
@@ -2188,9 +2214,19 @@ function loadAppUpdateState(){
   var startup=parseResult(window.external.ConsumeUpdateStartupStatus());
   if(startup.HasStatus){
    if(startup.Success)showUpdateToast('SCRAP LAB UPDATED','ScrapLab '+escPlain(startup.Version)+' installed and reopened successfully.','good',7000);
-   else showUpdateToast('UPDATE ROLLED BACK',startup.Error||'The previous ScrapLab executable was restored.','bad',9000);
+   else showUpdateToast('UPDATE RECOVERY',startup.Error||'The previous ScrapLab bundle was restored.','bad',9000);
   }
  }catch(e){}
+}
+function clearMapCache(){
+ var status=document.getElementById('mapMaintenanceStatus');
+ try{var data=parseResult(window.external.ClearWorldMapCache());status.innerText=data.Success?'Map cache cleared. Reopen the map to rebuild it.':data.Error;}
+ catch(e){status.innerText='Map cache could not be cleared. Close map windows and try again.';}
+}
+function exportMapDiagnostics(){
+ var status=document.getElementById('mapMaintenanceStatus');
+ try{var data=parseResult(window.external.ExportWorldMapDiagnostics());status.innerText=data.Success?'Diagnostics saved locally.':data.Cancelled?'Export cancelled.':data.Error;}
+ catch(e){status.innerText='Diagnostics could not be saved.';}
 }
 function escPlain(value){return value===null||typeof value==='undefined'?'':String(value);}
 function updateUiBlocked(){
@@ -2323,13 +2359,11 @@ function installAppUpdate(){
  button.disabled=true;button.innerText='VERIFYING UPDATE...';
  var status=document.getElementById('updateStatus');
  status.className='update-status';
- status.innerText='Downloading the verified app and patch companion, then checking both SHA-256 digests. ScrapLab will restart when verification finishes.';
+ status.innerText='Downloading and verifying the complete app, map interface, and dependencies. ScrapLab will restart after the bundle is ready.';
  startUpdateProgress();
  var started=false;
  try{
   started=!!window.external.InstallAppUpdate(
-   String(updateState.AssetUrl),String(updateState.AssetDigest),
-   String(updateState.PatchAssetUrl),String(updateState.PatchAssetDigest),
    String(updateState.LatestVersion));
  }catch(e){}
  if(!started)receiveUpdateInstall(JSON.stringify({Success:false,Error:'The update service is already busy.'}),false);
@@ -2440,19 +2474,27 @@ function captureSecretCompatibility(kind,data){
   secretDualFluidCannonReason=reason;
  }
 }
+function reapplyRequired(state){
+ return String(state||'').indexOf('REINSTALL REQUIRED')===0;
+}
+function patchUpdateLabel(state){
+ if(reapplyRequired(state)||state==='COMPATIBLE GAME UPDATE')return compatibilityStateLabel(false,state);
+ return 'UPDATE AVAILABLE';
+}
 function compatibilityStateLabel(installed,state,fallback){
  if(installed)return 'INSTALLED';
  if(state==='COMPATIBLE GAME UPDATE')return 'GAME UPDATED - RE-ENABLE';
+ if(state==='REINSTALL REQUIRED - VERIFIED GAME UPDATE')return 'GAME UPDATED - REAPPLY BEFORE LOADING';
  if(state==='REINSTALL REQUIRED - SAVE PARTS AT RISK'||state==='REINSTALL REQUIRED - SAVE PART AT RISK')return 'REINSTALL REQUIRED - SAVE PART AT RISK';
  if(state==='GAME UPDATE CHANGED REQUIRED CODE')return 'GAME UPDATE CHANGED REQUIRED CODE';
  if(state==='OTHER MODIFICATION DETECTED')return 'OTHER MODIFICATION DETECTED';
  if(state==='PARTIAL PATCH - REPAIR REQUIRED')return 'PARTIAL PATCH \u2014 REPAIR REQUIRED';
  return fallback||'NOT INSTALLED';
 }
-function renderCompatibilityReason(id,installed,canApply,reason){
+function renderCompatibilityReason(id,installed,canApply,reason,showUpdate){
  var node=document.getElementById(id);
  if(!node)return;
- var show=!installed&&!!reason&&!canApply;
+ var show=!!reason&&((!installed&&!canApply)||!!showUpdate);
  node.className=show?'secret-compat-reason show':'secret-compat-reason';
  node.innerText=show?reason:'';
 }
@@ -2723,8 +2765,8 @@ function renderSecretModsState(){
   carrying.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretFullSpeedCarryingCanApply;
   var carryingUpdate=document.getElementById('fullSpeedCarryingUpdate');if(carryingUpdate){carryingUpdate.style.display=secretFullSpeedCarryingNeedsUpdate?'block':'none';carryingUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretFullSpeedCarryingCanApply;}
   carryingRow.className='secret-mod-row secret-mod-card'+(secretFullSpeedCarryingInstalled?' enabled':'')+((!secretModsEnabled||!secretFullSpeedCarryingCanApply)?' locked':'');
-  carryingState.innerText=secretModBusy&&secretModBusyTarget==='carrying'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretFullSpeedCarryingNeedsUpdate?'UPDATE AVAILABLE':compatibilityStateLabel(secretFullSpeedCarryingInstalled,secretFullSpeedCarryingCompatibility,'NOT INSTALLED')));
-  renderCompatibilityReason('fullSpeedCarryingReason',secretFullSpeedCarryingInstalled,secretFullSpeedCarryingCanApply,secretFullSpeedCarryingReason);
+  carryingState.innerText=secretModBusy&&secretModBusyTarget==='carrying'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretFullSpeedCarryingNeedsUpdate?patchUpdateLabel(secretFullSpeedCarryingCompatibility):compatibilityStateLabel(secretFullSpeedCarryingInstalled,secretFullSpeedCarryingCompatibility,'NOT INSTALLED')));
+  renderCompatibilityReason('fullSpeedCarryingReason',secretFullSpeedCarryingInstalled,secretFullSpeedCarryingCanApply,secretFullSpeedCarryingReason,secretFullSpeedCarryingNeedsUpdate||reapplyRequired(secretFullSpeedCarryingCompatibility));
  }
  var engines=document.getElementById('betterEnginesSwitch');
  var enginesRow=document.getElementById('betterEnginesRow');
@@ -2760,9 +2802,8 @@ function renderSecretModsState(){
   plasma.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretBetterPlasmaDrillsCanApply;
   if(plasmaUpdate){plasmaUpdate.style.display=secretBetterPlasmaDrillsNeedsUpdate?'block':'none';plasmaUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretBetterPlasmaDrillsCanApply;}
   plasmaRow.className='secret-mod-row secret-mod-card'+(secretBetterPlasmaDrillsInstalled?' enabled':'')+((!secretModsEnabled||!secretBetterPlasmaDrillsCanApply)?' locked':'');
-  plasmaState.innerText=secretModBusy&&secretModBusyTarget==='plasma'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretBetterPlasmaDrillsNeedsUpdate?'DAMAGE UPDATE AVAILABLE':compatibilityStateLabel(secretBetterPlasmaDrillsInstalled,secretBetterPlasmaDrillsCompatibility,'NOT INSTALLED')));
-  renderCompatibilityReason('betterPlasmaDrillsReason',secretBetterPlasmaDrillsInstalled,secretBetterPlasmaDrillsCanApply,secretBetterPlasmaDrillsReason);
-  if(secretBetterPlasmaDrillsNeedsUpdate){var plasmaReason=document.getElementById('betterPlasmaDrillsReason');plasmaReason.className='secret-compat-reason show';plasmaReason.innerText=secretBetterPlasmaDrillsReason||'A verified unit-damage update is ready.';}
+  plasmaState.innerText=secretModBusy&&secretModBusyTarget==='plasma'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretBetterPlasmaDrillsNeedsUpdate?patchUpdateLabel(secretBetterPlasmaDrillsCompatibility):compatibilityStateLabel(secretBetterPlasmaDrillsInstalled,secretBetterPlasmaDrillsCompatibility,'NOT INSTALLED')));
+  renderCompatibilityReason('betterPlasmaDrillsReason',secretBetterPlasmaDrillsInstalled,secretBetterPlasmaDrillsCanApply,secretBetterPlasmaDrillsReason,secretBetterPlasmaDrillsNeedsUpdate||reapplyRequired(secretBetterPlasmaDrillsCompatibility));
  }
   var detector=document.getElementById('raidDetectorSwitch');
   var detectorUpdate=document.getElementById('raidDetectorUpdate');
@@ -2774,9 +2815,8 @@ function renderSecretModsState(){
    detector.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretRaidDetectorCanApply;
    if(detectorUpdate){detectorUpdate.style.display=secretRaidDetectorNeedsUpdate?'block':'none';detectorUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretRaidDetectorCanApply;}
    detectorRow.className='secret-mod-row secret-mod-card'+(secretRaidDetectorInstalled?' enabled':'')+((!secretModsEnabled||!secretRaidDetectorCanApply)?' locked':'');
-   detectorState.innerText=secretModBusy&&secretModBusyTarget==='detector'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretRaidDetectorNeedsUpdate?'DETECTOR UPDATE AVAILABLE':compatibilityStateLabel(secretRaidDetectorInstalled,secretRaidDetectorCompatibility,'NOT INSTALLED')));
-   renderCompatibilityReason('raidDetectorReason',secretRaidDetectorInstalled,secretRaidDetectorCanApply,secretRaidDetectorReason);
-    if(secretRaidDetectorNeedsUpdate){var detectorReason=document.getElementById('raidDetectorReason');detectorReason.className='secret-compat-reason show';detectorReason.innerText=secretRaidDetectorReason||'A verified Raid Detector update is ready.';}
+   detectorState.innerText=secretModBusy&&secretModBusyTarget==='detector'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretRaidDetectorNeedsUpdate?patchUpdateLabel(secretRaidDetectorCompatibility):compatibilityStateLabel(secretRaidDetectorInstalled,secretRaidDetectorCompatibility,'NOT INSTALLED')));
+   renderCompatibilityReason('raidDetectorReason',secretRaidDetectorInstalled,secretRaidDetectorCanApply,secretRaidDetectorReason,secretRaidDetectorNeedsUpdate||reapplyRequired(secretRaidDetectorCompatibility));
   }
   var wirelessPipe=document.getElementById('wirelessVacuumPipeSwitch');
   var wirelessPipeRow=document.getElementById('wirelessVacuumPipeRow');
@@ -2795,9 +2835,8 @@ function renderSecretModsState(){
     else if(wirelessReason.indexOf('atlas')>=0||wirelessReason.indexOf('icon')>=0)wirelessLabel='UNSUPPORTED ICON ATLAS';
     else if(secretWirelessVacuumPipeCompatibility!=='PARTIAL PATCH - REPAIR REQUIRED')wirelessLabel='UNSUPPORTED PIPE CODE';
    }
-   wirelessPipeState.innerText=secretModBusy&&secretModBusyTarget==='wirelessPipe'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretWirelessVacuumPipeNeedsUpdate?'MACHINE PERFORMANCE UPDATE AVAILABLE':wirelessLabel));
-   renderCompatibilityReason('wirelessVacuumPipeReason',secretWirelessVacuumPipeInstalled,secretWirelessVacuumPipeCanApply,secretWirelessVacuumPipeReason);
-   if(secretWirelessVacuumPipeNeedsUpdate){var wirelessUpdateReason=document.getElementById('wirelessVacuumPipeReason');wirelessUpdateReason.className='secret-compat-reason show';wirelessUpdateReason.innerText=secretWirelessVacuumPipeReason||'A verified Vacuum Pump hot-path optimization is ready.';}
+   wirelessPipeState.innerText=secretModBusy&&secretModBusyTarget==='wirelessPipe'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretWirelessVacuumPipeNeedsUpdate?patchUpdateLabel(secretWirelessVacuumPipeCompatibility):wirelessLabel));
+   renderCompatibilityReason('wirelessVacuumPipeReason',secretWirelessVacuumPipeInstalled,secretWirelessVacuumPipeCanApply,secretWirelessVacuumPipeReason,secretWirelessVacuumPipeNeedsUpdate||reapplyRequired(secretWirelessVacuumPipeCompatibility));
   }
    var networkStorage=document.getElementById('networkStorageChestSwitch');
    var networkStorageUpdate=document.getElementById('networkStorageChestUpdate');
@@ -2809,8 +2848,8 @@ function renderSecretModsState(){
     networkStorage.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretNetworkStorageChestCanApply;
     if(networkStorageUpdate){networkStorageUpdate.style.display=secretNetworkStorageChestNeedsUpdate?'block':'none';networkStorageUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretNetworkStorageChestCanApply;}
    networkStorageRow.className='secret-mod-row secret-mod-card'+(secretNetworkStorageChestInstalled?' enabled':'')+((!secretModsEnabled||!secretNetworkStorageChestCanApply)?' locked':'');
-    networkStorageState.innerText=secretModBusy&&secretModBusyTarget==='networkStorage'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretNetworkStorageChestNeedsUpdate?'TRANSFER CONTROLS UPDATE AVAILABLE':compatibilityStateLabel(secretNetworkStorageChestInstalled,secretNetworkStorageChestCompatibility,'NOT INSTALLED')));
-   renderCompatibilityReason('networkStorageChestReason',secretNetworkStorageChestInstalled,secretNetworkStorageChestCanApply,secretNetworkStorageChestReason);
+    networkStorageState.innerText=secretModBusy&&secretModBusyTarget==='networkStorage'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretNetworkStorageChestNeedsUpdate?patchUpdateLabel(secretNetworkStorageChestCompatibility):compatibilityStateLabel(secretNetworkStorageChestInstalled,secretNetworkStorageChestCompatibility,'NOT INSTALLED')));
+   renderCompatibilityReason('networkStorageChestReason',secretNetworkStorageChestInstalled,secretNetworkStorageChestCanApply,secretNetworkStorageChestReason,secretNetworkStorageChestNeedsUpdate||reapplyRequired(secretNetworkStorageChestCompatibility));
   }
   var treeSaplings=document.getElementById('treeSaplingsSwitch');
   var treeSaplingsUpdate=document.getElementById('treeSaplingsUpdate');
@@ -2822,8 +2861,8 @@ function renderSecretModsState(){
    treeSaplings.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretTreeSaplingsCanApply;
    if(treeSaplingsUpdate){treeSaplingsUpdate.style.display=secretTreeSaplingsNeedsUpdate?'block':'none';treeSaplingsUpdate.disabled=operationBusy||!secretModsEnabled||secretModBusy||!!gameRunning||!secretTreeSaplingsCanApply;}
    treeSaplingsRow.className='secret-mod-row secret-mod-card'+(secretTreeSaplingsInstalled?' enabled':'')+((!secretModsEnabled||!secretTreeSaplingsCanApply)?' locked':'');
-   treeSaplingsState.innerText=secretModBusy&&secretModBusyTarget==='treeSaplings'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretTreeSaplingsNeedsUpdate?'UPDATE AVAILABLE':compatibilityStateLabel(secretTreeSaplingsInstalled,secretTreeSaplingsCompatibility,'NOT INSTALLED')));
-   renderCompatibilityReason('treeSaplingsReason',secretTreeSaplingsInstalled,secretTreeSaplingsCanApply,secretTreeSaplingsReason);
+   treeSaplingsState.innerText=secretModBusy&&secretModBusyTarget==='treeSaplings'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretTreeSaplingsNeedsUpdate?patchUpdateLabel(secretTreeSaplingsCompatibility):compatibilityStateLabel(secretTreeSaplingsInstalled,secretTreeSaplingsCompatibility,'NOT INSTALLED')));
+   renderCompatibilityReason('treeSaplingsReason',secretTreeSaplingsInstalled,secretTreeSaplingsCanApply,secretTreeSaplingsReason,secretTreeSaplingsNeedsUpdate||reapplyRequired(secretTreeSaplingsCompatibility));
   }
   var revival=document.getElementById('revivalBuffSwitch');
  var revivalRow=document.getElementById('revivalBuffRow');
@@ -2997,7 +3036,7 @@ function closeGameplayBatchInstall(){document.getElementById('gameplayBatchInsta
  }
 function installedSaveSensitiveGameplayMods(){
  var risks=[];
-  if(secretTreeSaplingsInstalled)risks.push('Tree Saplings - remove every sapling item and planted pot; grown native trees are safe.');
+  if(secretTreeSaplingsInstalled)risks.push('Tree Saplings - remove every sapling item and planted sapling; grown native trees are safe.');
   if(secretNetworkStorageChestInstalled)risks.push('Network Storage Chest - remove every custom chest part.');
   if(secretWirelessVacuumPipeInstalled)risks.push('Wireless Vacuum Pipe - remove every custom wireless pipe part.');
   if(secretRaidDetectorInstalled)risks.push('Raid Detector - remove every detector part.');
@@ -3349,24 +3388,24 @@ function applyGameplayBatchState(data){
 function setNetworkStorageChestMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Network Storage Chest.','bad');return false;}
  var wasNetworkStorageUpdate=enabled&&secretNetworkStorageChestInstalled&&secretNetworkStorageChestNeedsUpdate;
- return runSingleGameModPatch('network-storage-chest',enabled,'','networkStorage',wasNetworkStorageUpdate?'ADDING EXPLICIT TRANSFER CONTROLS...':enabled?'BUILDING NETWORK STORAGE TERMINAL...':'REMOVING NETWORK STORAGE CHEST REGISTRATIONS...','Network Storage Chest could not be changed.',function(data){
+ return runSingleGameModPatch('network-storage-chest',enabled,'','networkStorage',wasNetworkStorageUpdate?'UPDATING NETWORK STORAGE CHEST...':enabled?'BUILDING NETWORK STORAGE TERMINAL...':'REMOVING NETWORK STORAGE CHEST REGISTRATIONS...','Network Storage Chest could not be changed.',function(data){
   secretNetworkStorageChestInstalled=!!data.Installed;
-  showSecretModFeedback(wasNetworkStorageUpdate?'NETWORK STORAGE UPDATED - Selected stacks can now move safely between local and wireless storage.':secretNetworkStorageChestInstalled?'NETWORK STORAGE CHEST INSTALLED - local catalog, selectable routing, and optional wireless access are ready.':'NETWORK STORAGE CHEST REMOVED - registrations, recipe, runtime, languages, and icon were restored.','good');
+  showSecretModFeedback(wasNetworkStorageUpdate?'NETWORK STORAGE UPDATED - The original chest and storage controls are ready.':secretNetworkStorageChestInstalled?'NETWORK STORAGE CHEST INSTALLED - local catalog, selectable routing, and optional wireless access are ready.':'NETWORK STORAGE CHEST REMOVED - registrations, recipe, runtime, languages, and icon were restored.','good');
  });
 }
 function setTreeSaplingsMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Tree Saplings.','bad');return false;}
  return runSingleGameModPatch('tree-saplings',enabled,'','treeSaplings',enabled?'PLANTING TREE SAPLINGS PATCH...':'REMOVING TREE SAPLINGS REGISTRATIONS...','Tree Saplings could not be changed.',function(data){
   secretTreeSaplingsInstalled=!!data.Installed;
-  showSecretModFeedback(secretTreeSaplingsInstalled?'TREE SAPLINGS INSTALLED - enlarged size-dependent growth, fertilizer, native-tree drops, and Hideout trades are ready.':'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
+  showSecretModFeedback(secretTreeSaplingsInstalled?'TREE SAPLINGS INSTALLED - Four species, handheld carriers, planting and Hideout trades are ready.':'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
  });
 }
 function setWirelessVacuumPipeMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Wireless Vacuum Pipe.','bad');return false;}
  var wasWirelessUpdate=enabled&&secretWirelessVacuumPipeInstalled&&secretWirelessVacuumPipeNeedsUpdate;
- return runSingleGameModPatch('wireless-vacuum-pipe',enabled,'','wirelessPipe',wasWirelessUpdate?'INSTALLING MACHINE PERFORMANCE UPDATE...':(enabled?'LINKING WIRELESS VACUUM PIPE NETWORKS...':'REMOVING WIRELESS VACUUM PIPE REGISTRATIONS...'),'Wireless Vacuum Pipe could not be changed.',function(data){
+ return runSingleGameModPatch('wireless-vacuum-pipe',enabled,'','wirelessPipe',wasWirelessUpdate?'UPDATING WIRELESS VACUUM PIPE...':(enabled?'LINKING WIRELESS VACUUM PIPE NETWORKS...':'REMOVING WIRELESS VACUUM PIPE REGISTRATIONS...'),'Wireless Vacuum Pipe could not be changed.',function(data){
   secretWirelessVacuumPipeInstalled=!!data.Installed;
-  showSecretModFeedback(secretWirelessVacuumPipeInstalled?(wasWirelessUpdate?'WIRELESS VACUUM PIPE UPDATED - Vacuum Pump topology, packing-station, and inactive intake work is now bounded.':'WIRELESS VACUUM PIPE INSTALLED - Link and Send/Receive channels are ready across worlds.'):'WIRELESS VACUUM PIPE REMOVED - its runtime, recipe, registrations, languages, and icon entry were restored.','good');
+  showSecretModFeedback(secretWirelessVacuumPipeInstalled?(wasWirelessUpdate?'WIRELESS VACUUM PIPE UPDATED - The original pipe and wireless routing are ready.':'WIRELESS VACUUM PIPE INSTALLED - Link and Send/Receive channels are ready across worlds.'):'WIRELESS VACUUM PIPE REMOVED - its runtime, recipe, registrations, languages, and icon entry were restored.','good');
  });
 }
 function updateWirelessVacuumPipeMod(){
@@ -3382,7 +3421,7 @@ function setRaidDetectorMod(enabled){
  var wasDetectorUpdate=enabled&&secretRaidDetectorInstalled&&secretRaidDetectorNeedsUpdate;
  return runSingleGameModPatch('raid-detector',enabled,'','detector',wasDetectorUpdate?'UPDATING RAID DETECTOR...':(enabled?'CALIBRATING RAID DETECTOR...':'REMOVING RAID DETECTOR REGISTRATIONS...'),'Raid Detector could not be changed.',function(data){
   secretRaidDetectorInstalled=!!data.Installed;
-  showSecretModFeedback(wasDetectorUpdate?'RAID DETECTOR UPDATED - controller and engine outputs are synchronized.':(secretRaidDetectorInstalled?'RAID DETECTOR INSTALLED - the trader part and 256-meter logic sensor are ready.':'RAID DETECTOR REMOVED - its registrations, script, trade, and icon were restored.'),'good');
+  showSecretModFeedback(wasDetectorUpdate?'RAID DETECTOR UPDATED - The signal fin now pulses when a raid is in range.':(secretRaidDetectorInstalled?'RAID DETECTOR INSTALLED - the trader part and 256-meter logic sensor are ready.':'RAID DETECTOR REMOVED - its registrations, script, trade, and icon were restored.'),'good');
  });
 }
 function updateBetterPlasmaDrillsMod(){
@@ -3401,10 +3440,10 @@ function setBetterFreezerBeehiveMod(enabled){
 }
 function setBetterPlasmaDrillsMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Better Plasma Drills.','bad');return false;}
- var wasDamageUpdate=enabled&&secretBetterPlasmaDrillsInstalled&&secretBetterPlasmaDrillsNeedsUpdate;
- return runSingleGameModPatch('better-plasma-drills',enabled,'','plasma',wasDamageUpdate?'UPGRADING PLASMA DRILL UNIT DAMAGE...':(enabled?'FORGING ADVANCED PLASMA DRILLS...':'REMOVING ADVANCED PLASMA DRILLS...'),'Better Plasma Drills could not be changed.',function(data){
+ var wasPlasmaUpdate=enabled&&secretBetterPlasmaDrillsInstalled&&secretBetterPlasmaDrillsNeedsUpdate;
+ return runSingleGameModPatch('better-plasma-drills',enabled,'','plasma',wasPlasmaUpdate?'UPDATING BETTER PLASMA DRILLS...':(enabled?'FORGING ADVANCED PLASMA DRILLS...':'REMOVING ADVANCED PLASMA DRILLS...'),'Better Plasma Drills could not be changed.',function(data){
   secretBetterPlasmaDrillsInstalled=!!data.Installed;
-  showSecretModFeedback(secretBetterPlasmaDrillsInstalled?(wasDamageUpdate?'BETTER PLASMA DRILLS UPDATED - unit damage now scales from 20 to 300 per second.':'BETTER PLASMA DRILLS INSTALLED - levels 4 and 5 and increased unit damage are ready.'):'BETTER PLASMA DRILLS REMOVED - the original three-level chain was restored.','good');
+  showSecretModFeedback(secretBetterPlasmaDrillsInstalled?(wasPlasmaUpdate?'BETTER PLASMA DRILLS UPDATED - The level 4 and 5 upgrades and damage scaling are ready.':'BETTER PLASMA DRILLS INSTALLED - levels 4 and 5 and increased unit damage are ready.'):'BETTER PLASMA DRILLS REMOVED - the original three-level chain was restored.','good');
  });
 }
 function setBetterEnginesMod(enabled){
@@ -4768,6 +4807,7 @@ function pollPerformanceScan(){
  try{status=parseResult(window.external.GetPerformanceScanStatus(performanceOperationId));}
  catch(e){status={Success:false,Error:e.message||'The scanner status could not be read.',Terminal:true,State:'failed'};}
  if(!status.Success){
+  if(mapToolPending&&mapToolPending.Tool==='performance')mapToolPending=null;
   performanceStatus={State:'failed',Terminal:true,CanCancel:false,
    Error:status.Error||'The scanner operation was lost.',
    Progress:(performanceStatus&&performanceStatus.Progress)||{Stage:0,StageCount:6,StageLabel:'Stopped',OverallPercent:0,Message:''}};
@@ -4780,6 +4820,7 @@ function pollPerformanceScan(){
   performanceResult=status.State==='completed'&&status.Result?status.Result:null;
   renderAnalysis(lastAnalysis);
   applyGameLock(gameRunning);
+  finishMapTool('performance');
   return;
  }
  refreshPerformanceSection();
@@ -5109,6 +5150,7 @@ function renderAnalysis(data){
  }else{
   html+='<div class=""empty""><div class=""diamond""><span>&#10003;</span></div><h4>RAID STORAGE CLEAR</h4><p>No persisted raid-manager entries were found in this world.</p></div>';
  }
+ html+=worldMapSection(data);
  html+=creationCleanerSection(data);
  html+=droppedItemsSection(data);
  html+=performanceSection(data);
@@ -5124,6 +5166,45 @@ function renderAnalysis(data){
 }
 function stat(label,value,cls,small){
  return '<div class=""stat""><div class=""label"">'+esc(label)+'</div><div class=""value '+(small?'small ':'')+esc(cls||'')+'"">'+esc(value)+'</div></div>';
+}
+function worldMapSection(data){
+ var selected=currentPath?String(currentPath).split(/[/\\]/).pop().replace(/\.db$/i,''):'PHASE 1 FIXTURE';
+ return '<div class=""world-map-station"" id=""worldMapStation""><div class=""world-map-card""><div class=""world-map-mark""><span>M</span></div><div class=""world-map-copy""><b>SURVIVAL CARTOGRAPHY LAB</b><strong>INTERACTIVE WORLD MAP</strong><p>Explore terrain, builds and tunnels in this save. Open the map and press W to switch worlds.</p><div class=""world-map-tags""><span>'+esc(selected)+'</span><span>SAVED WORLDS</span><span>NO GAME EXPORT</span><span>WEBVIEW2 + BROWSER</span></div></div><div class=""world-map-action""><button type=""button"" class=""btn btn-primary"" onclick=""openWorldMap()"">OPEN WORLD MAP</button><small>GAME MUST BE CLOSED · READ-ONLY</small></div></div></div>';
+}
+var mapToolPending=null;
+function openMapTool(raw){
+ var request;try{request=JSON.parse(raw);}catch(e){return false;}
+ if(!request||!currentPath||String(request.Path).toLowerCase()!==String(currentPath).toLowerCase()||operationBusy||!ensureGameClosed())return false;
+ mapToolPending=request;
+ if(request.Tool==='cleaner'){beginCreationScan();if(!creationActive){mapToolPending=null;return false;}}
+ else if(request.Tool==='performance'){beginPerformanceScan();if(!performanceActive){mapToolPending=null;return false;}}
+ else{mapToolPending=null;return false;}
+ var destination=document.getElementById(request.Tool==='cleaner'?'creationCleanerStation':'performanceZone');if(destination)destination.scrollIntoView();
+ return true;
+}
+function finishMapTool(tool){
+ var request=mapToolPending;if(!request||request.Tool!==tool)return;mapToolPending=null;
+ var valid=false;try{valid=window.external.ValidateMapHandoffSource(request.Path,request.Fingerprint);}catch(ignore){}
+ if(!valid){showUpdateToast('MAP SELECTION EXPIRED','The save changed. Reopen the map and select the object again.','bad',7000);return;}
+ if(tool==='cleaner'){
+  if(!creationSummary||creationSummary.Fingerprint!==request.Fingerprint){showUpdateToast('CREATION UNAVAILABLE','The selected map snapshot could not be verified.','bad',7000);return;}
+  creationSelected={};creationSelectedCount=0;creationContainsUuid='';
+  document.getElementById('creationSearch').value='id:'+request.CreationKey;
+  var numeric=['creationMinBlocks','creationBelowBlocks','creationMinParts','creationBelowParts','creationMaxBodies','creationMaxJoints'];
+  for(var n=0;n<numeric.length;n++)document.getElementById(numeric[n]).value='';
+  document.getElementById('creationFamily').value='ALL';document.getElementById('creationClass').value='ALL';document.getElementById('creationPhysical').value='ALL';document.getElementById('creationStorage').value='-1';document.getElementById('creationUnknown').checked=false;
+  document.getElementById('creationWorld').value='0';document.getElementById('creationProtected').checked=true;
+  openCreationCleaner();inspectCreation(encodeURIComponent(request.CreationKey));
+  if(!creationDetail)showUpdateToast('CREATION UNAVAILABLE','That exact creation is no longer present.','bad',7000);
+ }else if(performanceResult){
+  var cell=null;try{cell=parseResult(window.external.GetPerformanceMapCell(performanceOperationId,request.WorldId||1,request.CellX,request.CellY));}catch(ignore){}
+  var panel=document.getElementById('performanceZone');
+  if(panel){var old=document.getElementById('mapPerformanceContext');if(old)old.parentNode.removeChild(old);var context=document.createElement('div');context.id='mapPerformanceContext';context.className='perf-message';context.innerHTML='<b>MAP SELECTION · WORLD '+esc(request.WorldId||1)+' · CELL '+esc(request.CellX)+', '+esc(request.CellY)+'</b><p>These totals describe the saved cell. A creation’s rendering cost is measured separately.</p>'+(cell?performanceCellRow(cell):'<p>No supported saved records were decoded for this cell.</p>');panel.insertBefore(context,panel.firstChild);context.scrollIntoView();}
+ }
+}
+function openWorldMap(){
+ try{if(!window.external.OpenWorldMap(currentPath||''))showError('The World Map window could not be opened. Rebuild or reinstall the complete ScrapLab bundle.');}
+ catch(e){showError(e.message||'The World Map window could not be opened.');}
 }
 function creationCleanerSection(){
  var state=creationStatus?String(creationStatus.State||'').toLowerCase():'idle';
@@ -5164,9 +5245,9 @@ function beginCreationScan(){
 function pollCreationScan(){
  if(!creationActive||!creationOperationId)return;
  var status;try{status=parseResult(window.external.GetCreationScanStatus(creationOperationId));}catch(e){status={Success:false,Terminal:true,State:'failed',Error:e.message};}
- if(!status.Success){creationActive=false;operationBusy=false;creationStatus={State:'failed',Terminal:true,Error:status.Error||'The creation scan was lost.'};renderAnalysis(lastAnalysis);applyGameLock(gameRunning);return;}
+ if(!status.Success){if(mapToolPending&&mapToolPending.Tool==='cleaner')mapToolPending=null;creationActive=false;operationBusy=false;creationStatus={State:'failed',Terminal:true,Error:status.Error||'The creation scan was lost.'};renderAnalysis(lastAnalysis);applyGameLock(gameRunning);return;}
  creationStatus=status;
- if(status.Terminal){creationActive=false;operationBusy=false;creationSummary=status.State==='completed'?status.Result:null;renderAnalysis(lastAnalysis);applyGameLock(gameRunning);if(creationSummary&&creationReopenAfterScan){creationReopenAfterScan=false;openCreationCleaner();}return;}
+ if(status.Terminal){creationActive=false;operationBusy=false;creationSummary=status.State==='completed'?status.Result:null;renderAnalysis(lastAnalysis);applyGameLock(gameRunning);finishMapTool('cleaner');if(creationSummary&&creationReopenAfterScan){creationReopenAfterScan=false;openCreationCleaner();}return;}
  var station=document.getElementById('creationCleanerStation');if(station)station.outerHTML=creationCleanerSection();
  creationPollTimer=window.setTimeout(pollCreationScan,180);
 }

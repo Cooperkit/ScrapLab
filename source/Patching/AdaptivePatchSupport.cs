@@ -198,7 +198,8 @@ namespace RaidRescue
                     reason = Path.GetFileName(path) + " is missing.";
                     return false;
                 }
-                if (File.GetLastWriteTimeUtc(path) > latestAllowed)
+                if (File.GetLastWriteTimeUtc(path) > latestAllowed &&
+                    !SteamUpdateRepair.IsVerifiedRestoration(path))
                 {
                     reason =
                         Path.GetFileName(path) +
@@ -211,6 +212,28 @@ namespace RaidRescue
                 "The Steam build is newer or different, and every protected " +
                 "code target is still compatible.";
             return true;
+        }
+
+        internal static bool IsTrustedSharedPartOutput(
+            string relativePath, string currentHash, SteamBuildInfo build)
+        {
+            if (build == null || !build.Valid ||
+                String.IsNullOrEmpty(currentHash)) return false;
+            // Shared item, language and icon files are last written by whichever
+            // custom-part mod was installed last. Verify that whole output;
+            // merely finding another mod's marker is not proof of ownership.
+            foreach (string key in new[] {
+                "TreeSaplings", "RaidDetector", "WirelessVacuumPipe",
+                "NetworkStorageChest" })
+            {
+                AdaptivePatchReceipt receipt = LoadReceipt(key);
+                if (receipt == null || !String.Equals(receipt.SteamBuildId,
+                        build.BuildId, StringComparison.Ordinal)) continue;
+                AdaptivePatchReceiptFile file = FindReceiptFile(receipt, relativePath);
+                if (file != null && String.Equals(file.OutputHash, currentHash,
+                        StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
         }
 
         internal static LuaTextDocument ReadLua(string path)
@@ -305,7 +328,7 @@ namespace RaidRescue
             try
             {
                 File.WriteAllBytes(temporary, bytes);
-                File.Replace(temporary, path, null, true);
+                AtomicFileReplacement.ReplaceExisting(temporary, path);
                 Action<string, string> completed =
                     ReplaceFileCompletedForTest;
                 if (completed != null)
@@ -354,7 +377,7 @@ namespace RaidRescue
                     temporary, serializer.Serialize(receipt),
                     new UTF8Encoding(false));
                 if (File.Exists(path))
-                    File.Replace(temporary, path, null, true);
+                    AtomicFileReplacement.ReplaceExisting(temporary, path);
                 else
                     File.Move(temporary, path);
                 DeleteSupersededMarker(modKey);
@@ -661,7 +684,7 @@ namespace RaidRescue
                     new JavaScriptSerializer().Serialize(activation),
                     new UTF8Encoding(false));
                 if (File.Exists(path))
-                    File.Replace(temporary, path, null, true);
+                    AtomicFileReplacement.ReplaceExisting(temporary, path);
                 else
                     File.Move(temporary, path);
             }
@@ -679,6 +702,16 @@ namespace RaidRescue
         internal static string CaptureBaseBackup(
             string modKey, string relativePath,
             string sourcePath, string expectedHash)
+        {
+            return CaptureCleanBase(modKey, relativePath, sourcePath, expectedHash, null);
+        }
+
+        // On mixed-version recovery the rollback file is still modded.
+        // The uninstall baseline must omit this mod but retain every other
+        // verified patch currently sharing the file.
+        internal static string CaptureCleanBase(
+            string modKey, string relativePath,
+            string sourcePath, string expectedHash, byte[] cleanBytes)
         {
             string directory = GetReceiptFileDirectory(modKey);
             Directory.CreateDirectory(directory);
@@ -703,7 +736,8 @@ namespace RaidRescue
                 }
                 else return path;
             }
-            File.Copy(sourcePath, path, false);
+            if (cleanBytes == null) File.Copy(sourcePath, path, false);
+            else File.WriteAllBytes(path, cleanBytes);
             if (!String.Equals(
                 Sha256(path), expectedHash,
                 StringComparison.OrdinalIgnoreCase))
@@ -924,7 +958,7 @@ namespace RaidRescue
                     new JavaScriptSerializer().Serialize(receipt),
                     new UTF8Encoding(false));
                 if (File.Exists(path))
-                    File.Replace(temporary, path, null, true);
+                    AtomicFileReplacement.ReplaceExisting(temporary, path);
                 else
                     File.Move(temporary, path);
             }

@@ -417,11 +417,18 @@ namespace RaidRescue
 
         public List<HarvestableRecord> ReadHarvestables()
         {
+            return ReadHarvestables(false);
+        }
+
+        internal List<HarvestableRecord> ReadHarvestables(bool interiorsOnly)
+        {
             List<HarvestableRecord> records =
                 new List<HarvestableRecord>();
             using (SqliteStatement statement = Prepare(
                 "SELECT id, worldId, x, y, size, data " +
-                "FROM Harvestable ORDER BY id"))
+                "FROM Harvestable " +
+                (interiorsOnly ? "WHERE worldId BETWEEN 2 AND 65533 " : "") +
+                "ORDER BY id"))
             {
                 while (statement.Read())
                 {

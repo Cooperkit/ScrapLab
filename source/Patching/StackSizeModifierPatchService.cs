@@ -157,8 +157,8 @@ namespace RaidRescue
                 { "a638a8aa-6f4f-41c2-9e31-702687066092", 5 },
                 { "a34d9af0-4ba0-431d-b647-2d5435ecf138", 5 },
                 { "bc7576a7-f226-459a-883c-e8460e955d63", 5 },
-                { "02b5a169-d892-48cf-bdb3-c994347cbfa7", 5 },
-                { "53dbc8c3-522d-4fa9-b50b-3af1c955b397", 5 },
+                { BetterPlasmaDrillsPatchService.Level4Uuid, 5 },
+                { BetterPlasmaDrillsPatchService.Level5Uuid, 5 },
                 { "790d34b8-f006-47e4-9ebc-49a84a68ed16", 20 },
                 { "33511c78-354b-4a60-af6b-778c427c47d5", 20 },
                 { "5caa12e6-faf9-4311-91f2-b46ebb2c9ec2", 20 },
@@ -190,8 +190,11 @@ namespace RaidRescue
                 CanonicalizeCatalog(files);
                 string problem;
                 bool anyTracked;
-                if (!ValidateInstalled(files, receipt,
-                    out problem, out anyTracked))
+                SteamBuildInfo currentBuild = AdaptivePatchSupport.GetSteamBuild(gamePath, result.GameVersion);
+                bool gameUpdated = IsNewReceiptBuild(receipt, currentBuild);
+                if (gameUpdated) RebaseVerifiedCatalogs(files, receipt);
+                if (!ValidateInstalledForBuild(files, receipt,
+                    out problem, out anyTracked, gameUpdated))
                 {
                     result.Success = true;
                     result.Installed = anyTracked;
@@ -251,7 +254,7 @@ namespace RaidRescue
                 bool catalogChanged = !String.Equals(
                     receipt.CatalogHash, catalogHash,
                     StringComparison.OrdinalIgnoreCase);
-                bool needsUpdate = definitionChanged || settingsChanged ||
+                bool needsUpdate = gameUpdated || definitionChanged || settingsChanged ||
                     untracked || catalogChanged;
                 result.Success = true;
                 result.Installed = true;
@@ -261,7 +264,9 @@ namespace RaidRescue
                 result.CompatibilityState = needsUpdate
                     ? PatchCompatibilityState.DefinitionUpdate
                     : PatchCompatibilityState.AdaptiveInstalled;
-                result.CompatibilityReason = definitionChanged
+                result.CompatibilityReason = gameUpdated
+                    ? "Steam updated the game. Apply UPDATE to reconcile verified original and installed stack values while preserving the existing profile."
+                    : definitionChanged
                     ? "Stack Size Modifier definition 4 is available. Apply UPDATE to remove the retired in-game stack test commands and their runtime files."
                     : untracked || catalogChanged
                     ? "The registered item catalog changed. Apply UPDATE so every visible item is covered before disabling the mod."
@@ -321,10 +326,11 @@ namespace RaidRescue
                 StackReceipt prior = LoadReceipt();
                 if (prior != null)
                 {
+                    if (IsNewReceiptBuild(prior, build)) RebaseVerifiedCatalogs(files, prior);
                     string issue;
                     bool anyTracked;
-                    if (!ValidateInstalled(files, prior,
-                        out issue, out anyTracked))
+                    if (!ValidateInstalledForBuild(files, prior,
+                        out issue, out anyTracked, IsNewReceiptBuild(prior, build)))
                         throw new InvalidDataException(issue);
                     if (!anyTracked)
                     {
@@ -346,7 +352,7 @@ namespace RaidRescue
                 List<FilePlan> plans = enabled
                     ? BuildInstallPlans(
                         files, RequireSettings(), prior, backupRoot)
-                    : BuildRemovePlans(files, prior);
+                    : BuildRemovePlans(files, prior, build);
                 if (!enabled && prior == null)
                 {
                     result.Success = true;
@@ -413,6 +419,86 @@ namespace RaidRescue
                 result.Error = exception.Message;
                 return result;
             }
+        }
+
+        // A matching timestamp is not required for our own recorded output.
+        // A different build's receipt alone is never sufficient. Reconstruct
+        // the entire current native catalog below for the cross-build case.
+        internal static bool IsTrustedInstalledShape(
+            string relativePath, string currentHash, SteamBuildInfo build)
+        {
+            if (build == null || !build.Valid ||
+                String.IsNullOrEmpty(relativePath) ||
+                String.IsNullOrEmpty(currentHash) ||
+                !relativePath.EndsWith(".shapeset", StringComparison.OrdinalIgnoreCase))
+                return false;
+            try
+            {
+                StackReceipt receipt = LoadReceipt();
+                if (receipt == null || receipt.Files == null ||
+                    !StackSizeModifierPreferences.IsValid(receipt.Settings))
+                    return false;
+                bool sameBuild = String.Equals(receipt.SteamBuildId, build.BuildId,
+                    StringComparison.Ordinal);
+                bool powerTools = String.Equals(relativePath,
+                    @"Survival\Objects\Database\ShapeSets\powertools.shapeset",
+                    StringComparison.OrdinalIgnoreCase);
+                long originalBuild;
+                if (!sameBuild && (!powerTools || build.BuildId != SteamUpdateRepair.VerifiedBuildId ||
+                    !Int64.TryParse(receipt.SteamBuildId, out originalBuild) || originalBuild <= 0 ||
+                    originalBuild >= Int64.Parse(build.BuildId))) return false;
+                foreach (StackReceiptFile file in receipt.Files)
+                {
+                    if (!String.Equals(file.RelativePath, relativePath,
+                            StringComparison.OrdinalIgnoreCase)) continue;
+                    if (sameBuild && String.Equals(file.OutputHash, currentHash,
+                            StringComparison.OrdinalIgnoreCase)) return true;
+                    // Removing an additive part mod can return this file to
+                    // the stacked baseline after coverage was refreshed.
+                    // Accept only the complete output regenerated from our
+                    // checksum-verified baseline, never just matching values.
+                    if (String.IsNullOrEmpty(file.BackupPath) ||
+                        !File.Exists(file.BackupPath)) return false;
+                    byte[] baseline = File.ReadAllBytes(file.BackupPath);
+                    if (!String.Equals(AdaptivePatchSupport.Sha256(baseline),
+                            file.SourceHash, StringComparison.OrdinalIgnoreCase))
+                        return false;
+                    ShapeFile source = ParseShapeFile(
+                        relativePath, relativePath, baseline);
+                    List<StackReceiptEntry> entries;
+                    byte[] output = Render(source, TransformInstall(
+                        source, receipt.Settings, null, out entries));
+                    if (sameBuild && String.Equals(AdaptivePatchSupport.Sha256(output),
+                            currentHash, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                    if (!powerTools) return false;
+                    // The retained baseline may itself contain advanced drills
+                    // from before a Steam update. Their exact reversible shape
+                    // definition is the only additional variant accepted here.
+                    if (source.Entries.Exists(e => IsAdvancedDrill(e.Uuid)))
+                    {
+                        ShapeFile generated = ParseShapeFile(
+                            relativePath, relativePath, output);
+                        string clean = BetterPlasmaDrillsPatchService.UnpatchShapesText(
+                            generated.Text.Replace("\r\n", "\n"));
+                        output = Render(generated,
+                            clean.Replace("\n", generated.Newline));
+                        entries.RemoveAll(e => IsAdvancedDrill(e.Uuid));
+                    }
+                    if (!String.Equals(AdaptivePatchSupport.Sha256(output), currentHash,
+                            StringComparison.OrdinalIgnoreCase)) return false;
+                    if (sameBuild) return true;
+                    // All Mods can remove the drills while the user keeps a
+                    // separate stack profile from before the Steam update.
+                    // Undo that profile in memory and verify every native byte.
+                    ShapeFile stripped = ParseShapeFile(relativePath, relativePath, output);
+                    byte[] native = Render(stripped, TransformRemove(stripped, entries));
+                    return SteamUpdateRepair.IsVerifiedNative(relativePath,
+                        AdaptivePatchSupport.Sha256(native));
+                }
+            }
+            catch { }
+            return false;
         }
 
         internal static byte[] ComposeOwnedShapeBytes(
@@ -635,7 +721,10 @@ namespace RaidRescue
                         // shape without the property uses the engine default of
                         // five. Reconstruct that real baseline while preserving
                         // OriginalHadStackSize for byte-exact removal.
-                        hasExplicitBase = true;
+                        // An implicit default is not an explicit declaration.
+                        // New catalogs may register the same UUID with its real
+                        // stack size; keep per-file absence for exact removal.
+                        hasExplicitBase = old.OriginalHadStackSize;
                         value = OriginalBase(old);
                     }
                     else if (KnownCustomBases.TryGetValue(entry.Uuid,
@@ -667,8 +756,16 @@ namespace RaidRescue
                 }
         }
 
+        private static bool IsAdvancedDrill(string uuid)
+        {
+            return String.Equals(uuid, BetterPlasmaDrillsPatchService.Level4Uuid,
+                       StringComparison.OrdinalIgnoreCase) ||
+                   String.Equals(uuid, BetterPlasmaDrillsPatchService.Level5Uuid,
+                       StringComparison.OrdinalIgnoreCase);
+        }
+
         private static List<FilePlan> BuildRemovePlans(
-            List<ShapeFile> files, StackReceipt receipt)
+            List<ShapeFile> files, StackReceipt receipt, SteamBuildInfo build)
         {
             if (receipt == null)
                 return new List<FilePlan>();
@@ -683,7 +780,19 @@ namespace RaidRescue
                 ShapeFile file;
                 if (!current.TryGetValue(tracked.RelativePath, out file))
                     continue;
-                string output = TransformRemove(file, tracked.Entries);
+                List<StackReceiptEntry> entries = tracked.Entries;
+                // The stack profile may have been refreshed with both optional
+                // drills installed, then outlived their removal. Only omit the
+                // pair after verifying the entire regenerated stacked file.
+                if (String.Equals(file.RelativePath,
+                        @"Survival\Objects\Database\ShapeSets\powertools.shapeset",
+                        StringComparison.OrdinalIgnoreCase) &&
+                    !file.Entries.Exists(e => IsAdvancedDrill(e.Uuid)) &&
+                    entries.FindAll(e => IsAdvancedDrill(e.Uuid)).Count == 2 &&
+                    IsTrustedInstalledShape(file.RelativePath,
+                        AdaptivePatchSupport.Sha256(file.Bytes), build))
+                    entries = entries.FindAll(e => !IsAdvancedDrill(e.Uuid));
+                string output = TransformRemove(file, entries);
                 byte[] bytes = Render(file, output);
                 plans.Add(new FilePlan
                 {
@@ -692,7 +801,7 @@ namespace RaidRescue
                     SourceHash = AdaptivePatchSupport.Sha256(file.Bytes),
                     OutputHash = AdaptivePatchSupport.Sha256(bytes),
                     BackupPath = tracked.BackupPath,
-                    Entries = tracked.Entries
+                    Entries = entries
                 });
             }
             return plans;
@@ -834,6 +943,14 @@ namespace RaidRescue
             List<ShapeFile> files, StackReceipt receipt,
             out string problem, out bool anyTracked)
         {
+            return ValidateInstalledForBuild(files, receipt,
+                out problem, out anyTracked, false);
+        }
+
+        private static bool ValidateInstalledForBuild(
+            List<ShapeFile> files, StackReceipt receipt,
+            out string problem, out bool anyTracked, bool allowRestoredTargets)
+        {
             problem = String.Empty;
             anyTracked = false;
             bool foundInstalled = false;
@@ -882,7 +999,7 @@ namespace RaidRescue
                     }
                 }
             }
-            if (foundInstalled && foundClean)
+            if (foundInstalled && foundClean && !allowRestoredTargets)
             {
                 problem = "Some managed stack sizes are installed while others " +
                     "were restored or edited. Verify the affected game files, " +
@@ -891,6 +1008,33 @@ namespace RaidRescue
             }
             anyTracked = foundInstalled;
             return true;
+        }
+
+        // Steam can change a default or remove the stackSize field entirely.
+        // Re-learn only whole, checksum-verified native catalogs after a build
+        // change. Unknown values and edits in other files still fail closed.
+        // This changes the in-memory plan only, never the receipt on disk.
+        private static void RebaseVerifiedCatalogs(List<ShapeFile> files, StackReceipt receipt)
+        {
+            HashSet<string> reset = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ShapeFile file in files)
+                if (SteamUpdateRepair.IsVerifiedNative(file.RelativePath,
+                    AdaptivePatchSupport.Sha256(file.Bytes)))
+                    reset.Add(file.RelativePath);
+            receipt.Files.RemoveAll(delegate(StackReceiptFile tracked)
+            {
+                return reset.Contains(tracked.RelativePath);
+            });
+        }
+
+        private static bool IsNewReceiptBuild(StackReceipt receipt, SteamBuildInfo build)
+        {
+            // Updates replace vanilla catalogs but leave owned parts behind.
+            // The remaining tracked entries must still match their receipts.
+            return receipt != null && build != null && build.Valid &&
+                !String.IsNullOrEmpty(receipt.SteamBuildId) &&
+                !String.Equals(receipt.SteamBuildId, build.BuildId,
+                    StringComparison.Ordinal);
         }
 
         private static bool HasUntrackedEntries(

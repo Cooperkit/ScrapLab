@@ -163,6 +163,8 @@ namespace RaidRescue
                 case PatchHelperProtocol.StackSizeModifier:
                     return StackSizeModifierPatchService.SetEnabled(
                         request.Enabled);
+                case PatchHelperProtocol.WorldMapLink:
+                    return WorldMapLinkPatchService.SetEnabled(request.Enabled);
                 case PatchHelperProtocol.AllGameplayMods:
                     return GameplayModsBatchCoordinator.SetEnabled(
                         request.Enabled);
@@ -203,6 +205,8 @@ namespace RaidRescue
                     return DeveloperCommandsPatchService.GetStatus();
                 case PatchHelperProtocol.StackSizeModifier:
                     return StackSizeModifierPatchService.GetStatus();
+                case PatchHelperProtocol.WorldMapLink:
+                    return WorldMapLinkPatchService.GetStatus();
                 default:
                     return Failure("The patch helper rejected an unknown status.");
             }

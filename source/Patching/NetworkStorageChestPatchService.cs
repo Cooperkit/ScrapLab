@@ -10,8 +10,22 @@ namespace RaidRescue
 {
     internal static class NetworkStorageChestPatchService
     {
+        internal static string RemoveSharedContribution(string relative, string text, string language)
+        {
+            if (relative == ShapesIndexRelative && text.Contains(ShapeSetPath)) return UnpatchShapes(text);
+            if (relative == ItemsRelative && text.Contains(PartUuid)) return UnpatchItems(text);
+            if (relative == RecipesRelative && text.Contains(PartUuid)) return UnpatchRecipe(text);
+            if (relative == RecipeManagerRelative && text.Contains("Network Storage Chest default unlock"))
+                return UnpatchRecipeManager(text);
+            if (relative == PipesRelative && text.Contains("Network Storage Chest pipe container"))
+                return UnpatchPipes(text);
+            if (language != null && text.Contains(PartUuid))
+                return UnpatchLanguage(text, LoadLocalization()[language]);
+            return text;
+        }
+
         private const string ModKey = "NetworkStorageChest";
-        private const string DefinitionVersion = "20";
+        private const string DefinitionVersion = "23";
         private const string LegacyV1RuntimeHash = "453BB866D4B4D564C79BFF9F4A2997131BF9826496608DBEA7709BE2730FC596";
         private const string LegacyV1IndexHash = "F036925AFA22A028CFED0A82E89A691442FC77DEB851D0876F3DD92ED535D4EC";
         private const string LegacyV2RuntimeHash = "B42F99CA53E5D36188F8BFC352DCB0F560A649BD6783E31DAE38BC22ECC3FB49";
@@ -96,7 +110,7 @@ namespace RaidRescue
 
         private sealed class OwnedAsset
         {
-            public string RelativePath, DisplayName, ResourceName, Path;
+            public string RelativePath, DisplayName, ResourceName, Path, CurrentHash;
             public byte[] Bytes;
             public bool Missing, Exact, LegacyExact;
         }
@@ -109,7 +123,6 @@ namespace RaidRescue
             public string AtlasPath, AtlasHash;
             public List<ScrapLabIconAtlasCoordinator.IconAsset> IconCatalog;
             public ScrapLabIconAtlasCoordinator.CatalogPlan CatalogPlan;
-            public ScrapLabIconAtlasCoordinator.AtlasInfo AtlasInfo;
             public ScrapLabIconAtlasCoordinator.SharedAtlasReceipt AtlasReceipt;
             public bool AtlasClean, AtlasInstalled, AtlasKnown;
             public bool OwnedClean, OwnedInstalled, DefinitionUpdateAvailable;
@@ -135,6 +148,7 @@ namespace RaidRescue
             {
                 SteamBuildInfo build = ReadBuild(gamePath, result);
                 ProbeState state = Probe(gamePath);
+                if (CanRepair(state, build)) return SteamUpdateRepair.Available(result, build);
                 result.Success = true;
                 if (state.AllInstalled)
                 {
@@ -146,7 +160,7 @@ namespace RaidRescue
                         state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "A verified explicit local/wireless transfer update is ready."
+                            ? "Update the Network Storage Chest to use the original pipe-connected chest and inventory icon."
                             : "The Network Storage Chest part, recipe, runtime, localization, and icon are intact.");
                     return result;
                 }
@@ -200,7 +214,7 @@ namespace RaidRescue
                     result.NeedsUpdate = false;
                     result.Changes.Add("Added independent To Local and To Wireless stack controls without changing the atomic transfer path.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Network Storage Chest definition 20 explicit transfer controls were installed and verified.");
+                        !state.AllKnownClean, true, "Network Storage Chest was updated and verified with the original chest model.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -215,7 +229,10 @@ namespace RaidRescue
                 }
                 if (!enabled && state.AllClean)
                 {
-                    CleanupOwnedFiles(state);
+                    CustomPartModels.CleanOrphans(gamePath, ModKey, result);
+                    foreach (OwnedAsset owned in state.Owned)
+                        if (owned.Exact || owned.LegacyExact)
+                            CustomPartModels.DeleteVerifiedOrphan(owned.Path, owned.CurrentHash, result);
                     AdaptivePatchSupport.DeleteReceipt(ModKey);
                     AdaptivePatchSupport.DeleteBuildActivation(ModKey);
                     result.Success = true; result.Installed = false; result.AlreadyPatched = true;
@@ -227,11 +244,13 @@ namespace RaidRescue
                 bool retiredSupersededState = false;
                 if (enabled)
                 {
-                    if (!state.AllClean) throw new InvalidOperationException("Network Storage Chest cannot be installed because its protected state is partial or conflicting.");
+                    bool repair = CanRepair(state, build);
+                    if (repair) state.OrphanedOwnedAssets = true;
+                    if (!repair && !state.AllClean) throw new InvalidOperationException("Network Storage Chest cannot be installed because its protected state is partial or conflicting.");
                     string reason;
-                    if (!CanApplyClean(state, build, out reason)) throw new InvalidOperationException("Network Storage Chest cannot be installed: " + reason);
+                    if (!repair && !CanApplyClean(state, build, out reason)) throw new InvalidOperationException("Network Storage Chest cannot be installed: " + reason);
                     retiredSupersededState =
-                        AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
+                        !repair && AdaptivePatchSupport.RetireVerifiedSupersededReceipt(
                             ModKey,
                             "Steam Verify removed the Network Storage Chest registrations while leaving its old install receipt behind.");
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(
@@ -291,15 +310,10 @@ namespace RaidRescue
             state.AtlasBytes = File.ReadAllBytes(state.AtlasPath);
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
-            byte[] icon = ScrapLabIconAtlasCoordinator.FindCatalogIcon(state.IconCatalog, PartUuid).Bytes;
-            state.AtlasInfo = ScrapLabIconAtlasCoordinator.Inspect(iconXml.Document.NormalizedText, state.AtlasBytes, icon, PartUuid);
-            state.AtlasInstalled = state.AtlasInfo.EntryPresent && state.AtlasInfo.IconPresent;
-            try
-            {
-                state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
-                state.AtlasClean = !state.AtlasInfo.EntryPresent;
-            }
-            catch { state.AtlasClean = false; }
+            state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+            state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
+            state.AtlasClean = !state.AtlasInstalled;
             state.AtlasReceipt = ScrapLabIconAtlasCoordinator.LoadReceipt(AdaptivePatchSupport.GetSharedStatePath("ScrapLab-Icon-Pack.json"));
             state.AtlasKnown = (String.Equals(state.AtlasHash, "4288CAA081C8674E8D69640C717802C3883E1AA53181C6A9ABA86BBCFE7D9146", StringComparison.OrdinalIgnoreCase)
                 || String.Equals(state.AtlasHash, "C33A5A5DE6E7B11B7F9319BA928383E5DDF02E78C35BBCF25CA789AEF627A4D5", StringComparison.OrdinalIgnoreCase))
@@ -336,6 +350,9 @@ namespace RaidRescue
                 state.OwnedInstalled;
             state.AllClean = state.RegistrationsClean &&
                 (state.OwnedClean || state.OwnedInstalled);
+            bool modelUpdate = CustomPartModels.NeedsUpdate(gamePath, ModKey);
+            state.DefinitionUpdateAvailable |= state.OwnedInstalled &&
+                (modelUpdate || (state.AtlasInstalled && state.CatalogPlan.IconUpdates.Contains(ModKey)));
             state.AllInstalled = textsInstalled && state.OwnedInstalled && state.AtlasInstalled;
             state.AllKnownClean = known;
             return state;
@@ -406,6 +423,22 @@ namespace RaidRescue
             return state;
         }
 
+        private static bool CanRepair(ProbeState state, SteamBuildInfo build)
+        {
+            if (state.AllClean || state.AllInstalled || !state.OwnedInstalled ||
+                !state.AtlasKnown || (!state.AtlasClean && !state.AtlasInstalled)) return false;
+            SteamUpdateRepair repair = new SteamUpdateRepair(ModKey, build);
+            foreach (TextState text in state.Texts)
+            {
+                bool icon = String.Equals(text.RelativePath, IconXmlRelative,
+                    StringComparison.OrdinalIgnoreCase);
+                repair.Check(text.RelativePath, text.Document.OriginalHash,
+                    icon ? state.AtlasClean : text.Clean,
+                    icon ? state.AtlasInstalled : text.Installed);
+            }
+            return repair.Ready;
+        }
+
         private static bool CanApplyClean(ProbeState state, SteamBuildInfo build, out string reason)
         {
             if (state.AllKnownClean) { reason = "Verified Steam build 24529696 Network Storage Chest targets."; return true; }
@@ -425,7 +458,11 @@ namespace RaidRescue
             TextState xml = FindText(state, IconXmlRelative);
             ScrapLabIconAtlasCoordinator.CatalogPlan catalog = state.CatalogPlan ?? ScrapLabIconAtlasCoordinator.EnsureCatalog(xml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
             ScrapLabIconAtlasCoordinator.IconPlacement placement = catalog.Placements[PartUuid];
-            AddTextPlan(plans, xml, PatchIconXml(xml.Document.NormalizedText, placement.X, placement.Y));
+            string xmlOutput = xml.Document.NormalizedText;
+            if (state.AtlasInstalled)
+                xml.CleanText = UnpatchIconXml(xmlOutput, placement.X, placement.Y);
+            else xmlOutput = PatchIconXml(xmlOutput, placement.X, placement.Y);
+            AddTextPlan(plans, xml, xmlOutput);
             if (catalog.AtlasChanged) AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath, state.AtlasBytes, catalog.AtlasBytes, true, false);
             foreach (OwnedAsset owned in state.Owned)
                 AddOwnedPlan(plans, owned, owned.Bytes,
@@ -459,15 +496,19 @@ namespace RaidRescue
                 relative, bytes);
             string path = Path.Combine(gamePath, relative); bool missing = !File.Exists(path);
             byte[] current = missing ? null : File.ReadAllBytes(path);
+            string currentHash = missing ? null : AdaptivePatchSupport.Sha256(current);
             bool exact = !missing &&
                 StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
                     relative, cleanBytes, current);
             state.Owned.Add(new OwnedAsset { RelativePath = relative, DisplayName = display, ResourceName = resource, Path = path, Bytes = bytes,
-                Missing = missing, Exact = exact, LegacyExact = !missing && !exact && IsLegacyOwnedHash(relative, AdaptivePatchSupport.Sha256(current)) });
+                Missing = missing, Exact = exact, CurrentHash = currentHash,
+                LegacyExact = !missing && !exact && (CustomPartModels.IsPreviousShape(relative, current) ||
+                    IsLegacyOwnedHash(relative, currentHash)) });
         }
 
         private static bool IsLegacyOwnedHash(string relative, string hash)
         {
+            if (CustomPartModels.IsPreviousFile(relative, hash)) return true;
             string file = Path.GetFileName(relative);
             if (String.Equals(file, "NetworkStorageChest.lua", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV1RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
@@ -525,8 +566,9 @@ namespace RaidRescue
                 if (owned.LegacyExact) AddOwnedPlan(plans, owned, owned.Bytes, false);
             foreach (TextState text in state.Texts)
                 if (text.NeedsDefinitionUpdate) AddTextPlan(plans, text, text.PatchedText);
-            if (plans.Count == 0)
-                throw new InvalidOperationException("No verified Network Storage Chest definition targets were found.");
+            if (state.CatalogPlan.AtlasChanged)
+                AddBinaryPlan(plans, IconPngRelative, "IconMapSurvival.png", state.AtlasPath,
+                    state.AtlasBytes, state.CatalogPlan.AtlasBytes, true, false);
             return plans;
         }
 
@@ -538,72 +580,28 @@ namespace RaidRescue
                 throw new InvalidOperationException("The original Network Storage Chest receipt is missing, so its runtime cannot be updated safely.");
             foreach (AtomicCustomPartFilePlan plan in plans)
             {
+                // The shared image belongs to the verified catalog. The
+                // original per-mod receipt may only contain the XML entry.
+                if (plan.IsAtlas) continue;
                 AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
                 bool receiptMatch = file != null && String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase);
                 bool trustedSharedRecipe = String.Equals(plan.RelativePath, RecipesRelative, StringComparison.OrdinalIgnoreCase) &&
                     IsTrustedExistingOutput(plan.RelativePath, plan.SourceHash);
-                if (!receiptMatch && !trustedSharedRecipe)
+                if (!receiptMatch && !trustedSharedRecipe &&
+                    !StackSizeModifierPatchService.IsTrustedInstalledShape(plan.RelativePath, plan.SourceHash, build))
                     throw new InvalidOperationException(plan.DisplayName + " no longer matches its verified install receipt.");
             }
 
-            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string backupPath = Path.Combine(backupRoot, "Update-" + ModKey + "-" + stamp);
-            Directory.CreateDirectory(backupPath);
-            result.BackupPath = backupPath;
-            List<AdaptivePatchReceiptFile> manifest = new List<AdaptivePatchReceiptFile>();
-            foreach (AtomicCustomPartFilePlan plan in plans)
-            {
-                string backup = Path.Combine(backupPath, plan.RelativePath);
-                Directory.CreateDirectory(Path.GetDirectoryName(backup));
-                File.WriteAllBytes(backup, plan.SourceBytes);
-                if (!String.Equals(AdaptivePatchSupport.Sha256(backup), plan.SourceHash, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException(plan.DisplayName + " update backup failed checksum verification.");
-                manifest.Add(new AdaptivePatchReceiptFile
-                {
-                    RelativePath = plan.RelativePath,
-                    SourceHash = plan.SourceHash,
-                    OutputHash = plan.OutputHash,
-                    Newline = "PRESERVED",
-                    HasBom = false
-                });
-            }
-            AdaptivePatchSupport.WriteBackupManifest(backupPath, "Network Storage Chest",
-                "Explicit Local Wireless Transfer Definition Update", gamePath, build, DefinitionVersion, manifest);
-
-            List<AtomicCustomPartFilePlan> changed = new List<AtomicCustomPartFilePlan>();
-            try
-            {
-                foreach (AtomicCustomPartFilePlan plan in plans)
-                {
-                    AdaptivePatchSupport.ReplaceFile(plan.Path, plan.OutputBytes, ModKey + "-definition-update");
-                    changed.Add(plan);
-                    if (!File.Exists(plan.Path) || !String.Equals(AdaptivePatchSupport.Sha256(plan.Path), plan.OutputHash, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException(plan.DisplayName + " failed final update verification.");
-                }
-                foreach (AtomicCustomPartFilePlan plan in plans)
-                {
-                    AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
-                    file.OutputHash = plan.OutputHash;
-                }
-                receipt.DefinitionVersion = DefinitionVersion;
-                AdaptivePatchSupport.SaveReceipt(ModKey, receipt);
-            }
-            catch
-            {
-                for (int index = changed.Count - 1; index >= 0; index--)
-                    AdaptivePatchSupport.ReplaceFile(changed[index].Path, changed[index].SourceBytes, ModKey + "-definition-update-rollback");
-                foreach (AtomicCustomPartFilePlan plan in changed)
-                    if (!File.Exists(plan.Path) || !String.Equals(AdaptivePatchSupport.Sha256(plan.Path), plan.SourceHash, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Network Storage Chest update rollback could not restore " + plan.DisplayName + ".");
-                throw;
-            }
-            result.FilesPatched = plans.Count;
+            AtomicCustomPartPatchSupport.Upgrade(ModKey, "Network Storage Chest", DefinitionVersion,
+                plans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadCatalog());
         }
 
         private static void AddTextPlan(List<AtomicCustomPartFilePlan> plans, TextState state, string output)
         {
             if (output == null) throw new InvalidDataException(state.DisplayName + " has no verified output.");
             AddBinaryPlan(plans, state.RelativePath, state.DisplayName, state.Path, state.Document.OriginalBytes, state.Document.Render(output), false, false);
+            if (state.CleanText != null)
+                plans[plans.Count - 1].UninstallBytes = state.Document.Render(state.CleanText);
         }
 
         private static void AddOwnedPlan(List<AtomicCustomPartFilePlan> plans,
@@ -680,7 +678,6 @@ namespace RaidRescue
             return false;
         }
         private static SteamBuildInfo ReadBuild(string gamePath, GamePatchResult result) { string executable = Path.Combine(gamePath, "Release", "ScrapMechanic.exe"); if (!File.Exists(executable)) throw new FileNotFoundException("ScrapMechanic.exe was not found.", executable); result.GameVersion = FileVersionInfo.GetVersionInfo(executable).FileVersion; return AdaptivePatchSupport.GetSteamBuild(gamePath, result.GameVersion); }
-        private static void CleanupOwnedFiles(ProbeState state) { foreach (OwnedAsset owned in state.Owned) if (File.Exists(owned.Path) && BytesEqual(File.ReadAllBytes(owned.Path), owned.Bytes)) File.Delete(owned.Path); }
         private static bool BytesEqual(byte[] left, byte[] right) { if (left == null || right == null || left.Length != right.Length) return false; int difference = 0; for (int index = 0; index < left.Length; index++) difference |= left[index] ^ right[index]; return difference == 0; }
         private static GamePatchResult NewResult(string gamePath, bool installed) { return new GamePatchResult { GamePath = gamePath, Installed = installed, Changes = new List<string>() }; }
         private static GamePatchResult Failure(string error) { return new GamePatchResult { Success = false, Error = error, Changes = new List<string>() }; }

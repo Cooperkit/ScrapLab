@@ -3,7 +3,7 @@
 	[
 		{
 			"autoTool" : true,
-			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
+			"previewRenderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Pine.rend",
 			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
 			"script" : {
 				"class" : "TreeSaplingPineTool",
@@ -13,7 +13,7 @@
 		},
 		{
 			"autoTool" : true,
-			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
+			"previewRenderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Small.rend",
 			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
 			"script" : {
 				"class" : "TreeSaplingSmallTool",
@@ -23,7 +23,7 @@
 		},
 		{
 			"autoTool" : true,
-			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
+			"previewRenderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Medium.rend",
 			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
 			"script" : {
 				"class" : "TreeSaplingMediumTool",
@@ -33,7 +33,7 @@
 		},
 		{
 			"autoTool" : true,
-			"previewRenderable" : "$GAME_DATA/Character/Char_Tools/char_spudgun_preview.rend",
+			"previewRenderable" : "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/Large.rend",
 			"previewRotation" : [ 1, 0, 0, 0, 0, -1, 0, 1, 0 ],
 			"script" : {
 				"class" : "TreeSaplingLargeTool",

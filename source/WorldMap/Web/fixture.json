@@ -1,0 +1,46 @@
+{
+  "SchemaVersion": 1,
+  "SnapshotId": "phase0-fixture-v1",
+  "SourceMode": "OFFLINE_DB",
+  "SaveFingerprint": "synthetic",
+  "GameVersion": "1.0.5.876",
+  "SteamBuildId": "24529696",
+  "CreatedUtc": "2026-08-26T00:00:00Z",
+  "TerrainFidelity": "SCHEMATIC",
+  "World": {
+    "Id": 1,
+    "Name": "Overworld",
+    "Kind": "OVERWORLD",
+    "Seed": 629305572,
+    "CellSize": 64,
+    "Padding": 0,
+    "Bounds": { "XMin": -64, "XMax": 63, "YMin": -48, "YMax": 47 },
+    "Origin": { "X": 0, "Y": 0, "Z": 0 },
+    "CoordinateSystem": "SCRAP_MECHANIC_X_EAST_Y_NORTH_Z_UP"
+  },
+  "TerrainCells": [
+    {
+      "X": -37, "Y": -41, "TileUuid": "d51ebbba-dca0-4744-aac0-e406cfec2fb9",
+      "OffsetX": 0, "OffsetY": 0, "Rotation": 0, "Flags": 4096, "GroupId": 0,
+      "SouthWest": { "Elevation": 2, "CliffLevel": 0 }, "SouthEast": { "Elevation": 5, "CliffLevel": 0 },
+      "NorthWest": { "Elevation": 4, "CliffLevel": 0 }, "NorthEast": { "Elevation": 7, "CliffLevel": 0 }, "SurfaceChunkRef": ""
+    },
+    {
+      "X": 0, "Y": 0, "TileUuid": "258be1e5-e4b2-4f72-ab9f-2b09f3480652",
+      "OffsetX": 0, "OffsetY": 0, "Rotation": 1, "Flags": 0, "GroupId": 0,
+      "SouthWest": { "Elevation": 30, "CliffLevel": 1 }, "SouthEast": { "Elevation": 35, "CliffLevel": 1 },
+      "NorthWest": { "Elevation": 32, "CliffLevel": 1 }, "NorthEast": { "Elevation": 38, "CliffLevel": 1 }, "SurfaceChunkRef": ""
+    }
+  ],
+  "Layers": [{
+    "Key": "landmarks", "Coverage": "PHASE_0_FIXTURE", "Explanation": "Synthetic marker proves 3D coordinates.",
+    "Entities": [{
+      "StableId": "fixture:spawn", "SourceRevision": 1, "Family": "LANDMARK", "Subtype": "SPAWN",
+      "Name": "Known Survival Spawn", "Position": { "X": -2336, "Y": -2592, "Z": 16 },
+      "Rotation": { "X": 0, "Y": 0, "Z": 0, "W": 1 }, "Scale": { "X": 1, "Y": 1, "Z": 1 },
+      "WorldId": 1, "CellX": -37, "CellY": -41, "Confidence": "KNOWN_FIXTURE", "Source": "PHASE_0", "Lifecycle": "STATIC"
+    }]
+  }],
+  "Coverage": [{ "Key": "terrain", "State": "SCHEMATIC", "Explanation": "Phase 0 capability fixture only.", "AvailableCount": 12288, "MappedCount": 2 }],
+  "Warnings": ["PHASE 0 CAPABILITY PROOF — NOT SAVE MAP DATA"]
+}

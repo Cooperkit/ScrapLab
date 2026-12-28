@@ -151,9 +151,17 @@ namespace RaidRescue
             Path.Combine("Cache", "Bundle", "core_data.cbo");
         private static readonly string MeshCacheRelativePath =
             Path.Combine("Cache", "Mesh");
+        private static readonly string TextureCacheRelativePath =
+            Path.Combine("Cache", "Textures");
 
         internal static void QueueMeshCachePrefix(
             GamePatchResult result, string prefix)
+        {
+            QueueAssetCachePrefix(result, prefix, false);
+        }
+
+        internal static void QueueAssetCachePrefix(
+            GamePatchResult result, string prefix, bool texture)
         {
             if (result == null || String.IsNullOrWhiteSpace(prefix) ||
                 prefix.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
@@ -161,14 +169,22 @@ namespace RaidRescue
                 prefix.IndexOf(Path.AltDirectorySeparatorChar) >= 0)
             {
                 throw new ArgumentException(
-                    "The mesh-cache prefix is invalid.", "prefix");
+                    "The asset-cache prefix is invalid.", "prefix");
             }
-            if (result.MeshCachePrefixes == null)
+            if (texture)
             {
-                result.MeshCachePrefixes = new HashSet<string>(
-                    StringComparer.OrdinalIgnoreCase);
+                if (result.TextureCachePrefixes == null)
+                    result.TextureCachePrefixes = new HashSet<string>(
+                        StringComparer.OrdinalIgnoreCase);
+                result.TextureCachePrefixes.Add(prefix);
             }
-            result.MeshCachePrefixes.Add(prefix);
+            else
+            {
+                if (result.MeshCachePrefixes == null)
+                    result.MeshCachePrefixes = new HashSet<string>(
+                        StringComparer.OrdinalIgnoreCase);
+                result.MeshCachePrefixes.Add(prefix);
+            }
         }
 
         public static GamePatchResult DeleteAfterChanges(
@@ -231,20 +247,21 @@ namespace RaidRescue
                         throw new IOException("Windows did not delete core_data.cbo.");
                 }
 
-                int meshCachesDeleted = DeleteQueuedMeshCaches(
-                    root, result.MeshCachePrefixes);
+                int cachesDeleted = DeleteQueuedAssetCaches(
+                    root, MeshCacheRelativePath, ".mco", result.MeshCachePrefixes);
+                cachesDeleted += DeleteQueuedAssetCaches(
+                    root, TextureCacheRelativePath, ".tco", result.TextureCachePrefixes);
 
                 if (result.Changes == null)
                     result.Changes = new List<string>();
                 result.Changes.Add(
                     "Reset Scrap Mechanic's generated script cache. " +
                     "It will rebuild automatically on the next normal game launch.");
-                if (meshCachesDeleted > 0)
+                if (cachesDeleted > 0)
                 {
                     result.Changes.Add(
-                        "Removed " + meshCachesDeleted +
-                        " stale compiled held-tool mesh cache" +
-                        (meshCachesDeleted == 1 ? "." : "s."));
+                        "Removed " + cachesDeleted + " compiled ScrapLab asset cache" +
+                        (cachesDeleted == 1 ? "." : "s."));
                 }
                 AdaptivePatchSupport.CommitBuildActivations(
                     result, gamePath);
@@ -272,54 +289,62 @@ namespace RaidRescue
             }
         }
 
-        private static int DeleteQueuedMeshCaches(
-            string gameRoot, HashSet<string> prefixes)
+        private static int DeleteQueuedAssetCaches(string gameRoot,
+            string relative, string suffix, HashSet<string> prefixes)
         {
             if (prefixes == null || prefixes.Count == 0)
                 return 0;
 
-            string meshDirectory = Path.GetFullPath(
-                Path.Combine(gameRoot, MeshCacheRelativePath));
-            if (!meshDirectory.StartsWith(
+            string assetDirectory = Path.GetFullPath(Path.Combine(gameRoot, relative));
+            if (!assetDirectory.StartsWith(
                 gameRoot, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
-                    "The Scrap Mechanic mesh-cache path failed validation.");
+                    "The Scrap Mechanic asset-cache path failed validation.");
             }
-            if (!Directory.Exists(meshDirectory))
+            if (!Directory.Exists(assetDirectory))
                 return 0;
-            DirectoryInfo directory = new DirectoryInfo(meshDirectory);
-            if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+            DirectoryInfo directory = new DirectoryInfo(assetDirectory);
+            if (((directory.Attributes | directory.Parent.Attributes) &
+                    FileAttributes.ReparsePoint) != 0)
             {
                 throw new InvalidOperationException(
-                    "The Scrap Mechanic mesh cache is a reparse point and was not changed.");
+                    "The Scrap Mechanic asset cache is a reparse point and was not changed.");
             }
 
             int deleted = 0;
             foreach (string prefix in prefixes)
             {
                 foreach (string path in Directory.GetFiles(
-                    meshDirectory, prefix + "_*.mco",
+                    assetDirectory, prefix + "_*" + suffix,
                     SearchOption.TopDirectoryOnly))
                 {
+                    // The engine appends a hexadecimal cache ID. A similarly
+                    // named model owned by another mod must not match.
+                    string stem = Path.GetFileNameWithoutExtension(path);
+                    if (!String.Equals(Path.GetExtension(path), suffix,
+                            StringComparison.OrdinalIgnoreCase) ||
+                        !stem.StartsWith(prefix + "_", StringComparison.OrdinalIgnoreCase) ||
+                        !Regex.IsMatch(stem.Substring(prefix.Length + 1),
+                            @"\A[0-9a-fA-F]{8}(?:[0-9a-fA-F]{8})?\z")) continue;
                     string fullPath = Path.GetFullPath(path);
                     if (!fullPath.StartsWith(
-                        meshDirectory + Path.DirectorySeparatorChar,
+                        assetDirectory + Path.DirectorySeparatorChar,
                         StringComparison.OrdinalIgnoreCase))
                     {
                         throw new InvalidOperationException(
-                            "A compiled mesh-cache path failed validation.");
+                            "A compiled asset-cache path failed validation.");
                     }
                     FileInfo file = new FileInfo(fullPath);
                     if ((file.Attributes & FileAttributes.ReparsePoint) != 0)
                     {
                         throw new InvalidOperationException(
-                            "A compiled mesh cache is a reparse point and was not deleted.");
+                            "A compiled asset cache is a reparse point and was not deleted.");
                     }
                     File.Delete(fullPath);
                     if (File.Exists(fullPath))
                         throw new IOException(
-                            "Windows did not delete a compiled mesh cache.");
+                            "Windows did not delete a compiled asset cache.");
                     deleted++;
                 }
             }
@@ -3015,6 +3040,30 @@ namespace RaidRescue
                 return ApplyChemicalDefinitionUpdate(
                     gamePath, backupRoot, result, build, states);
 
+            if (enabled && installed == states.Count &&
+                !AdaptivePatchSupport.RequiresBuildRefresh("ChemicalFertilizerSplash", build))
+            {
+                result.Success = true;
+                result.Installed = true;
+                result.AlreadyPatched = true;
+                AdaptivePatchSupport.FillResult(result, build,
+                    PatchCompatibilityState.AdaptiveInstalled, true, true,
+                    "Chemical Fertilizer Splash is already installed.");
+                return result;
+            }
+            if (!enabled && clean == states.Count)
+            {
+                result.Success = true;
+                result.Installed = false;
+                result.AlreadyPatched = true;
+                AdaptivePatchSupport.DeleteReceipt("ChemicalFertilizerSplash");
+                AdaptivePatchSupport.DeleteBuildActivation("ChemicalFertilizerSplash");
+                AdaptivePatchSupport.FillResult(result, build,
+                    PatchCompatibilityState.CompatibleUpdate, true, true,
+                    "Chemical Fertilizer Splash is already removed.");
+                return result;
+            }
+
             if (enabled)
             {
                 if (installed == states.Count &&
@@ -4695,6 +4744,17 @@ namespace RaidRescue
             if (enabled)
             {
                 if (state.Installed &&
+                    !AdaptivePatchSupport.RequiresBuildRefresh(AdaptiveModKey, build))
+                {
+                    result.Success = true;
+                    result.Installed = true;
+                    result.AlreadyPatched = true;
+                    AdaptivePatchSupport.FillResult(result, build,
+                        PatchCompatibilityState.AdaptiveInstalled, true, true,
+                        "Dual-Fluid Water Cannon is already installed.");
+                    return result;
+                }
+                if (state.Installed &&
                     AdaptivePatchSupport.RequiresBuildRefresh(
                         AdaptiveModKey, build))
                 {
@@ -4886,6 +4946,58 @@ namespace RaidRescue
                 "mounted water cannon interaction callback");
         }
 
+        private const string PowerResourceOriginalFireBlock =
+            "-- Attempt to fire a projectile\n" +
+            "function MountedWaterGun.sv_tryFire( self )\n" +
+            "\tlocal logicInteractable, waterInteractable = self:getInputs()\n" +
+            "\tlocal active = logicInteractable and logicInteractable:isActive() or false\n" +
+            "\tif active and not self.sv.parentActive and self.sv.canFire then\n" +
+            "\t\tlocal waterContainer = waterInteractable and waterInteractable:getContainer( 0 ) or nil\n" +
+            "\t\tlocal freeFire = not sm.game.getEnableAmmoConsumption() and not waterContainer\n" +
+            "\t\tif freeFire or TryConsumePowerResource( self.interactable, ITEMS.obj_consumable_water, sm.interactable.connectionType.water ) == PowerConsumeType.resource then\n" +
+            "\t\t\tself:sv_fire()\n" +
+            "\t\tend\n" +
+            "\tend\n" +
+            "end\n" +
+            "\n" +
+            "function MountedWaterGun.sv_fire( self )\n" +
+            "\tself.sv.canFire = false\n" +
+            "\tlocal firePos = sm.vec3.new( 0.0, 0.0, 0.375 )\n" +
+            "\n" +
+            "\t-- Fire projectile from the shape\n" +
+            "\tsm.projectile.shapeFire( self.shape, projectile_water, firePos, sm.vec3.new( 0, 0, 1 ) * Force, 0 )\n" +
+            "\n" +
+            "\tself.network:sendToClients( \"cl_onShoot\" )\n" +
+            "end";
+        private const string PowerResourcePatchedTryFire =
+            "-- Attempt to fire every available liquid on one rising-edge trigger.\n" +
+            "-- SCRAPLAB CANNON BASE: POWER RESOURCE\n" +
+            "function MountedWaterGun.sv_tryFire( self )\n" +
+            "\tlocal logicInteractable, waterInteractable, chemicalInteractable = self:getInputs()\n" +
+            "\tlocal active = logicInteractable and logicInteractable:isActive() or false\n" +
+            "\tif not active or self.sv.parentActive or not self.sv.canFire then\n" +
+            "\t\treturn\n" +
+            "\tend\n" +
+            "\tlocal fireWater = false\n" +
+            "\tlocal fireChemical = false\n" +
+            "\tif not sm.game.getEnableAmmoConsumption() then\n" +
+            "\t\tfireWater = true\n" +
+            "\t\tfireChemical = chemicalInteractable ~= nil\n" +
+            "\telse\n" +
+            "\t\tfireWater = TryConsumePowerResource( self.interactable, ITEMS.obj_consumable_water, sm.interactable.connectionType.water ) == PowerConsumeType.resource\n" +
+            "\t\tif chemicalInteractable then\n" +
+            "\t\t\tfireChemical = TryConsumePowerResource( self.interactable, ITEMS.obj_consumable_chemical, sm.interactable.connectionType.chemical ) == PowerConsumeType.resource\n" +
+            "\t\tend\n" +
+            "\tend\n" +
+            "\tif fireWater or fireChemical then\n" +
+            "\t\tself:sv_fire( fireWater, fireChemical )\n" +
+            "\tend\n" +
+            "end";
+        private static readonly string PowerResourcePatchedFireBlock =
+            PowerResourcePatchedTryFire + "\n\n" + PatchedFireBlock.Substring(
+                PatchedFireBlock.IndexOf("function MountedWaterGun.sv_fire(",
+                    StringComparison.Ordinal));
+
         private static bool HasCannonPatchEvidence(string text)
         {
             return text.IndexOf(
@@ -4898,13 +5010,8 @@ namespace RaidRescue
 
         private static bool HasAnyCannonTargetEvidence(string text)
         {
-            return AdaptivePatchSupport.Count(text, OriginalDeclaration) +
-                AdaptivePatchSupport.Count(text, PatchedDeclaration) +
-                AdaptivePatchSupport.Count(text, OriginalFireBlock) +
-                AdaptivePatchSupport.Count(text, PatchedFireBlock) +
-                AdaptivePatchSupport.Count(text, OriginalConnectionCount) +
+            return AdaptivePatchSupport.Count(text, PatchedDeclaration) +
                 AdaptivePatchSupport.Count(text, PatchedConnectionCount) +
-                AdaptivePatchSupport.Count(text, OriginalInputs) +
                 AdaptivePatchSupport.Count(text, PatchedInputs) > 0;
         }
 
@@ -4913,8 +5020,10 @@ namespace RaidRescue
             text = ReplaceUnique(
                 text, OriginalDeclaration, PatchedDeclaration,
                 "mounted water cannon connection declaration");
+            bool powerResource = text.Contains("TryConsumePowerResource(");
             text = ReplaceUnique(
-                text, OriginalFireBlock, PatchedFireBlock,
+                text, powerResource ? PowerResourceOriginalFireBlock : OriginalFireBlock,
+                powerResource ? PowerResourcePatchedFireBlock : PatchedFireBlock,
                 "mounted water cannon firing code");
             text = ReplaceUnique(
                 text, OriginalConnectionCount, PatchedConnectionCount,
@@ -4929,8 +5038,10 @@ namespace RaidRescue
             text = ReplaceUnique(
                 text, PatchedDeclaration, OriginalDeclaration,
                 "mounted water cannon connection declaration");
+            bool powerResource = text.Contains("-- SCRAPLAB CANNON BASE: POWER RESOURCE");
             text = ReplaceUnique(
-                text, PatchedFireBlock, OriginalFireBlock,
+                text, powerResource ? PowerResourcePatchedFireBlock : PatchedFireBlock,
+                powerResource ? PowerResourceOriginalFireBlock : OriginalFireBlock,
                 "mounted water cannon firing code");
             text = ReplaceUnique(
                 text, PatchedConnectionCount, OriginalConnectionCount,
@@ -6557,6 +6668,18 @@ namespace RaidRescue
                     result, "DeveloperCommands", build,
                     "Developer Commands were reactivated after the Steam update.");
                 result.Mode = selectedMode;
+                return result;
+            }
+
+            if (selectedModeAlreadyPresent)
+            {
+                result.Success = true;
+                result.Installed = true;
+                result.AlreadyPatched = true;
+                result.Mode = selectedMode;
+                AdaptivePatchSupport.FillResult(result, build,
+                    PatchCompatibilityState.AdaptiveInstalled, true, true,
+                    "Developer Commands already use the selected access mode.");
                 return result;
             }
 

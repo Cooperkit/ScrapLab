@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased
+## 2.15.0 - 2026-12-28
+
+- Added the read-only **Interactive World Map**. Explore a Survival save in
+  2D or 3D, search for parts or coordinates, inspect builds and units, and
+  find beacons, drops, raids and landmarks. Use the desktop viewer or open
+  the same scan in a local browser.
+- Press **W** to switch between saved worlds and floors. Follow a portal
+  to its saved exit and use **Alt + Left** to return. Cutaways, slices and
+  terrain surveys reveal underground rooms, tunnels and voxel material.
+  The map reflects the save. Live tracking is unavailable.
+- Updated Patch Bay for Scrap Mechanic 1.1. It recognizes more Steam changes,
+  repairs known partial installations and flags unfamiliar edits for review.
+- The Raid Detector now has a folding blue signal panel with animated
+  alert bands. It keeps its existing item icon and placement dimensions.
+
+- Small, Medium, Pine and Large saplings now travel in stitched nursery
+  bags. The first-person hold places the shoot to the right of the aiming
+  point. Placement previews and growing trees show roots in the ground.
+  Use **Update** on Tree Saplings in Patch Bay to refresh the models and
+  inventory icons while preserving existing growth progress.
+- The updater now verifies and replaces the entire portable app and can
+  recover interrupted updates. **Coming from 2.14 or earlier?** Close
+  ScrapLab and extract the full ZIP into the app folder once. See the
+  [upgrade and recovery guide](docs/SCRAPLAB-2.15.0.md).
 
 ## 2.14.0 - 2026-08-24
 
