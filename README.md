@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Cooperkit/ScrapLab/releases/latest"><strong>Download the latest release</strong></a>
   ·
-  <a href="docs/SCRAPLAB-2.15.1.md">What's new in 2.15.1</a>
+  <a href="docs/SCRAPLAB-2.16.1.md">What's new in 2.16.1</a>
   ·
   <a href="#quick-start">Quick start</a>
   ·
@@ -52,10 +52,12 @@ selected.
 
 ## Download
 
-**Already on 2.15.0?** Open ScrapLab and choose **Update + Restart** when
-prompted. You can also use **Help → Check Updates**. If you use Developer
-Commands, [update the patch on each PC](docs/SCRAPLAB-2.15.1.md) before
-resuming a Survival world.
+**Already on 2.15 or later?** Open ScrapLab and choose **Update + Restart**
+when prompted, or use **Help → Check Updates**. With Scrap Mechanic closed,
+check **Patch Bay** on each PC for mod updates. See the
+[2.16.1 upgrade guide](docs/SCRAPLAB-2.16.1.md) for the new mods, updated
+sapling trades and pump controls. If you tested the wide wings in 2.16.0,
+[remove those parts first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
 2. Download the newest complete `ScrapLab-<version>.zip`.
@@ -299,6 +301,8 @@ mod cannot be restored.
 | **Better Plasma Drills** | Adds levels 4–5 with stronger, faster, longer-range drilling. |
 | **Raid Detector** | Adds a trader-bought 256-meter raid logic sensor. |
 | **Tree Saplings** | Adds plantable Small, Medium Leafy, Pine, and Large native-tree saplings with visible growth. |
+| **[Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md)** | Adds 12 paintable wings, each one block wide and up to six blocks long. Pause flight to keep all saved parts. |
+| **[Better Crafting](docs/BETTER-CRAFTING-RECIPES.md)** | Adjusts 61 decorative recipes and lets you recycle any one Totebot Head into five Scrap Metal Blocks. |
 | **Wireless Vacuum Pipe** | Links same-color pipe systems, including across worlds. |
 | **Network Storage Chest** | Browses local/wireless storage, routes deposits, and sends selected stacks between both sides. |
 | **Revival Buff Recovery** | Restores food buffs after a Revival Baguette revive. |
@@ -327,9 +331,18 @@ new limits.
 
 ### Custom parts
 
+[Wing models](modeling/preview/wings.png) ·
 [Raid Detector preview](modeling/preview/detector.png) ·
 [Game-ready models and textures](source/Patching/Parts/Models)
 
+- **Aerodynamic Wings** adds Standard, High-Lift and Symmetric panels in
+  lengths of 1, 2, 4 and 6 blocks. Each panel stays one block wide and
+  grows along the arrow. Find them after Thruster Level 1 in a full Craftbot.
+  Six-block panels come in pairs. Point both arrows forward. With
+  the game closed, **Pause** stops flight forces and keeps saved wings
+  registered. Before removing the mod, back up your worlds, clear every
+  wing and empty the Craftbot queues. If you installed the wide wings in
+  2.16.0, [clear and disable that pack first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
 - **Raid Detector** — UUID `a638a8aa-6f4f-41c2-9e31-702687066092`. Costs four
   Caged Farmers at the Hideout Trader and outputs logic while a scheduled or
   active raid is within 256 meters. Its synchronized Boolean and numeric output
@@ -352,9 +365,11 @@ new limits.
   and Pine and 4× for Large. Interaction and tree-clearance rules stay the
   same throughout growth. With both updated mods installed, `/growalltree`
   matures every loaded sapling in the requesting player's current world.
-  Obstructed saplings wait for space. The
-  Hideout sells five Small for one Carrot, five Medium or Pine for two Beetroots,
-  and five Large for two Bananas plus one Caged Farmer. Remove all sapling items and
+  Obstructed saplings wait for space. Deliver **packed tomato crates** to the
+  Hideout. Each trade gives five saplings. Small costs one crate, Medium and
+  Pine each cost two, and Large costs three. No caged farmer is required.
+  Use **Update** on the Tree Saplings card to fix older trades.
+  Remove all sapling items and
   planted saplings before disabling. Fully grown native trees remain safe. Existing
   Chemical Fertilizer Splash installs expose a one-click registry update so
   chemical impacts can fertilize saplings without treating them as watered crops.
@@ -362,8 +377,13 @@ new limits.
   Uses the original straight Vacuum Pipe model and wireless inventory icon.
   Craft two from two Vacuum Pipes, two Component Kits, and four Circuit Boards.
   Matching colors use **Link** mode to join pipe systems, or route **Send** networks
-  to **Receive**, including across worlds. Send and Receive default to
-  **Direct Container Only**; switch to
+  to **Receive**, including across worlds. **Auto Send** starts on for each
+  Link. To keep a water pump from filling the base, turn it off on the Link
+  beside the pump. The pump can fill local storage and waits when it runs
+  out of room. Other machines can still pull water on demand, and incoming
+  items and manual Network Storage Chest deposits still work. Each Link has
+  its own switch. A second open Link or a separate Send route can still
+  carry overflow. Send and Receive default to **Direct Container Only**. Switch to
   **Entire Pipe Network** when wanted. Receive-side machines can pull from Send
   storage, while producer machines on Send (including water pumps) can place
   output into Receive storage. Cross-world routing retains its 64-cell cap.
@@ -410,11 +430,20 @@ new limits.
   revision scanner avoids full-grid redraws and ignores unrelated Wireless
   Manager generation churn.
 
-ScrapLab's Craftbot recipes are grouped immediately after the ordinary Vacuum
-Pipe recipe instead of being appended to the bottom. Raid Detector and Tree
+The two logistics recipes follow the ordinary Vacuum Pipe in the Craftbot.
+The wings follow Thruster Level 1. Raid Detector and Tree
 Saplings remain Hideout trades, and advanced Plasma Drills remain upgrade-only.
 
 All custom icons share the verified **ScrapLab Icon Pack**.
+
+**Better Crafting** works independently of the custom parts. Select **Update**
+on an earlier installation for recycling. In a full Craftbot, look after
+the Totebot statues for the four Scrap Metal Block recipes. Choose the row
+that shows the head you want to use. Bass, Percussion, Synth Voice and Blip
+each yield five blocks in five seconds at base speed. The
+[full change list](docs/BETTER-CRAFTING-RECIPES.md) shows old and new
+material costs and outputs. Finish or cancel queued crafts before switching
+so saved jobs do not keep the old counts.
 
 > **Custom-part warning:** before disabling one of these mods, remove all of
 > its custom parts from worlds, inventories, containers, Lifts, and saved
@@ -517,8 +546,8 @@ dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
 dist\ScrapLab.bundle.json
 dist\WorldMap\Web\...
-release\ScrapLab-2.15.1.zip
-release\ScrapLab-2.15.1.zip.sha256
+release\ScrapLab-2.16.1.zip
+release\ScrapLab-2.16.1.zip.sha256
 ```
 
 The build uses vendored WebView2 libraries and Three.js; it does not download

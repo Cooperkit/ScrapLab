@@ -12,6 +12,12 @@ namespace RaidRescue
     {
         internal static string RemoveSharedContribution(string relative, string text, string language)
         {
+            if (relative == IconXmlRelative)
+            {
+                int x, y;
+                return ScrapLabIconAtlasCoordinator.TryGetEntry(text, PartUuid, out x, out y)
+                    ? UnpatchIconXml(text, x, y) : text;
+            }
             if (relative == ShapesIndexRelative && text.Contains(ShapeSetPath)) return UnpatchShapes(text);
             if (relative == ItemsRelative && text.Contains(PartUuid)) return UnpatchItems(text);
             if (relative == RecipesRelative && text.Contains(PartUuid)) return UnpatchRecipe(text);
@@ -309,7 +315,7 @@ namespace RaidRescue
             if (!File.Exists(state.AtlasPath)) throw new FileNotFoundException("IconMapSurvival.png was not found.", state.AtlasPath);
             state.AtlasBytes = File.ReadAllBytes(state.AtlasPath);
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
-            state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
+            state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
                 iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
             state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
@@ -367,7 +373,9 @@ namespace RaidRescue
             AdaptivePatchSupport.RequireAdaptiveFormat(document, display);
             int count = AdaptivePatchSupport.Count(document.NormalizedText, marker);
             TextState state = new TextState { RelativePath = relative, DisplayName = display, KnownHash = knownHash, Path = path, Document = document, IsIconXml = iconXml,
-                Known = String.Equals(document.OriginalHash, knownHash, StringComparison.OrdinalIgnoreCase) || IsTrustedExistingOutput(relative, document.OriginalHash) || TreeSaplingsPatchService.HasIntactSharedPatch(relative, document.NormalizedText) };
+                Known = String.Equals(document.OriginalHash, knownHash, StringComparison.OrdinalIgnoreCase) || IsTrustedExistingOutput(relative, document.OriginalHash) ||
+                    (relative == RecipeManagerRelative && SteamUpdateRepair.IsVerifiedSharedPartText(relative, document)) ||
+                    TreeSaplingsPatchService.HasIntactSharedPatch(relative, document.NormalizedText) };
             if (iconXml) { state.Clean = count == 0; state.Installed = count == 1; return state; }
             if (count == 0) { state.PatchedText = patch(document.NormalizedText); state.Clean = true; }
             else if (count == 1)
@@ -593,7 +601,7 @@ namespace RaidRescue
             }
 
             AtomicCustomPartPatchSupport.Upgrade(ModKey, "Network Storage Chest", DefinitionVersion,
-                plans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadCatalog());
+                plans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath));
         }
 
         private static void AddTextPlan(List<AtomicCustomPartFilePlan> plans, TextState state, string output)
@@ -673,7 +681,7 @@ namespace RaidRescue
         private static byte[] GetResource(string name) { using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) { if (stream == null) throw new InvalidOperationException("The embedded Network Storage Chest asset is missing: " + name); using (MemoryStream output = new MemoryStream()) { stream.CopyTo(output); return output.ToArray(); } } }
         private static bool IsTrustedExistingOutput(string relative, string hash)
         {
-            string[] keys = { "RaidDetector", "WirelessVacuumPipe", "TreeSaplings", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" };
+            string[] keys = { "AerodynamicWings", "BetterCrafting", "RaidDetector", "WirelessVacuumPipe", "TreeSaplings", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" };
             foreach (string key in keys) { AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(key), relative); if (file != null && String.Equals(file.OutputHash, hash, StringComparison.OrdinalIgnoreCase)) return true; }
             return false;
         }

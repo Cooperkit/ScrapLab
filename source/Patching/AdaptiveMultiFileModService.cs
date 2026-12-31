@@ -11,6 +11,9 @@ namespace RaidRescue
         public string DisplayName;
         public string KnownCleanHash;
         public string Marker;
+        // Data-only mods identify an installation through an exact reversible
+        // value change. They must not add markers to the game's recipe files.
+        public bool MatchByValue;
         public Func<string, string> Patch;
         public Func<string, string> Unpatch;
         public Action<string> Guard;
@@ -22,6 +25,10 @@ namespace RaidRescue
         public string ModKey;
         public string DisplayName;
         public string DefinitionVersion;
+        // Optional. A revision can append targets to a verified earlier
+        // transaction without treating arbitrary partial installs as upgrades.
+        public string PreviousVersion;
+        public int PreviousFileCount;
         public string InstalledReason;
         public string RemovedReason;
         public List<string> InstallChanges;
@@ -167,6 +174,9 @@ namespace RaidRescue
                     gamePath, result.GameVersion);
                 List<FileState> states = Probe(
                     definition, gamePath, true);
+                bool extending = IsPreviousInstallation(definition, states, build);
+                if (!enabled && extending)
+                    states.RemoveRange(definition.PreviousFileCount, states.Count - definition.PreviousFileCount);
                 int cleanCount = CountClean(states);
                 int installedCount = CountInstalled(states);
 
@@ -231,7 +241,7 @@ namespace RaidRescue
                     string reason = "";
                     List<string> unknownPaths =
                         UnknownCleanPaths(states, build);
-                    bool repair = CanRepair(definition.ModKey, build, states);
+                    bool repair = extending || CanRepair(definition.ModKey, build, states);
                     bool trusted = repair || cleanCount == states.Count &&
                         (unknownPaths.Count == 0 ||
                          AdaptivePatchSupport.CanAdaptCleanFiles(
@@ -722,6 +732,14 @@ namespace RaidRescue
                 return result;
             }
 
+            if (IsPreviousInstallation(definition, states, build))
+            {
+                result.Installed = true;
+                result.NeedsUpdate = true;
+                AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.DefinitionUpdate,
+                    true, true, definition.DisplayName + " is installed. Update to add the new recipes.");
+                return result;
+            }
             if (clean > 0 && installed > 0 && CanRepair(definition.ModKey, build, states))
                 return SteamUpdateRepair.Available(result, build);
 
@@ -764,8 +782,8 @@ namespace RaidRescue
             result.Installed = false;
             bool patchEvidence = installed > 0;
             foreach (FileState state in states)
-                patchEvidence |= state.Document.NormalizedText.Contains(
-                    state.Definition.Marker);
+                patchEvidence |= !state.Definition.MatchByValue &&
+                    state.Document.NormalizedText.Contains(state.Definition.Marker);
             AdaptivePatchSupport.FillResult(
                 result, build,
                 patchEvidence
@@ -802,7 +820,7 @@ namespace RaidRescue
                 }
                 file.Guard(document.NormalizedText);
 
-                int markerCount = AdaptivePatchSupport.Count(
+                int markerCount = file.MatchByValue ? 0 : AdaptivePatchSupport.Count(
                     document.NormalizedText, file.Marker);
                 bool clean = false;
                 bool installed = false;
@@ -818,7 +836,7 @@ namespace RaidRescue
                     }
                     catch (InvalidDataException) { }
                 }
-                else if (markerCount == 1)
+                if (markerCount == 1 || (file.MatchByValue && !clean))
                 {
                     try
                     {
@@ -848,9 +866,54 @@ namespace RaidRescue
             return states;
         }
 
+        private static bool IsPreviousInstallation(AdaptiveMultiFileModDefinition definition,
+            List<FileState> states, SteamBuildInfo build)
+        {
+            int count = definition.PreviousFileCount;
+            if (count <= 0 || count >= states.Count || String.IsNullOrEmpty(definition.PreviousVersion)) return false;
+            AdaptivePatchReceipt prior = AdaptivePatchSupport.LoadReceipt(definition.ModKey);
+            if (prior == null || prior.Files == null || prior.Files.Count != count ||
+                prior.DefinitionVersion != definition.PreviousVersion) return false;
+            for (int i = 0; i < count; i++)
+            {
+                FileState state = states[i];
+                var file = AdaptivePatchSupport.FindReceiptFile(prior, state.Definition.RelativePath);
+                if (file == null || !state.Installed || state.NeedsUpgrade ||
+                    !HashEquals(state.CurrentHash, file.OutputHash) ||
+                    !HashEquals(AdaptivePatchSupport.Sha256(state.Document.Render(state.CleanText)), file.SourceHash))
+                    return false;
+            }
+            var added = states.GetRange(count, states.Count - count);
+            return CountClean(added) == added.Count && AreAllKnownClean(added, build);
+        }
+
         private static bool CanRepair(string key, SteamBuildInfo build,
             List<FileState> states)
         {
+            // Verify Files can restore a subset of the recipe files without
+            // changing the Steam build. Only accept both exact sides of the
+            // recorded transaction. Ambiguous counts remain a conflict.
+            if (states.Count > 0 && states[0].Definition.MatchByValue)
+            {
+                AdaptivePatchReceipt prior = AdaptivePatchSupport.LoadReceipt(key);
+                if (prior != null && prior.Files != null && prior.SteamBuildId == build.BuildId)
+                {
+                    bool original = false, patched = false;
+                    foreach (FileState state in states)
+                    {
+                        AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(
+                            prior, state.Definition.RelativePath);
+                    if (file == null || state.Clean == state.Installed) return false;
+                    if (!HashEquals(state.CurrentHash, state.Clean ? file.SourceHash : file.OutputHash) &&
+                        !SteamUpdateRepair.IsVerifiedNative(state.Definition.RelativePath, state.CurrentHash) &&
+                        !SteamUpdateRepair.IsVerifiedSharedPartText(state.Definition.RelativePath, state.Document))
+                            return false;
+                        original |= state.Clean;
+                        patched |= state.Installed;
+                    }
+                    return original && patched;
+                }
+            }
             SteamUpdateRepair repair = new SteamUpdateRepair(key, build);
             foreach (FileState state in states)
                 repair.Check(state.Definition.RelativePath, state.CurrentHash,
@@ -875,6 +938,8 @@ namespace RaidRescue
                     !AdaptivePatchSupport.IsTrustedSharedPartOutput(
                         state.Definition.RelativePath,
                         state.CurrentHash, build) &&
+                    !SteamUpdateRepair.IsVerifiedSharedPartText(
+                        state.Definition.RelativePath, state.Document) &&
                     !TreeSaplingsPatchService.HasIntactSharedPatch(
                         state.Definition.RelativePath,
                         state.Document.NormalizedText))
@@ -946,7 +1011,7 @@ namespace RaidRescue
                     String.IsNullOrEmpty(file.RelativePath) ||
                     String.IsNullOrEmpty(file.DisplayName) ||
                     String.IsNullOrEmpty(file.KnownCleanHash) ||
-                    String.IsNullOrEmpty(file.Marker) ||
+                    (!file.MatchByValue && String.IsNullOrEmpty(file.Marker)) ||
                     file.Patch == null ||
                     file.Unpatch == null ||
                     file.Guard == null)

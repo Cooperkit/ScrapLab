@@ -12,6 +12,17 @@ namespace RaidRescue
     {
         internal static string RemoveSharedContribution(string relative, string text, string language)
         {
+            if (relative == IconXmlRelative && text.Contains(ItemUuids[0]))
+            {
+                foreach (string uuid in ItemUuids)
+                {
+                    int x, y;
+                    if (!ScrapLabIconAtlasCoordinator.TryGetEntry(text, uuid, out x, out y))
+                        throw new InvalidDataException("A Tree Saplings icon entry is missing.");
+                    text = UnpatchIconXml(text, uuid, x, y);
+                }
+                return text;
+            }
             if (relative == ShapesIndexRelative && text.Contains(ShapesSetPath)) return UnpatchShapes(text);
             if (relative == ItemsRelative && text.Contains(ItemUuids[0])) return UnpatchItems(text);
             if (relative == TradesRelative && text.Contains(ItemUuids[0])) return UnpatchTrades(text);
@@ -22,7 +33,7 @@ namespace RaidRescue
         }
 
         private const string ModKey = "TreeSaplings";
-        private const string DefinitionVersion = "43";
+        private const string DefinitionVersion = "44";
         private const string LegacyV37ShapesHash = "8D3CBF49C49A34DF9B8958C519CAD4A6A401301C4FB4ADC355EED7DABBEE7650";
         private const string LegacyV37ToolsHash = "81EF0F86F896D1CFF21029DAC7787B1F9D87BB62DBBCD25AAE7B15E1F42AE9E2";
         private const string LegacyV37HarvestableSetHash = "C23B7B816B6AB4A4E426C239D45197A9DF035A53373E7A809D2E97A62BC8A8A0";
@@ -203,7 +214,7 @@ namespace RaidRescue
                             state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "Update all four sapling icons and placeable items to nursery bags. Planting previews and growing saplings stay rooted in soil."
+                            ? "Update the four Hideout sapling trades to show and charge packed tomato crates."
                             : "Tree Saplings items, growth scripts, trades, drops, languages, and icons are intact.");
                 }
                 else if (state.AllClean)
@@ -254,9 +265,9 @@ namespace RaidRescue
                     AtomicCustomPartPatchSupport.PrepareSharedAtlasState(gamePath, backupRoot, state.IconCatalog);
                     ApplyDefinitionUpdate(state, BuildDefinitionUpdatePlans(state), result, gamePath, backupRoot, build);
                     result.Success = true; result.Installed = true; result.NeedsUpdate = false;
-                    result.Changes.Add("All four saplings now use nursery bags in inventory, in hand and when placed as items. Planting shows roots and soil.");
+                    result.Changes.Add("Five saplings cost 1 tomato crate for Small, 2 for Medium or Pine, and 3 for Large.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Tree Saplings models and scripts were installed and verified.");
+                        !state.AllKnownClean, true, "Tree Saplings and its tomato crate trades were updated and verified.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -330,9 +341,16 @@ namespace RaidRescue
                  AdaptivePatchSupport.Count(treeTrunk.Document.NormalizedText, "math.random() <= 0.15") == 1);
             s.Texts.Add(treeTrunk);
             TextState trades = ReadText(gamePath, TradesRelative, "hideout.json", "69E355B255975BA9AD3F20DB7FD568F1A57AC21D92DF14618C4A558383015068", ItemUuids[0], PatchTrades, UnpatchTrades, false);
-            trades.LegacyInstalled = trades.Installed &&
-                (AdaptivePatchSupport.Count(trades.Document.NormalizedText, LegacyV37TradeBlock) == 1 ||
-                 AdaptivePatchSupport.Count(trades.Document.NormalizedText, LegacyTradeBlock) == 1);
+            if (trades.Installed)
+            {
+                // The Raid Detector can be installed after the saplings. Keep the
+                // existing order in the shared list when replacing older prices.
+                string original = trades.Document.NormalizedText;
+                string installed = FindTradeBlock(original);
+                trades.LegacyInstalled = installed != TradeBlock;
+                if (trades.LegacyInstalled)
+                    trades.PatchedText = original.Replace(installed, TradeBlock);
+            }
             s.Texts.Add(trades);
             TextState trader = ReadText(gamePath, TraderRelative, "HideoutTrader.lua", "6C5EB46FB1E7C950E365E98413D5BA24F5642A90BD3B6D5186E884DEE2AEE7E6", "-- SCRAPLAB PART: Tree Saplings trades.", PatchTrader, UnpatchTrader, false);
             trader.LegacyInstalled = trader.Installed && AdaptivePatchSupport.Count(trader.Document.NormalizedText, LegacyV37TraderBlock) == 1;
@@ -349,7 +367,7 @@ namespace RaidRescue
             }
             TextState xml = FindText(s, IconXmlRelative);
             s.AtlasPath = Path.Combine(gamePath, IconPngRelative); if (!File.Exists(s.AtlasPath)) throw new FileNotFoundException("IconMapSurvival.png was not found.", s.AtlasPath);
-            s.AtlasBytes = File.ReadAllBytes(s.AtlasPath); s.AtlasHash = AdaptivePatchSupport.Sha256(s.AtlasBytes); s.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
+            s.AtlasBytes = File.ReadAllBytes(s.AtlasPath); s.AtlasHash = AdaptivePatchSupport.Sha256(s.AtlasBytes); s.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             // One verified pass over the shared atlas handles current and
             // previous art. Unregistered preloaded pixels are a clean state.
             s.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
@@ -524,17 +542,54 @@ namespace RaidRescue
         private const string GenericMeleeCall = "\t\tself:sv_scrapLabMarkFallen()";
         private static string PatchTreeTrunk(string t) { t = InsertAfterUnique(t, "dofile( \"$SURVIVAL_DATA/Scripts/game/survival_constants.lua\" )", "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); t = InsertBeforeUnique(t, "\nfunction TreeTrunk.server_onFixedUpdate", TreeHelper); RequireCount(t, FallenBlockTwo, 2); RequireCount(t, FallenBlockThree, 2); t = t.Replace(FallenBlockTwo, GenericMeleeCall); t = t.Replace(FallenBlockThree, "\t\t\tself:sv_scrapLabMarkFallen()"); return ReplaceUnique(t, "function TreeTrunk.server_onMelee( self, position, attacker, damage, power, hitDirection )\n\tif not self.sv.fallen then\n" + GenericMeleeCall, "function TreeTrunk.server_onMelee( self, position, attacker, damage, power, hitDirection )\n\tif not self.sv.fallen then\n" + PlayerHammerMeleeCall); }
         private static string UnpatchTreeTrunk(string t) { int hammerCalls = AdaptivePatchSupport.Count(t, PlayerHammerMeleeCall); if (hammerCalls > 1) throw new InvalidDataException("The Tree Saplings player-hammer drop hook is duplicated."); if (hammerCalls == 1) t = ReplaceUnique(t, PlayerHammerMeleeCall, GenericMeleeCall); RequireCount(t, "\t\t\tself:sv_scrapLabMarkFallen()", 2); t = t.Replace("\t\t\tself:sv_scrapLabMarkFallen()", FallenBlockThree); RequireCount(t, GenericMeleeCall, 2); t = t.Replace(GenericMeleeCall, FallenBlockTwo); int current = AdaptivePatchSupport.Count(t, TreeHelper); int legacyV37 = AdaptivePatchSupport.Count(t, LegacyV37TreeHelper); int legacyV35 = AdaptivePatchSupport.Count(t, LegacyV35TreeHelper); int legacy = AdaptivePatchSupport.Count(t, LegacyTreeHelper); int legacyV33 = AdaptivePatchSupport.Count(t, LegacyV33TreeHelper); int legacyV5 = AdaptivePatchSupport.Count(t, LegacyV5TreeHelper); if (current + legacyV37 + legacyV35 + legacy + legacyV33 + legacyV5 != 1) throw new InvalidDataException("The Tree Saplings crown-drop helper is missing, duplicated, or edited."); t = RemoveUnique(t, current == 1 ? TreeHelper : legacyV37 == 1 ? LegacyV37TreeHelper : legacyV35 == 1 ? LegacyV35TreeHelper : legacy == 1 ? LegacyTreeHelper : legacyV33 == 1 ? LegacyV33TreeHelper : LegacyV5TreeHelper); return RemoveUnique(t, "\ndofile( \"$SURVIVAL_DATA/Scripts/game/survival_loot.lua\" )"); }
+        // HideoutTrader displays and charges packed crates from HideoutVacuumItems.
+        // Loose produce has no resource icon and charges the player's inventory.
+        private const string TomatoCrateUuid = "1dcd74ca-39ba-4b00-a36a-3381b25055f4";
+        // Previous prices are retained only to recognize and migrate existing installs.
         private const string CarrotUuid = "47ece75a-bfca-4e8a-b618-4f609fcea0da";
         private const string BeetrootUuid = "4ce00048-f735-4fab-b978-5f405e60f48f";
         private const string BananaUuid = "aa4c9c5e-7fc6-4c27-967f-c550e551c872";
         private const string CagedFarmerUuid = "8d601982-4608-4d5e-bb9e-e4041486f7c7";
         private static string TradeIngredient(int quantity, string uuid) { return "\t\t\t{\n\t\t\t\t\"quantity\": " + quantity + ",\n\t\t\t\t\"itemId\": \"" + uuid + "\"\n\t\t\t}"; }
         private static string TradeEntry(string uuid, string ingredients) { return "\t{\n\t\t\"itemId\": \"" + uuid + "\",\n\t\t\"quantity\": 5,\n\t\t\"craftTime\": 0,\n\t\t\"ingredientList\": [\n" + ingredients + "\n\t\t]\n\t}"; }
-        private static string TradeBlock { get { return TradeEntry(ItemUuids[0], TradeIngredient(1, CarrotUuid)) + ",\n" + TradeEntry(ItemUuids[1], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[2], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[3], TradeIngredient(2, BananaUuid) + ",\n" + TradeIngredient(1, CagedFarmerUuid)); } }
+        private static string TradeBlock
+        {
+            get
+            {
+                return TradeEntry(ItemUuids[0], TradeIngredient(1, TomatoCrateUuid)) + ",\n" +
+                    TradeEntry(ItemUuids[1], TradeIngredient(2, TomatoCrateUuid)) + ",\n" +
+                    TradeEntry(ItemUuids[2], TradeIngredient(2, TomatoCrateUuid)) + ",\n" +
+                    TradeEntry(ItemUuids[3], TradeIngredient(3, TomatoCrateUuid));
+            }
+        }
+        private static string LegacyV43TradeBlock { get { return TradeEntry(ItemUuids[0], TradeIngredient(1, CarrotUuid)) + ",\n" + TradeEntry(ItemUuids[1], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[2], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(ItemUuids[3], TradeIngredient(2, BananaUuid) + ",\n" + TradeIngredient(1, CagedFarmerUuid)); } }
         private static string LegacyV37TradeBlock { get { return TradeEntry(LegacyItemUuids[0], TradeIngredient(1, CarrotUuid)) + ",\n" + TradeEntry(LegacyItemUuids[1], TradeIngredient(2, BeetrootUuid)) + ",\n" + TradeEntry(LegacyItemUuids[2], TradeIngredient(2, BananaUuid) + ",\n" + TradeIngredient(1, CagedFarmerUuid)); } }
         private static string LegacyTradeBlock { get { return TradeEntry(LegacyItemUuids[0], TradeIngredient(1, CagedFarmerUuid)) + ",\n" + TradeEntry(LegacyItemUuids[1], TradeIngredient(2, CagedFarmerUuid)) + ",\n" + TradeEntry(LegacyItemUuids[2], TradeIngredient(3, CagedFarmerUuid)); } }
-        private static string PatchTrades(string t) { int end = t.LastIndexOf("\n]", StringComparison.Ordinal); if (end < 0) throw new InvalidDataException("The Hideout trade list ending changed."); return t.Substring(0, end) + ",\n" + TradeBlock + t.Substring(end); }
-        private static string UnpatchTrades(string t) { int current = AdaptivePatchSupport.Count(t, TradeBlock); int legacyV37 = AdaptivePatchSupport.Count(t, LegacyV37TradeBlock); int legacy = AdaptivePatchSupport.Count(t, LegacyTradeBlock); if (current + legacyV37 + legacy != 1) throw new InvalidDataException("The Tree Saplings Hideout trade block is missing, duplicated, or edited."); return RemoveUnique(t, ",\n" + (current == 1 ? TradeBlock : legacyV37 == 1 ? LegacyV37TradeBlock : LegacyTradeBlock)); }
+        private static string FindTradeBlock(string text)
+        {
+            string match = null;
+            foreach (string block in new[] { TradeBlock, LegacyV43TradeBlock, LegacyV37TradeBlock, LegacyTradeBlock })
+            {
+                int count = AdaptivePatchSupport.Count(text, block);
+                if (count == 0) continue;
+                if (count != 1 || match != null)
+                    throw new InvalidDataException("The Tree Saplings Hideout trade block is duplicated.");
+                match = block;
+            }
+            if (match == null) throw new InvalidDataException("The Tree Saplings Hideout trade block is missing or edited.");
+            return match;
+        }
+        private static string PatchTrades(string t)
+        {
+            foreach (string uuid in ItemUuids) RequireCount(t, uuid, 0);
+            int end = t.LastIndexOf("\n]", StringComparison.Ordinal);
+            if (end < 0) throw new InvalidDataException("The Hideout trade list ending changed.");
+            return t.Substring(0, end) + ",\n" + TradeBlock + t.Substring(end);
+        }
+        private static string UnpatchTrades(string t)
+        {
+            return RemoveUnique(t, ",\n" + FindTradeBlock(t));
+        }
         private static string TraderBlock { get { return "\n\t-- SCRAPLAB PART: Tree Saplings trades.\n\tITEMS.obj_scraplab_tree_sapling_small,\n\tITEMS.obj_scraplab_tree_sapling_medium,\n\tITEMS.obj_scraplab_tree_sapling_pine,\n\tITEMS.obj_scraplab_tree_sapling_large,"; } }
         private static string LegacyV37TraderBlock { get { return "\n\t-- SCRAPLAB PART: Tree Saplings trades.\n\tITEMS.obj_scraplab_tree_sapling_small,\n\tITEMS.obj_scraplab_tree_sapling_medium,\n\tITEMS.obj_scraplab_tree_sapling_large,"; } }
         private static string PatchTrader(string t) { return InsertAfterUnique(t, "\tITEMS.obj_consumable_soilbag,", TraderBlock); }
@@ -780,7 +835,7 @@ namespace RaidRescue
         private static Dictionary<string, List<LocalizedEntry>> LoadLocalization() { Dictionary<string, List<LocalizedEntry>> result = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Deserialize<Dictionary<string, List<LocalizedEntry>>>(Encoding.UTF8.GetString(GetResource(ResourcePrefix + "TreeSaplings.localization.json"))); if (result == null || result.Count != 11) throw new InvalidDataException("The embedded Tree Saplings localization catalog is incomplete."); foreach (List<LocalizedEntry> e in result.Values) if (e == null || e.Count != 4) throw new InvalidDataException("Every Tree Saplings language needs four entries."); return result; }
         private static byte[] GetResource(string name) { using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) { if (s == null) throw new InvalidOperationException("The embedded Tree Saplings asset is missing: " + name); using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } } }
         private static TextState FindText(ProbeState s, string relative) { foreach (TextState t in s.Texts) if (String.Equals(t.RelativePath, relative, StringComparison.OrdinalIgnoreCase)) return t; throw new InvalidOperationException("A prepared Tree Saplings target is missing: " + relative); }
-        private static bool IsTrustedExistingOutput(string relative, string hash) { string[] keys = { "RaidDetector", "WirelessVacuumPipe", "NetworkStorageChest", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" }; foreach (string key in keys) { AdaptivePatchReceiptFile f = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(key), relative); if (f != null && String.Equals(f.OutputHash, hash, StringComparison.OrdinalIgnoreCase)) return true; } return false; }
+        private static bool IsTrustedExistingOutput(string relative, string hash) { string[] keys = { "AerodynamicWings", "RaidDetector", "WirelessVacuumPipe", "NetworkStorageChest", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" }; foreach (string key in keys) { AdaptivePatchReceiptFile f = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(key), relative); if (f != null && String.Equals(f.OutputHash, hash, StringComparison.OrdinalIgnoreCase)) return true; } return false; }
         internal static bool IsTrustedOutput(string relative, string hash) { AdaptivePatchReceiptFile f = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(ModKey), relative); return f != null && String.Equals(f.OutputHash, hash, StringComparison.OrdinalIgnoreCase); }
         internal static bool HasIntactSharedPatch(string relative, string text)
         {

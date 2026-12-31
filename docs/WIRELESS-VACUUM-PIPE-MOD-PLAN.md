@@ -2,9 +2,7 @@
 
 ## Status and scope
 
-This document is the implementation plan for a future ScrapLab Super Secret Mod. It is based on an investigation of Scrap Mechanic `1.0.5.876` / Steam build `24529696`, the shipped Survival Lua scripts, the engine pipe API, Scrap Mechanic's cross-world manager patterns, and ScrapLab's current custom-part and shared-icon-atlas systems.
-
-This planning pass does **not** modify the game or implement the mod.
+The original plan below records the investigation of Scrap Mechanic `1.0.5.876` / Steam build `24529696`. The part now ships in ScrapLab. Definition 21 adds per-pipe **Auto Send** in Link mode. See the [interaction and upgrade checks](WIRELESS-VACUUM-PIPE-UI-TEST.md) for the current behavior.
 
 ## Executive summary
 
@@ -130,9 +128,11 @@ The same placed part switches between modes through an interaction GUI. Mode cha
 - All enabled Link endpoints with the same paint color are members of one virtual network.
 - Membership is save-wide, not world-local.
 - Two or more endpoints form a link; a single endpoint reports `UNPAIRED`.
-- The network is bidirectional.
+- The network is bidirectional by default. Each Link saves its own **Auto Send** preference. New and older placements initialize it to on, preserving existing routes.
 - More than two endpoints form a bus/mesh rather than an ambiguous pair.
 - It does not autonomously move items. It expands the container visibility of machines connected to any member, matching the mental model of one long physical pipe.
+- Switching **Auto Send** off prevents pumps, Craftbots and other producers from finding automatic output destinations through that pipe. The local physical network remains available. Other exits on that network retain their own settings.
+- The manager checks the sending pipe on every wireless hop before requesting remote cells. Incoming items, on-demand pulls and manual Network Storage Chest deposits still work. Toggling the setting invalidates cached routes immediately and keeps the existing paint group and directional scope.
 
 #### SEND
 
@@ -180,6 +180,7 @@ The interaction panel should match Scrap Mechanic and ScrapLab styling and show 
 - number of matching endpoints;
 - connected world names;
 - current routing state;
+- **Auto Send** for Link, or the independent transfer scope for Send and Receive;
 - compact explanation of the selected mode.
 
 Status labels:

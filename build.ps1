@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $root "source"
 $output = Join-Path $root "dist"
-$version = "2.15.1"
+$version = "2.16.1"
 
 function Get-SourcePath([string]$RelativePath) {
     $path = Join-Path $source $RelativePath
@@ -291,6 +291,10 @@ $patchSources = @(
     "Patching\ScrapLabCraftbotRecipeOrder.cs",
     "Patching\WirelessVacuumPipePatchService.cs",
     "Patching\NetworkStorageChestPatchService.cs",
+    "Patching\AerodynamicWingsCatalog.cs",
+    "Patching\AerodynamicWingsPatchService.cs",
+    "Patching\BetterCraftingPatchService.cs",
+    "Patching\BetterCraftingRecycling.cs",
     "Patching\TreeSaplingsPatchService.cs",
     "Patching\StackSizeModifierPatchService.cs",
     "Patching\WorldMapLinkPatchService.cs",
@@ -329,18 +333,30 @@ $treeSaplingTool = Get-SourcePath "Patching\Parts\TreeSaplings\TreeSaplingTool.l
 # meshes, texture pack and renderables; prior shape definitions are used
 # only to recognize existing installations with a stack-size profile.
 $modelResources = @()
+$recipeCatalog = Get-SourcePath "Patching\Parts\BetterCrafting\DecorationRecipes.json"
+$modelResources += "/resource:$recipeCatalog,RaidRescue.Parts.BetterCrafting.DecorationRecipes.json"
+$recycling = Get-SourcePath "Patching\Parts\BetterCrafting\TotebotRecycling.lua"
+$modelResources += "/resource:$recycling,RaidRescue.Parts.BetterCrafting.TotebotRecycling.lua"
+$wingFolder = Join-Path $source "Patching\Parts\AerodynamicWings"
+$wingFiles = @(Get-ChildItem -LiteralPath $wingFolder -File | Where-Object {
+    $_.Extension -in '.lua', '.json', '.shapeset', '.png'
+} | Sort-Object Name)
+if ($wingFiles.Count -ne 15) { throw "Incomplete wing catalog, script, languages or icons." }
+foreach ($file in $wingFiles) {
+    $modelResources += "/resource:$($file.FullName),RaidRescue.Parts.AerodynamicWings.$($file.Name)"
+}
 $priorIcons = @(Get-ChildItem -LiteralPath (Join-Path $source "Patching\Parts\Previous\Icons") -File -Filter '*Icon.png' | Sort-Object Name)
 if ($priorIcons.Count -ne 11) { throw "Incomplete prior inventory icon set." }
 foreach ($file in $priorIcons) {
     $modelResources += "/resource:$($file.FullName),RaidRescue.Parts.Previous.$($file.Name)"
 }
-foreach ($family in @('Radar', 'Grove', 'Previous')) {
+foreach ($family in @('Radar', 'Grove', 'Aero', 'Previous')) {
     $relative = if ($family -eq 'Previous') { 'Previous' } else { "Models\$family" }
     $folder = Join-Path $source "Patching\Parts\$relative"
     $modelFiles = @(Get-ChildItem -LiteralPath $folder -File | Where-Object {
         $_.Extension -in '.rend', '.fbx', '.tga', '.dae', '.shapeset'
     } | Sort-Object Name)
-    $expected = @{ Radar = 10; Grove = 43; Previous = 5 }
+    $expected = @{ Radar = 10; Grove = 43; Aero = 39; Previous = 5 }
     if ($modelFiles.Count -ne $expected[$family]) { throw "Incomplete model package: $family" }
     foreach ($file in $modelFiles) {
         $modelResources += "/resource:$($file.FullName),RaidRescue.Models.$family.$($file.Name)"
@@ -358,6 +374,10 @@ $treeSaplingMediumIcon = Get-SourcePath "Patching\Parts\TreeSaplings\MediumTreeS
 $treeSaplingPineIcon = Get-SourcePath "Patching\Parts\TreeSaplings\PineTreeSaplingIcon.png"
 $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSaplingIcon.png"
 
+# Keep the embedded asset paths off the Windows process command line.
+$modelResponse = Join-Path $output ("models-" + [Guid]::NewGuid().ToString("N") + ".rsp")
+try {
+    [IO.File]::WriteAllLines($modelResponse, [string[]]@($modelResources | ForEach-Object { '"' + $_ + '"' }), [Text.UTF8Encoding]::new($true))
 & $compiler `
     /nologo `
     /target:exe `
@@ -389,7 +409,7 @@ $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSap
     "/resource:$networkStorageChestItemGui,RaidRescue.Parts.NetworkStorageChest.NetworkStorageChestItem.gui" `
     "/resource:$networkStorageChestShape,RaidRescue.Parts.NetworkStorageChest.NetworkStorageChest.shapeset" `
     "/resource:$networkStorageChestLocalization,RaidRescue.Parts.NetworkStorageChest.NetworkStorageChest.localization.json" `
-    $modelResources `
+    "@$modelResponse" `
     "/resource:$treeSaplingHeldVisual,RaidRescue.Parts.TreeSaplings.TreeSaplingVisual.generated.lua" `
     "/resource:$treeSaplingTool,RaidRescue.Parts.TreeSaplings.TreeSaplingTool.lua" `
     "/resource:$treeSaplingHarvestable,RaidRescue.Parts.TreeSaplings.TreeSaplingHarvestable.lua" `
@@ -411,6 +431,9 @@ $treeSaplingLargeIcon = Get-SourcePath "Patching\Parts\TreeSaplings\LargeTreeSap
     /reference:System.Web.Extensions.dll `
     /reference:System.Core.dll `
     $patchSources
+} finally {
+    if (Test-Path -LiteralPath $modelResponse) { Remove-Item -LiteralPath $modelResponse -Force }
+}
 
 if ($LASTEXITCODE -ne 0) {
     throw "The ScrapLab patch helper did not compile."

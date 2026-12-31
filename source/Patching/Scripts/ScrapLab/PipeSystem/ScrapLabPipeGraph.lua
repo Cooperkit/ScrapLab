@@ -1,11 +1,11 @@
--- SCRAPLAB WIRELESS PIPE GRAPH v15
+-- SCRAPLAB WIRELESS PIPE GRAPH v16
 -- Bounded native-plus-wireless container selection layered over the native
 -- pipe graph. Native ordering and live container transactions stay
 -- authoritative. Physical components persist only while their bodies and the
 -- wireless topology remain valid.
 
 ScrapLabPipeGraph = ScrapLabPipeGraph or {}
-ScrapLabPipeGraph.DEFINITION_VERSION = 15
+ScrapLabPipeGraph.DEFINITION_VERSION = 16
 
 local WIRELESS_PIPE_UUID = sm.uuid.new( "a34d9af0-4ba0-431d-b647-2d5435ecf138" )
 local MAX_PHYSICAL_SHAPES = 4096
@@ -50,7 +50,7 @@ local REGISTERED_CONTAINER_UUIDS = {
 	["4c474cff-3f6a-4306-93d1-c4c74578afd2"] = true  -- piped small chest
 }
 
-local peerCache = { revision = nil, entries = {} }
+local peerCache = {}
 local physicalCache = {
 	revision = nil,
 	lastPruneTick = 0,
@@ -393,29 +393,31 @@ local function getStartComponents( startShape, requestedDirection, tracker )
 	return result
 end
 
-local function getPeerEntries( endpointId )
+local function getPeerEntries( endpointId, requestedDirection )
 	local revision = WirelessPipeManager.Sv_GetTopologyRevision()
 	if revision == nil then error( "wireless manager has no topology revision" ) end
 	if peerCache.revision ~= revision then
-		peerCache.revision = revision
-		peerCache.entries = {}
+		peerCache = { revision = revision, input = {}, output = {} }
 	end
-	local cached = peerCache.entries[endpointId]
+	-- An input lookup may see all peers even when this pipe blocks output.
+	local entries = requestedDirection == "output" and peerCache.output or peerCache.input
+	local cached = entries[endpointId]
 	if cached then
-		for _, entry in ipairs( cached ) do
+		for _, entry in ipairs( cached.peers ) do
 			if entry.shape and not shapeExists( entry.shape ) then
 				cached = nil
-				peerCache.entries[endpointId] = nil
+				entries[endpointId] = nil
 				break
 			end
 		end
 	end
 	if not cached then
-		cached = WirelessPipeManager.Sv_GetLinkPeerEntries( endpointId, "GRAPH" )
-		table.sort( cached, function( a, b ) return tostring( a.endpointId ) < tostring( b.endpointId ) end )
-		peerCache.entries[endpointId] = cached
+		local peers, localOnly = WirelessPipeManager.Sv_GetLinkPeerEntries( endpointId, "GRAPH", requestedDirection )
+		table.sort( peers, function( a, b ) return tostring( a.endpointId ) < tostring( b.endpointId ) end )
+		cached = { peers = peers, localOnly = localOnly }
+		entries[endpointId] = cached
 	end
-	return cached
+	return cached.peers, cached.localOnly
 end
 
 local function appendUniqueShapes( target, additions )
@@ -467,6 +469,7 @@ local function discoverRemoteEndpoints( startShape, requestedDirection, tracker 
 	if not managerAvailable() or not shapeExists( startShape ) or
 		not WirelessPipeManager.Sv_HasVirtualRoute( "link" ) then return {} end
 	local endpointQueue, visitedEndpointIds, emittedShapeKeys, remote = {}, {}, {}, {}
+	local keepLocalRoots = false
 	-- Output routing must not follow a wireless peer back into the same
 	-- directional machine's input network. Input discovery is intentionally
 	-- allowed to follow a peer located on the output-side storage network: that
@@ -483,7 +486,9 @@ local function discoverRemoteEndpoints( startShape, requestedDirection, tracker 
 	while endpointHead <= #endpointQueue do
 		local origin = endpointQueue[endpointHead]
 		endpointHead = endpointHead + 1
-		for _, peer in ipairs( getPeerEntries( origin.endpointId ) ) do
+		local peers, localOnly = getPeerEntries( origin.endpointId, requestedDirection )
+		if localOnly then keepLocalRoots = true end
+		for _, peer in ipairs( peers ) do
 			trackLeaseEndpoint( tracker, peer.endpointId )
 			if peer.endpointId and not visitedEndpointIds[peer.endpointId] and shapeExists( peer.shape ) then
 				visitedEndpointIds[peer.endpointId] = true
@@ -495,7 +500,7 @@ local function discoverRemoteEndpoints( startShape, requestedDirection, tracker 
 		end
 	end
 	table.sort( remote, function( a, b ) return shapeKey( a ) < shapeKey( b ) end )
-	return remote
+	return remote, keepLocalRoots
 end
 
 local function discoverOriginEndpoints( startShape, requestedDirection, tracker )
@@ -514,9 +519,10 @@ local function discoverOriginEndpoints( startShape, requestedDirection, tracker 
 end
 
 local function discoverLinkedRoots( startShape, requestedDirection, tracker )
-	local remote = discoverRemoteEndpoints( startShape, requestedDirection, tracker )
-	-- An unpaired Link must retain exact vanilla behavior.
-	if #remote == 0 then return {}, remote end
+	local remote, keepLocalRoots = discoverRemoteEndpoints( startShape, requestedDirection, tracker )
+	-- Native queries can omit a chest behind a neutral Link. Keep the local
+	-- physical scan for paired, output-disabled pipes, but never for unpaired ones.
+	if #remote == 0 and not keepLocalRoots then return {}, remote end
 	local roots = {}
 	appendUniqueShapes( roots, discoverOriginEndpoints( startShape, requestedDirection, tracker ) )
 	appendUniqueShapes( roots, remote )
@@ -1312,7 +1318,7 @@ function ScrapLabPipeGraph.debugResetPerformance()
 end
 
 function ScrapLabPipeGraph.debugClearTopologyCache()
-	peerCache = { revision = nil, entries = {} }
+	peerCache = {}
 	physicalCache.revision = nil
 	physicalCache.lastPruneTick = 0
 	resetPhysicalEntries()

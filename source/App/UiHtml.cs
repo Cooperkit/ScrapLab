@@ -1098,7 +1098,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
         </svg>
       </div>
       <div class=""secret-mods-heading""><strong id=""secretModsTitle"">SUPER SECRET MODS</strong><span>EXPERIMENTAL PATCH BAY · AUTHORIZED MECHANICS ONLY</span></div>
-      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 14 AVAILABLE</div>
+      <div class=""secret-head-count"" id=""secretModHeadCount"">0 ACTIVE / 16 AVAILABLE</div>
       <button type=""button"" class=""secret-mods-close"" aria-label=""Return to World Lab"" onclick=""closeSecretMods()"">WORLD LAB</button>
     </div>
     <div class=""secret-mods-body"">
@@ -1130,7 +1130,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
         </aside>
         <section class=""secret-catalog"">
       <div class=""secret-mods-catalog-head"">
-        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 14 AVAILABLE</span></div>
+        <div class=""secret-mods-catalog-label""><b>PATCH CATALOG</b><span id=""secretModCount"">0 ACTIVE &middot; 16 AVAILABLE</span></div>
         <div class=""secret-catalog-tools"">
           <button type=""button"" class=""secret-all-switch"" id=""allGameplayModsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Enable all compatible gameplay mods"" onclick=""toggleAllGameplayMods()""><span class=""secret-all-label"">ALL MODS</span><span class=""secret-all-track""><i></i></span><b class=""secret-all-skipped"" id=""allGameplayModsSkipped""></b></button>
           <div class=""secret-mod-search""><input type=""text"" id=""secretModSearch"" aria-label=""Filter secret mods"" placeholder=""SEARCH PATCH CATALOG..."" onkeyup=""filterSecretMods()"" /></div>
@@ -1189,12 +1189,20 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
             </button>
           </div>
         </div>
-        <div class=""secret-mod-row secret-mod-card locked"" id=""treeSaplingsRow"" data-category=""farming survival"" data-search=""tree saplings reforestation small medium pine spruce large plant grow fertilizer hideout trader farming save sensitive"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">FARMING &middot; REFORESTATION &middot; SAVE-SENSITIVE</span><strong>TREE SAPLINGS</strong><span>Grow Small, Medium Leafy, Pine, and Large trees and recover the matching sapling from each native crown.</span><em id=""treeSaplingsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""treeSaplingsReason""></span></div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""treeSaplingsRow"" data-category=""farming survival"" data-search=""tree saplings reforestation small medium pine spruce large plant grow fertilizer hideout trader tomato crates farming save sensitive"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">FARMING &middot; REFORESTATION &middot; SAVE-SENSITIVE</span><strong>TREE SAPLINGS</strong><span>Grow four tree species. Recover saplings from native crowns or trade packed tomato crates at the Hideout.</span><em id=""treeSaplingsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""treeSaplingsReason""></span></div>
           <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""treeSaplingsUpdate"" aria-label=""Update Tree Saplings"" onclick=""updateTreeSaplingsMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-switch"" id=""treeSaplingsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Tree Saplings"" onclick=""toggleTreeSaplingsMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
         </div>
-        <div class=""secret-mod-row secret-mod-card locked"" id=""wirelessVacuumPipeRow"" data-category=""logistics automation machinery"" data-search=""wireless vacuum pipe logistics automation link send receive cross world overworld underground paint color channel craftbot save sensitive"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">LOGISTICS &middot; PIPE AUTOMATION &middot; SAVE-SENSITIVE</span><strong>WIRELESS VACUUM PIPE</strong><span>Link painted networks or route machines and storage from Send to Receive, including pumps and cross-world systems.</span><em id=""wirelessVacuumPipeState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""wirelessVacuumPipeReason""></span></div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""aerodynamicWingsRow"" data-category=""machinery movement"" data-search=""aerodynamic wings flight aircraft plane lift rudder tail fin airfoil drag glide bearing craftbot save sensitive"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">FLIGHT &middot; MACHINERY &middot; SAVE-SENSITIVE</span><strong>AERODYNAMIC WINGS</strong><span>Craft 12 wings, one block wide and 1, 2, 4 or 6 blocks long. Pause flight to keep your parts.</span><em id=""aerodynamicWingsState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""aerodynamicWingsReason""></span></div>
+          <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""aerodynamicWingsUpdate"" aria-label=""Update Aerodynamic Wings"" onclick=""updateAerodynamicWingsMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-mod-options"" id=""wingFlightMode"" aria-label=""Pause wing flight"" onclick=""toggleWingFlight()"" style=""display:none"">PAUSE</button><button type=""button"" class=""secret-switch"" id=""aerodynamicWingsSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Aerodynamic Wings"" onclick=""toggleAerodynamicWingsMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
+        </div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""betterCraftingRow"" data-category=""machinery survival"" data-search=""better crafting craftbot costs decoration decorative pipes trims material metal recipe quantities yield batch recycle salvage scrap metal block totebot tote bot heads bass percussion synth voice blip"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">CRAFTBOT &middot; DECORATION &middot; RECYCLING</span><strong>BETTER CRAFTING</strong><span>Improve 61 decoration recipes. Recycle any one Totebot Head into five Scrap Metal Blocks.</span><em id=""betterCraftingState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""betterCraftingReason""></span></div>
+          <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""betterCraftingUpdate"" aria-label=""Update Better Crafting"" onclick=""updateBetterCraftingMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-switch"" id=""betterCraftingSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Better Crafting"" onclick=""toggleBetterCraftingMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
+        </div>
+        <div class=""secret-mod-row secret-mod-card locked"" id=""wirelessVacuumPipeRow"" data-category=""logistics automation machinery"" data-search=""wireless vacuum pipe logistics automation link auto send receive pump water overflow cross world overworld underground paint color channel craftbot save sensitive"">
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">LOGISTICS &middot; PIPE AUTOMATION &middot; SAVE-SENSITIVE</span><strong>WIRELESS VACUUM PIPE</strong><span>Link same-color networks or route Send to Receive across worlds. Turn off Auto Send on a Link to keep machine output local.</span><em id=""wirelessVacuumPipeState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""wirelessVacuumPipeReason""></span></div>
           <div class=""secret-mod-actions"">
             <button type=""button"" class=""secret-mod-options"" id=""wirelessVacuumPipeUpdate"" aria-label=""Update Wireless Vacuum Pipe"" onclick=""updateWirelessVacuumPipeMod()"" style=""display:none"">UPDATE</button>
             <button type=""button"" class=""secret-switch"" id=""wirelessVacuumPipeSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Wireless Vacuum Pipe"" onclick=""toggleWirelessVacuumPipeMod()"" disabled=""disabled"">
@@ -1310,6 +1318,11 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
   <div class=""hotfix-dialog""><div class=""hotfix-stripe""></div><div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""treeSaplingsDangerTitle"">SAVE PART COMPATIBILITY DANGER</strong><span>TREE SAPLINGS REMOVAL</span></div></div>
     <div class=""hotfix-body""><p class=""hotfix-intro"">Removing this mod unregisters all four sapling items and planted saplings. Fully grown native trees remain safe.</p><ul class=""hotfix-checks""><li>Remove every Small, Medium, Pine, and Large Sapling from inventories, hotbars, chests, lifts, dropped loot, and saved creations.</li><li>Uproot every planted sapling.</li><li>Save every affected world and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""treeSaplingsDangerAck"" onchange=""updateTreeSaplingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I removed every sapling item and planted sapling.</span></label></div></div>
     <div class=""hotfix-foot""><div class=""hotfix-foot-note"">Fully grown native trees do not need removal.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeTreeSaplingsDangerConfirm()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""treeSaplingsDangerConfirmButton"" onclick=""confirmTreeSaplingsDangerChange()"" disabled=""disabled""><span>!</span>I REMOVED EVERY SAPLING ITEM AND PLANTED SAPLING - DISABLE</button></div></div></div>
+</div>
+<div class=""hotfix-modal cannon-danger-modal"" id=""aerodynamicWingsDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""aerodynamicWingsDangerTitle"" onclick=""aerodynamicWingsDangerBackdropClick(event)"">
+  <div class=""hotfix-dialog""><div class=""hotfix-stripe""></div><div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""aerodynamicWingsDangerTitle"">SAVE PART COMPATIBILITY DANGER</strong><span>AERODYNAMIC WINGS REMOVAL</span></div></div>
+    <div class=""hotfix-body""><p class=""hotfix-intro"">Removing all 12 wing types can break worlds that still contain them. To keep your aircraft, cancel and choose PAUSE.</p><ul class=""hotfix-checks""><li>Back up every affected save. Clear wings from creations, lifts, inventories, storage and dropped items.</li><li>Finish or cancel every queued wing recipe and empty the Craftbot output.</li><li>Save your worlds and close Scrap Mechanic completely.</li></ul><div class=""cannon-danger-ack""><label><input type=""checkbox"" id=""aerodynamicWingsDangerAck"" onchange=""updateAerodynamicWingsDangerConfirm()"" /><span class=""cannon-danger-box""></span><span>I backed up my saves and removed every wing.</span></label></div></div>
+    <div class=""hotfix-foot""><div class=""hotfix-foot-note"">PAUSE keeps all wings registered.</div><div class=""hotfix-buttons""><button type=""button"" class=""btn"" onclick=""closeAerodynamicWingsDangerConfirm()"">CANCEL</button><button type=""button"" class=""btn hotfix-confirm"" id=""aerodynamicWingsDangerConfirmButton"" onclick=""confirmAerodynamicWingsDangerChange()"" disabled=""disabled""><span>!</span>REMOVE ALL WING TYPES</button></div></div></div>
 </div>
 <div class=""hotfix-modal cannon-danger-modal"" id=""networkStorageChestDangerModal"" role=""dialog"" aria-modal=""true"" aria-labelledby=""networkStorageChestDangerTitle"" onclick=""networkStorageChestDangerBackdropClick(event)"">
   <div class=""hotfix-dialog"">
@@ -1692,23 +1705,43 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
 
       <div class=""help-section"">
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; TREE SAPLINGS</div>
-        <div class=""help-grid""><div class=""help-item""><b>FOUR TREE FAMILIES</b><p>Small grows birch, Medium grows leafy trees, Pine grows the game's medium spruce family, and Large grows full-size pine. Pine uses Medium's 7-minute growth, spacing, and mature scale.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>In inventory, in hand and when placed as an item, each sapling comes in a nursery bag. Plant on Soil Bag-compatible terrain to see a rooted preview and grow the tree directly in soil. Slope, neighboring trees and saplings, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a planted sapling to see its type and growth status. Press E to uproot it. It stays planted if your inventory is full.</p></div><div class=""help-item""><b>GROW ALL COMMAND</b><p>With updated Developer Commands installed, <strong>/growalltree</strong> matures every loaded planted sapling in your current world. Obstructed saplings wait safely for clear space.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature sapling waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>Each whole native crown rolls once. Spruce crowns drop Pine Saplings and leafy crowns drop Medium Saplings. Normal falls have an 80% first-drop chance and hammer falls guarantee it. Five Medium or Pine Saplings each cost two Beetroots.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted sapling before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
+        <div class=""help-grid""><div class=""help-item""><b>FOUR TREE FAMILIES</b><p>Small grows birch, Medium grows leafy trees, Pine grows the game's medium spruce family, and Large grows full-size pine. Pine uses Medium's 7-minute growth, spacing, and mature scale.</p></div><div class=""help-item""><b>SAFE TERRAIN PLACEMENT</b><p>In inventory, in hand and when placed as an item, each sapling comes in a nursery bag. Plant on Soil Bag-compatible terrain to see a rooted preview and grow the tree directly in soil. Slope, neighboring trees and saplings, buildings, terrain assets, roofs, and required growing space are checked before an item is consumed.</p></div><div class=""help-item""><b>FERTILIZE OR UPROOT</b><p>One fertilizer runs remaining growth at 2.5&times; speed. Look at a planted sapling to see its type and growth status. Press E to uproot it. It stays planted if your inventory is full.</p></div><div class=""help-item""><b>GROW ALL COMMAND</b><p>With updated Developer Commands installed, <strong>/growalltree</strong> matures every loaded planted sapling in your current world. Obstructed saplings wait safely for clear space.</p></div><div class=""help-item""><b>MATURE BUT BLOCKED</b><p>A mature sapling waits safely when a roof, creation, character, unit, or terrain obstruction occupies its tree envelope, then grows after the space clears.</p></div><div class=""help-item""><b>DROPS &amp; TRADES</b><p>Each whole native crown rolls once. Spruce crowns drop Pine Saplings and leafy crowns drop Medium Saplings. Normal falls have an 80% first-drop chance and hammer falls guarantee it. Deliver packed tomato crates to the Hideout. Five Small Saplings cost 1 crate, five Medium or Pine cost 2, and five Large cost 3. No caged farmer is required.</p></div><div class=""help-item""><b>SAFE REMOVAL</b><p>Remove all sapling items and every planted sapling before disabling. Fully grown native trees no longer depend on ScrapLab and remain safe.</p></div></div>
         <div class=""help-danger""><b>CUSTOM ITEM AND HARVESTABLE UUIDS.</b> Do not disable Tree Saplings while sapling items or planted saplings still exist in a save.</div>
       </div>
+    <div class=""help-section"">
+     <div class=""help-section-title"">SUPER SECRET MODS &mdash; AERODYNAMIC WINGS</div>
+     <div class=""help-grid"">
+      <div class=""help-item""><b>BUILD A MATCHED PAIR</b><p>Find the wings after Thruster Level 1 in a full Craftbot. Each is one block wide. Lengths run 1, 2, 4 or 6 blocks along the arrow. Sixes come in pairs. Mount both marked faces up with arrows pointing forward.</p></div>
+      <div class=""help-item""><b>CHOOSE A PROFILE</b><p>Standard panels suit cruising. High Lift adds low-speed lift and drag. Symmetric panels stay neutral when level. Turn one upright for a fin or use bearings for pitch, roll and yaw.</p></div>
+      <div class=""help-item""><b>FLY WITH AIRSPEED</b><p>Take the creation off the lift and accelerate. Pull up gently. A steep angle can stall the wing. Lower the nose to recover speed. Submerged sections produce no aerodynamic force.</p></div>
+      <div class=""help-item""><b>PAUSE OR RESUME</b><p>With the game closed, PAUSE stops lift and drag while preserving all wing items, collisions and recipes. RESUME turns flight back on. Use matching versions and settings on the host and every client.</p></div>
+     </div>
+     <div class=""help-danger""><b>BACK UP YOUR WORLDS.</b> Before removing the mod, clear every wing from creations, inventories, storage, loose items, lifts and Craftbot queues. Keep it installed while any save uses wings.</div>
+    </div>
+    <div class=""help-section"">
+     <div class=""help-section-title"">SUPER SECRET MODS &mdash; BETTER CRAFTING</div>
+     <div class=""help-grid"">
+      <div class=""help-item""><b>DECORATIVE PARTS</b><p>Check the Craftbot for the new batch sizes and costs on 61 decorative recipes, including small pipe fittings. The same materials are used. Larger and sturdier pieces still cost more.</p></div>
+      <div class=""help-item""><b>RECYCLE TOTEBOT HEADS</b><p>Find four Scrap Metal Block recipes after the Totebot statues in a full Craftbot. Choose the row showing Bass, Percussion, Synth Voice or Blip. One head makes five blocks in five seconds before speed bonuses.</p></div>
+      <div class=""help-item""><b>EXISTING WORLDS</b><p>Finish queued jobs before switching. Use UPDATE on an older Better Crafting install to add recycling. Disabling restores original quantities and removes the four conversions.</p></div>
+      <div class=""help-item""><b>KEEP YOUR FAVORITES</b><p>Recycling is optional. You can still use the same heads to craft the Synth and Totebot statues. All existing unlocks and crafting times stay the same.</p></div>
+     </div>
+    </div>
 
       <div class=""help-section"">
         <div class=""help-section-title"">SUPER SECRET MODS &mdash; WIRELESS VACUUM PIPE</div>
         <div class=""help-grid"">
           <div class=""help-item""><b>HOW TO GET IT</b><p>The default-unlocked Craftbot recipe sits beside the ordinary Vacuum Pipe and produces two Wireless Vacuum Pipes in 30 seconds from two Vacuum Pipes, two Component Kits, and four Circuit Boards.</p></div>
           <div class=""help-item""><b>PAINT IS THE CHANNEL</b><p>Paint endpoints the same color to join them. Different colors remain isolated, and repainting moves an endpoint to its new channel without replacing the part.</p></div>
-          <div class=""help-item""><b>LINK MODE</b><p>Same-color Link endpoints behave as one bidirectional pipe network. Machines prefer local storage first, then discover connected storage through other endpoints.</p></div>
+          <div class=""help-item""><b>LINK MODE</b><p>Same-color Links share storage. Machines try local containers first. Each Link starts with <strong>Auto Send</strong> on, so overflow can reach other linked networks.</p></div>
+          <div class=""help-item""><b>KEEP PUMP OUTPUT LOCAL</b><p>Open the pipe beside the pump, choose <strong>Link</strong> and switch <strong>Auto Send</strong> off. This stops pumps and other machines from sending through that pipe. Incoming items, on-demand pulls and manual deposits still work. Check for other exits if the pump has multiple links.</p></div>
           <div class=""help-item""><b>SEND / RECEIVE</b><p>Receive-side machines can pull supplies from matching Send storage. Producer machines on Send&mdash;including water pumps&mdash;can place output into matching Receive storage. Native local containers remain first priority.</p></div>
           <div class=""help-item""><b>SAFE TRANSFER SCOPE</b><p>Send and Receive default to <strong>Direct Container Only</strong>: only a container touching that endpoint can be drained or filled. Toggle it to <strong>Entire Pipe Network</strong> only when you intentionally want every attached container eligible.</p></div>
           <div class=""help-item""><b>CROSS-WORLD ROUTING</b><p>Channels work between the overworld and underground worlds. ScrapLab loads only required endpoint cells, shares handles, and stops new remote routes at the 64-cell safety limit.</p></div>
           <div class=""help-item""><b>OPTIONAL LOGIC INPUT</b><p>No logic connection means enabled. A connected ON signal enables the endpoint; OFF disables it without deleting its saved identity or channel.</p></div>
           <div class=""help-item""><b>STATUS PANEL</b><p>Interact with the part to choose Link, Send, or Receive and review its channel, matching endpoints, connected worlds, and routing state.</p></div>
           <div class=""help-item""><b>BACKPRESSURE SAFETY</b><p>Empty Send networks and full or filtered Receive networks consume nothing. Transfers use fresh endpoint checks and one native container transaction.</p></div>
-          <div class=""help-item""><b>PERFORMANCE &amp; READINESS</b><p>Definition 12 loads remote cells only while needed and keeps stable topology cached. Craftbot recipe counts and retained machine container lists refresh automatically when requested storage becomes ready.</p></div>
+          <div class=""help-item""><b>PERFORMANCE &amp; READINESS</b><p>ScrapLab loads remote cells on demand. Machines refresh their routes when you change Auto Send or when requested storage becomes ready.</p></div>
           <div class=""help-item""><b>AFTER A STEAM UPDATE</b><p>If Steam removes required registrations, reinstall before loading a world that may contain the part whenever ScrapLab reports <strong>Reinstall Required - Save Part at Risk</strong>.</p></div>
           <div class=""help-item""><b>SAVE-SENSITIVE REMOVAL</b><p>Remove every pipe from all worlds, inventories, hotbars, containers, Lifts, and saved creations, save each world, and close the game before disabling.</p></div>
         </div>
@@ -1901,7 +1934,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
     <div class=""hotfix-hazard""></div>
     <div class=""hotfix-head""><div class=""hotfix-alert""><span>!</span></div><div class=""hotfix-title""><strong id=""gameplayBatchInstallTitle"">ARM THE COMPLETE GAMEPLAY SET?</strong><span>ONE ELEVATED COORDINATOR &middot; GUARDED PER-MOD TRANSACTIONS</span></div></div>
     <div class=""hotfix-body"">
-      <p class=""hotfix-intro"">ScrapLab will re-check every gameplay patch, install every compatible missing mod, and apply verified definition updates.</p>
+      <p class=""hotfix-intro"">Install or update every compatible gameplay mod, including 12 save-sensitive wing parts and Better Crafting. Back up your worlds first.</p>
       <div class=""gameplay-batch-stats""><div class=""gameplay-batch-stat""><b>INSTALL</b><strong id=""gameplayBatchInstallCount"">0</strong></div><div class=""gameplay-batch-stat""><b>UPDATE</b><strong id=""gameplayBatchUpdateCount"">0</strong></div><div class=""gameplay-batch-stat""><b>ALREADY ACTIVE</b><strong id=""gameplayBatchActiveCount"">0</strong></div><div class=""gameplay-batch-stat""><b>SKIP</b><strong id=""gameplayBatchSkipCount"">0</strong></div></div>
       <div class=""gameplay-batch-list"" id=""gameplayBatchPreviewList""></div>
       <div class=""gameplay-batch-manual"">DEVELOPER COMMANDS + STACK SIZE MODIFIER: MANUAL &mdash; this batch never installs, updates, removes, or changes either mod.</div>
@@ -2082,6 +2115,12 @@ var secretTreeSaplingsNeedsUpdate=false;
 var secretTreeSaplingsCompatibility='';
 var secretTreeSaplingsCanApply=true;
 var secretTreeSaplingsReason='';
+function catalogMod(key,name,id){
+ return {key:key,name:name,id:id,installed:false,update:false,can:true,reason:'',compatibility:'',paused:false};
+}
+var wingMod=catalogMod('aerodynamic-wings','Aerodynamic Wings','aerodynamicWings');
+var craftingMod=catalogMod('better-crafting','Better Crafting','betterCrafting');
+var secretAerodynamicWingsDangerAction='';
 var secretDeveloperCommandsInstalled=false;
 var secretDeveloperCommandsNeedsUpdate=false;
 var secretDeveloperCommandsError='';
@@ -2232,7 +2271,7 @@ function exportMapDiagnostics(){
 function escPlain(value){return value===null||typeof value==='undefined'?'':String(value);}
 function updateUiBlocked(){
  if(operationBusy||tutorialActive||updateInstallBusy)return true;
- var ids=['updateModal','onboardModal','helpModal','hotfixModal','itemClearModal','itemSummaryModal','dependencyModal','developerCommandModal','treeSaplingsDangerModal','networkStorageChestDangerModal','wirelessVacuumPipeDangerModal','raidDetectorDangerModal','plasmaDangerModal','cannonDangerModal','gameplayBatchInstallModal','gameplayBatchDangerModal','gameplayBatchResultModal','creationCleanupModal','creationLayer','secretModsLayer'];
+ var ids=['updateModal','onboardModal','helpModal','hotfixModal','itemClearModal','itemSummaryModal','dependencyModal','developerCommandModal','aerodynamicWingsDangerModal','treeSaplingsDangerModal','networkStorageChestDangerModal','wirelessVacuumPipeDangerModal','raidDetectorDangerModal','plasmaDangerModal','cannonDangerModal','gameplayBatchInstallModal','gameplayBatchDangerModal','gameplayBatchResultModal','creationCleanupModal','creationLayer','secretModsLayer'];
  for(var i=0;i<ids.length;i++){
   var node=document.getElementById(ids[i]);
   if(node&&String(node.className).indexOf('show')>=0)return true;
@@ -2664,6 +2703,8 @@ function loadSecretModsState(){
    secretTreeSaplingsReason='Could not read the Tree Saplings state.';
    showSecretModFeedback(secretTreeSaplingsReason,'bad');
   }
+  installedSecretMod=loadCatalogMod(wingMod,function(){return window.external.GetAerodynamicWingsModStatus();})||installedSecretMod;
+  installedSecretMod=loadCatalogMod(craftingMod,function(){return window.external.GetBetterCraftingModStatus();})||installedSecretMod;
   try{
    var commandData=parseResult(window.external.GetDeveloperCommandsModStatus());
   if(commandData.Success){
@@ -2866,6 +2907,8 @@ function renderSecretModsState(){
    treeSaplingsState.innerText=secretModBusy&&secretModBusyTarget==='treeSaplings'?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':(secretTreeSaplingsNeedsUpdate?patchUpdateLabel(secretTreeSaplingsCompatibility):compatibilityStateLabel(secretTreeSaplingsInstalled,secretTreeSaplingsCompatibility,'NOT INSTALLED')));
    renderCompatibilityReason('treeSaplingsReason',secretTreeSaplingsInstalled,secretTreeSaplingsCanApply,secretTreeSaplingsReason,secretTreeSaplingsNeedsUpdate||reapplyRequired(secretTreeSaplingsCompatibility));
   }
+  renderCatalogMod(wingMod);
+  renderCatalogMod(craftingMod);
   var revival=document.getElementById('revivalBuffSwitch');
  var revivalRow=document.getElementById('revivalBuffRow');
  var revivalState=document.getElementById('revivalBuffState');
@@ -2942,9 +2985,9 @@ function renderSecretModsState(){
  var count=document.getElementById('secretModCount');
  var headCount=document.getElementById('secretModHeadCount');
   if(count){
-   var active=(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0)+(secretStackSizeModifierInstalled?1:0);
-   count.innerText=active+' ACTIVE \u00b7 14 AVAILABLE';
-   if(headCount)headCount.innerText=active+' ACTIVE / 14 AVAILABLE';
+   var active=(wingMod.installed?1:0)+(craftingMod.installed?1:0)+(secretResourceLocatorInstalled?1:0)+(secretFullSpeedCarryingInstalled?1:0)+(secretBetterEnginesInstalled?1:0)+(secretBetterFreezerBeehiveInstalled?1:0)+(secretBetterPlasmaDrillsInstalled?1:0)+(secretRaidDetectorInstalled?1:0)+(secretTreeSaplingsInstalled?1:0)+(secretWirelessVacuumPipeInstalled?1:0)+(secretNetworkStorageChestInstalled?1:0)+(secretRevivalBuffInstalled?1:0)+(secretDeveloperCommandsInstalled?1:0)+(secretChemicalFertilizerInstalled?1:0)+(secretDualFluidCannonInstalled?1:0)+(secretStackSizeModifierInstalled?1:0);
+   count.innerText=active+' ACTIVE \u00b7 16 AVAILABLE';
+   if(headCount)headCount.innerText=active+' ACTIVE / 16 AVAILABLE';
   }
   renderAllGameplayModsControl();
   filterSecretMods();
@@ -2961,6 +3004,7 @@ function renderSecretModsState(){
    {key:'dual-fluid-cannon',name:'Dual-Fluid Water Cannon',installed:secretDualFluidCannonInstalled,update:secretDualFluidCannonNeedsUpdate,can:secretDualFluidCannonCanApply&&!secretDualFluidCannonError,reason:secretDualFluidCannonReason||secretDualFluidCannonError},
    {key:'raid-detector',name:'Raid Detector',installed:secretRaidDetectorInstalled,update:secretRaidDetectorNeedsUpdate,can:secretRaidDetectorCanApply,reason:secretRaidDetectorReason},
    {key:'tree-saplings',name:'Tree Saplings',installed:secretTreeSaplingsInstalled,update:secretTreeSaplingsNeedsUpdate,can:secretTreeSaplingsCanApply,reason:secretTreeSaplingsReason},
+   wingMod,craftingMod,
    {key:'wireless-vacuum-pipe',name:'Wireless Vacuum Pipe',installed:secretWirelessVacuumPipeInstalled,update:secretWirelessVacuumPipeNeedsUpdate,can:secretWirelessVacuumPipeCanApply,reason:secretWirelessVacuumPipeReason},
    {key:'network-storage-chest',name:'Network Storage Chest',installed:secretNetworkStorageChestInstalled,update:secretNetworkStorageChestNeedsUpdate,can:secretNetworkStorageChestCanApply,reason:secretNetworkStorageChestReason}
   ];
@@ -3016,6 +3060,8 @@ function renderSecretModsState(){
    else if(mod.can&&mod.installed&&mod.update){outcome='UPDATE';updates++;reason='A verified patch-definition update is ready.';}
    else if(mod.can&&!mod.installed){outcome='INSTALL';installs++;reason='Compatible and ready.';}
    else{outcome='SKIPPED';skips++;reason=mod.reason||'Required game code is not currently compatible.';}
+  if(mod===wingMod&&outcome==='INSTALL')reason='12 custom parts. Keep installed while saves use wings.';
+  if(mod===wingMod&&outcome==='ALREADY ACTIVE'&&wingMod.paused)reason='Flight will stay paused.';
    appendGameplayBatchLine(list,outcome,mod.name,reason);
   }
   document.getElementById('gameplayBatchInstallCount').innerText=installs;
@@ -3038,6 +3084,7 @@ function closeGameplayBatchInstall(){document.getElementById('gameplayBatchInsta
  }
 function installedSaveSensitiveGameplayMods(){
  var risks=[];
+ if(wingMod.installed)risks.push('Aerodynamic Wings - back up saves and clear all wings from creations, storage, inventories and queues.');
   if(secretTreeSaplingsInstalled)risks.push('Tree Saplings - remove every sapling item and planted sapling; grown native trees are safe.');
   if(secretNetworkStorageChestInstalled)risks.push('Network Storage Chest - remove every custom chest part.');
   if(secretWirelessVacuumPipeInstalled)risks.push('Wireless Vacuum Pipe - remove every custom wireless pipe part.');
@@ -3157,13 +3204,8 @@ function secretModsBackdropClick(e){
 }
 function toggleSecretModsEnabled(){
  if(operationBusy||secretModBusy)return;
- if(secretModsEnabled&&secretTreeSaplingsInstalled){openTreeSaplingsDangerConfirm('masterOff');return;}
- if(secretModsEnabled&&secretNetworkStorageChestInstalled){openNetworkStorageChestDangerConfirm('masterOff');return;}
- if(secretModsEnabled&&secretWirelessVacuumPipeInstalled){openWirelessVacuumPipeDangerConfirm('masterOff');return;}
- if(secretModsEnabled&&secretRaidDetectorInstalled){openRaidDetectorDangerConfirm('masterOff');return;}
- if(secretModsEnabled&&secretBetterPlasmaDrillsInstalled){openPlasmaDangerConfirm('masterOff');return;}
- if(secretModsEnabled&&secretDualFluidCannonInstalled){openCannonDangerConfirm('masterOff');return;}
- if(secretModsEnabled){disableAllSecretModsConfirmed();return;}
+ if(secretModsEnabled&&wingMod.installed){openAerodynamicWingsDangerConfirm('masterOff');return;}
+ if(secretModsEnabled){continueSecretModRemoval();return;}
  secretModsEnabled=!secretModsEnabled;
  try{window.external.SetSecretModsEnabled(secretModsEnabled);}catch(e){}
  showSecretModFeedback(
@@ -3172,6 +3214,15 @@ function toggleSecretModsEnabled(){
    :'PATCH BAY OFFLINE — all installed secret mods are disabled.',
   secretModsEnabled?'good':'show');
  renderSecretModsState();
+}
+function continueSecretModRemoval(){
+ if(secretTreeSaplingsInstalled){openTreeSaplingsDangerConfirm('masterOff');return;}
+ if(secretNetworkStorageChestInstalled){openNetworkStorageChestDangerConfirm('masterOff');return;}
+ if(secretWirelessVacuumPipeInstalled){openWirelessVacuumPipeDangerConfirm('masterOff');return;}
+ if(secretRaidDetectorInstalled){openRaidDetectorDangerConfirm('masterOff');return;}
+ if(secretBetterPlasmaDrillsInstalled){openPlasmaDangerConfirm('masterOff');return;}
+ if(secretDualFluidCannonInstalled){openCannonDangerConfirm('masterOff');return;}
+ disableAllSecretModsConfirmed();
 }
 function disableAllSecretModsConfirmed(){
  runGameplayModsBatch(false,function(success,data){
@@ -3282,6 +3333,86 @@ function updateNetworkStorageChestMod(){
  if(operationBusy||!secretModsEnabled||secretModBusy||!secretNetworkStorageChestNeedsUpdate)return;
  setNetworkStorageChestMod(true);
 }
+function loadCatalogMod(mod,readStatus){
+ var data=null;
+ try{data=parseResult(readStatus());}catch(ignore){}
+ mod.can=!!(data&&data.Success&&data.CanApply!==false);
+ if(!data||!data.Success){
+  mod.reason=(data&&data.Error)||'Could not read the '+mod.name+' state.';
+  mod.compatibility='';
+  showSecretModFeedback(mod.reason,'bad');
+ }else{
+  mod.installed=!!data.Installed;
+  mod.update=!!data.NeedsUpdate;
+  mod.paused=data.Mode==='paused';
+  mod.compatibility=String(data.CompatibilityState||'');
+  mod.reason=String(data.CompatibilityReason||'');
+ }
+ return mod.installed;
+}
+function renderCatalogMod(mod){
+ var id=mod.id,btn=document.getElementById(id+'Switch'),row=document.getElementById(id+'Row');
+ var update=document.getElementById(id+'Update'),state=document.getElementById(id+'State');
+ if(!btn||!row||!state)return;
+ var locked=!secretModsEnabled||!mod.can;
+ btn.className=mod.installed?'secret-switch on':'secret-switch';
+ btn.setAttribute('aria-checked',mod.installed?'true':'false');
+ btn.disabled=locked||operationBusy||secretModBusy||!!gameRunning;
+ if(update){update.style.display=mod.update?'block':'none';update.disabled=btn.disabled;}
+ row.className='secret-mod-row secret-mod-card'+(mod.installed?' enabled':'')+(locked?' locked':'');
+ var label=mod.update?patchUpdateLabel(mod.compatibility):compatibilityStateLabel(mod.installed,mod.compatibility);
+ if(!mod.can&&!mod.compatibility)label='CHECK FAILED';
+ if(mod===wingMod){
+  var mode=document.getElementById('wingFlightMode');
+  if(mode){
+   mode.style.display=mod.installed&&!mod.update?'block':'none';
+   mode.disabled=btn.disabled||!mod.installed||mod.update;
+   mode.innerText=mod.paused?'RESUME':'PAUSE';
+   mode.title=mod.paused?'Resume lift and drag':'Pause lift and drag. Keep all wing parts installed.';
+   mode.setAttribute('aria-label',mode.title);
+  }
+  if(mod.installed&&!mod.update)label=mod.paused?'INSTALLED - FLIGHT PAUSED':'INSTALLED - FLIGHT ACTIVE';
+ }
+ state.innerText=secretModBusy&&secretModBusyTarget===id?'APPLYING...':(gameRunning?'GAME RUNNING - CLOSE IT FIRST':label);
+ renderCompatibilityReason(id+'Reason',mod.installed,mod.can,mod.reason,!mod.can||mod.update||reapplyRequired(mod.compatibility));
+}
+function syncCatalogMod(mod,installed){
+ mod.installed=installed;
+ mod.update=false;
+ if(!installed)mod.paused=false;
+ mod.can=true;mod.reason='';mod.compatibility='';
+}
+function canPatchCatalogMod(mod){
+ if(operationBusy||!secretModsEnabled||secretModBusy||!mod.can)return false;
+ if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing '+mod.name+'.','bad');return false;}
+ return true;
+}
+function toggleAerodynamicWingsMod(){
+ if(!canPatchCatalogMod(wingMod))return;
+ if(wingMod.installed&&!wingMod.update){openAerodynamicWingsDangerConfirm('wingsOnly');return;}
+ setAerodynamicWingsMod(true);
+}
+function updateAerodynamicWingsMod(){if(wingMod.update)setAerodynamicWingsMod(true);}
+function toggleWingFlight(){
+ if(!wingMod.installed||wingMod.update)return;
+ setAerodynamicWingsMod(true,wingMod.paused?'active':'paused');
+}
+function setAerodynamicWingsMod(enabled,mode){
+ if(!canPatchCatalogMod(wingMod))return false;
+ var working=mode?(mode==='paused'?'PAUSING FLIGHT...':'RESUMING FLIGHT...'):(enabled?'INSTALLING WING PARTS...':'REMOVING WING PARTS...');
+ return runSingleGameModPatch(wingMod.key,enabled,mode||'',wingMod.id,working,'Could not change Aerodynamic Wings.',function(data){
+  wingMod.paused=data.Mode==='paused';
+  showSecretModFeedback(!wingMod.installed?'AERODYNAMIC WINGS REMOVED':(wingMod.paused?'FLIGHT PAUSED - Wing parts and Craftbot recipes remain installed.':'FLIGHT ACTIVE - Find all 12 wings after Thruster Level 1 in the Craftbot.'),'good');
+ });
+}
+function toggleBetterCraftingMod(){setBetterCraftingMod(craftingMod.update||!craftingMod.installed);}
+function updateBetterCraftingMod(){if(craftingMod.update)setBetterCraftingMod(true);}
+function setBetterCraftingMod(enabled){
+ if(!canPatchCatalogMod(craftingMod))return false;
+ return runSingleGameModPatch(craftingMod.key,enabled,'',craftingMod.id,enabled?'UPDATING CRAFTBOT RECIPES...':'RESTORING CRAFTBOT RECIPES...','Could not change Better Crafting.',function(){
+  showSecretModFeedback(craftingMod.installed?'BETTER CRAFTING - 61 decoration updates and 4 Totebot recycling recipes.':'BETTER CRAFTING REMOVED - Original recipes restored.','good');
+ });
+}
 function toggleTreeSaplingsMod(){
  if(operationBusy||!secretModsEnabled||secretModBusy)return;
  if(secretTreeSaplingsNeedsUpdate){setTreeSaplingsMod(true);return;}
@@ -3339,13 +3470,14 @@ function runSingleGameModPatch(action,enabled,mode,target,working,errorMessage,o
    applyGameLock(gameRunning);renderSecretModsState();if(completed)completed(false,data);return;
   }
   if(data.BackupPath)lastGameBackupPath=data.BackupPath;
-  applyGameplayModLocalState(action,!!data.Installed);
+ if(action!==wingMod.key||!mode)applyGameplayModLocalState(action,!!data.Installed);
   onSuccess(data);
   applyGameLock(gameRunning);renderSecretModsState();
   if(completed)completed(true,data);
  },errorMessage);
 }
 function applyGameplayModLocalState(key,installed){
+ var wingsChanged=key===wingMod.key&&wingMod.installed!==installed;
  if(key==='resource-locator'){secretResourceLocatorInstalled=installed;secretResourceLocatorNeedsUpdate=false;}
  else if(key==='revival-buffs'){secretRevivalBuffInstalled=installed;secretRevivalBuffNeedsUpdate=false;}
  else if(key==='full-speed-carrying'){secretFullSpeedCarryingInstalled=installed;secretFullSpeedCarryingNeedsUpdate=false;}
@@ -3356,10 +3488,16 @@ function applyGameplayModLocalState(key,installed){
  else if(key==='wireless-vacuum-pipe'){secretWirelessVacuumPipeInstalled=installed;secretWirelessVacuumPipeNeedsUpdate=false;}
  else if(key==='network-storage-chest'){secretNetworkStorageChestInstalled=installed;secretNetworkStorageChestNeedsUpdate=false;}
  else if(key==='tree-saplings'){secretTreeSaplingsInstalled=installed;secretTreeSaplingsNeedsUpdate=false;}
+ else if(key===wingMod.key)syncCatalogMod(wingMod,installed);
+ else if(key===craftingMod.key)syncCatalogMod(craftingMod,installed);
  else if(key==='chemical-fertilizer'){secretChemicalFertilizerInstalled=installed;secretChemicalFertilizerNeedsUpdate=false;if(!installed){secretDualFluidCannonInstalled=false;secretDualFluidCannonNeedsUpdate=false;resetGameplayCompatibility('dual-fluid-cannon');}}
  else if(key==='dual-fluid-cannon'){secretDualFluidCannonInstalled=installed;secretDualFluidCannonNeedsUpdate=false;if(installed){secretChemicalFertilizerInstalled=true;secretChemicalFertilizerNeedsUpdate=false;resetGameplayCompatibility('chemical-fertilizer');}}
  else if(key==='developer-commands'){secretDeveloperCommandsInstalled=installed;secretDeveloperCommandsNeedsUpdate=false;}
  else if(key==='stack-size-modifier'){secretStackSizeModifierInstalled=installed;secretStackSizeModifierNeedsUpdate=false;}
+ if(secretStackSizeModifierInstalled&&wingsChanged){
+  secretStackSizeModifierNeedsUpdate=true;
+  secretStackSizeModifierReason='The registered item catalog changed. Update Stack Size Modifier to refresh the wing entries.';
+ }
  if(secretStackSizeModifierInstalled&&installed&&(key==='better-plasma-drills'||key==='raid-detector'||key==='tree-saplings'||key==='wireless-vacuum-pipe'||key==='network-storage-chest'))secretStackSizeModifierNeedsUpdate=true;
  resetGameplayCompatibility(key);
 }
@@ -3397,9 +3535,10 @@ function setNetworkStorageChestMod(enabled){
 }
 function setTreeSaplingsMod(enabled){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before changing Tree Saplings.','bad');return false;}
- return runSingleGameModPatch('tree-saplings',enabled,'','treeSaplings',enabled?'PLANTING TREE SAPLINGS PATCH...':'REMOVING TREE SAPLINGS REGISTRATIONS...','Tree Saplings could not be changed.',function(data){
+ var wasSaplingsUpdate=enabled&&secretTreeSaplingsInstalled&&secretTreeSaplingsNeedsUpdate;
+ return runSingleGameModPatch('tree-saplings',enabled,'','treeSaplings',enabled?(wasSaplingsUpdate?'UPDATING TREE SAPLINGS...':'PLANTING TREE SAPLINGS PATCH...'):'REMOVING TREE SAPLINGS REGISTRATIONS...','Tree Saplings could not be changed.',function(data){
   secretTreeSaplingsInstalled=!!data.Installed;
-  showSecretModFeedback(secretTreeSaplingsInstalled?'TREE SAPLINGS INSTALLED - Four species, handheld carriers, planting and Hideout trades are ready.':'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
+  showSecretModFeedback(secretTreeSaplingsInstalled?(wasSaplingsUpdate?'TREE SAPLINGS UPDATED - Deliver packed tomato crates to the Hideout to buy saplings.':'TREE SAPLINGS INSTALLED - Four species, planting and tomato crate trades are ready.'):'TREE SAPLINGS REMOVED - sapling registrations and owned files were restored; grown native trees remain safe.','good');
  });
 }
 function setWirelessVacuumPipeMod(enabled){
@@ -3407,7 +3546,7 @@ function setWirelessVacuumPipeMod(enabled){
  var wasWirelessUpdate=enabled&&secretWirelessVacuumPipeInstalled&&secretWirelessVacuumPipeNeedsUpdate;
  return runSingleGameModPatch('wireless-vacuum-pipe',enabled,'','wirelessPipe',wasWirelessUpdate?'UPDATING WIRELESS VACUUM PIPE...':(enabled?'LINKING WIRELESS VACUUM PIPE NETWORKS...':'REMOVING WIRELESS VACUUM PIPE REGISTRATIONS...'),'Wireless Vacuum Pipe could not be changed.',function(data){
   secretWirelessVacuumPipeInstalled=!!data.Installed;
-  showSecretModFeedback(secretWirelessVacuumPipeInstalled?(wasWirelessUpdate?'WIRELESS VACUUM PIPE UPDATED - The original pipe and wireless routing are ready.':'WIRELESS VACUUM PIPE INSTALLED - Link and Send/Receive channels are ready across worlds.'):'WIRELESS VACUUM PIPE REMOVED - its runtime, recipe, registrations, languages, and icon entry were restored.','good');
+  showSecretModFeedback(secretWirelessVacuumPipeInstalled?(wasWirelessUpdate?'WIRELESS VACUUM PIPE UPDATED - Open a Link in game to change Auto Send. Existing links default to on.':'WIRELESS VACUUM PIPE INSTALLED - Link and Send/Receive channels are ready across worlds.'):'WIRELESS VACUUM PIPE REMOVED - its runtime, recipe, registrations, languages, and icon entry were restored.','good');
  });
 }
 function updateWirelessVacuumPipeMod(){
@@ -3876,6 +4015,22 @@ function confirmDependencyChange(){
  closeDependencyConfirm();
  if(action==='installBoth')setDualFluidCannonMod(true);
  else if(action==='removeBoth')openCannonDangerConfirm('removeBoth');
+}
+function openAerodynamicWingsDangerConfirm(action){
+ if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before removing Aerodynamic Wings.','bad');return;}
+ secretAerodynamicWingsDangerAction=action;
+ var ack=document.getElementById('aerodynamicWingsDangerAck');ack.checked=false;
+ document.getElementById('aerodynamicWingsDangerConfirmButton').disabled=true;
+ document.getElementById('aerodynamicWingsDangerModal').className='hotfix-modal cannon-danger-modal show';
+}
+function updateAerodynamicWingsDangerConfirm(){document.getElementById('aerodynamicWingsDangerConfirmButton').disabled=!document.getElementById('aerodynamicWingsDangerAck').checked;}
+function closeAerodynamicWingsDangerConfirm(){document.getElementById('aerodynamicWingsDangerModal').className='hotfix-modal cannon-danger-modal';document.getElementById('aerodynamicWingsDangerAck').checked=false;secretAerodynamicWingsDangerAction='';}
+function aerodynamicWingsDangerBackdropClick(e){e=e||window.event;if((e.target||e.srcElement)===document.getElementById('aerodynamicWingsDangerModal'))closeAerodynamicWingsDangerConfirm();}
+function confirmAerodynamicWingsDangerChange(){
+ if(!document.getElementById('aerodynamicWingsDangerAck').checked)return;
+ var action=secretAerodynamicWingsDangerAction;closeAerodynamicWingsDangerConfirm();
+ if(action==='masterOff')continueSecretModRemoval();
+ else setAerodynamicWingsMod(false);
 }
 function openTreeSaplingsDangerConfirm(action){
  if(gameRunning){showSecretModFeedback('Close Scrap Mechanic completely before removing Tree Saplings.','bad');return;}
@@ -4540,6 +4695,7 @@ function boot(){
   if(key===27&&document.getElementById('itemClearModal').className.indexOf('show')>=0){closeItemClearConfirm();return false;}
   if(key===27&&document.getElementById('helpModal').className.indexOf('show')>=0){closeHelp();return false;}
   if(key===27&&document.getElementById('onboardModal').className.indexOf('show')>=0){declineTutorial();return false;}
+    if(key===27&&document.getElementById('aerodynamicWingsDangerModal').className.indexOf('show')>=0){closeAerodynamicWingsDangerConfirm();return false;}
     if(key===27&&document.getElementById('treeSaplingsDangerModal').className.indexOf('show')>=0){closeTreeSaplingsDangerConfirm();return false;}
     if(key===27&&document.getElementById('networkStorageChestDangerModal').className.indexOf('show')>=0){closeNetworkStorageChestDangerConfirm();return false;}
     if(key===27&&document.getElementById('wirelessVacuumPipeDangerModal').className.indexOf('show')>=0){closeWirelessVacuumPipeDangerConfirm();return false;}

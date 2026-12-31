@@ -1,0 +1,111 @@
+[
+  {
+    "File": "craftbot_pipes.json",
+    "CleanHash": "C1CCDB15730D9331E88CE14B66FE9C6CBBBB3D1FD150D3993A40A645B5CB55E1",
+    "Rules": [
+      {"Title": "Pipe Short", "Id": "bbc5cc77-443d-4aa7-a175-ebdeb09c2df3", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Pipe Long", "Id": "07232236-22eb-4912-8774-ab185f368bb9", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 3], "After": [2, 3]},
+      {"Title": "Pipe Corner", "Id": "4f1c0036-389b-432e-81de-8261cb9f9d57", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Pipe Join", "Id": "9f37d9e9-be8d-49c8-a7ac-e59c67786083", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Valve", "Id": "04782466-eca1-4ed9-8502-036ea269aed9", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Large Pipe Short", "Id": "862f6857-3050-4a84-8191-6a7cbb50bd1a", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 8], "After": [1, 6]},
+      {"Title": "Large Pipe Long", "Id": "53e8478f-517f-4ea0-be9c-f4a357400cc1", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 17], "After": [1, 12]},
+      {"Title": "Large Pipe Corner", "Id": "17153a0e-8461-442f-b172-3a899c1ae99f", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 8], "After": [1, 6]},
+      {"Title": "Large Pipe Join", "Id": "08918d4d-29e6-427d-ad8c-1eafcc4af1f9", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 8], "After": [1, 6]}
+    ]
+  },
+  {
+    "File": "craftbot_small_pipes.json",
+    "CleanHash": "DB3BC005E20EBDDB8AECC4CCFFEFBFC3CFDA2A4D5EAAA057647E06F4B317E4D7",
+    "Rules": [
+      {"Title": "Small Pipe Short", "Id": "0dba257b-b907-4919-baaf-2fefe19f4e24", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Long", "Id": "927d80d8-84ee-44f0-9d8b-cb7a688e0b6c", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 4], "After": [1, 2]},
+      {"Title": "Small Pipe Bend", "Id": "8024db09-9147-4fe3-a747-00bc30ab724b", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Tee", "Id": "e1273b8a-945b-4080-81eb-cbf79961cccb", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Corner", "Id": "203fdf06-b311-49fd-933d-a1c6b671a017", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Four Way", "Id": "387095d6-5aba-45e3-abd0-098710c268f8", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Four Way Tee", "Id": "5a106512-9284-40de-be68-2c186e903097", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Five Way", "Id": "c6ebae46-8e69-4ddd-a3c0-895d887027bd", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Small Pipe Six Way", "Id": "9c6d8dba-1783-4c42-8a02-6af1c5d63ec6", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]}
+    ]
+  },
+  {
+    "File": "craftbot_generatorpipes.json",
+    "CleanHash": "DC9BAED1979389E66CCC7ADEA171B507C0FBA7778F7DA3C3BB361D799B24DC2E",
+    "Rules": [
+      {"Title": "Generator Pipe Short", "Id": "872ae33f-cf02-4959-91d0-ead1dacfd34b", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Generator Pipe Long", "Id": "838c8d9a-8fc0-4b15-898b-b82bbf8bf2e0", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 3], "After": [2, 3]},
+      {"Title": "Generator Pipe Corner", "Id": "85623170-074a-4663-8944-97d131aff495", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Generator Pipe Tee", "Id": "1b47f36c-7c6e-451c-87b2-34fdf33d6989", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Generator Pipe Four Way", "Id": "c85957a1-c393-4352-ba79-5004bb4f07a2", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]}
+    ]
+  },
+  {
+    "File": "craftbot_decor.json",
+    "CleanHash": "F286C604113CD9168C3ABB7ACD0A381C69C0D23336DF76DEF20E665084144F47",
+    "Rules": [
+      {"Title": "Toilet Paper", "Id": "e2a0770b-9bb9-4b3b-b9f2-994b534b79f3", "Inputs": ["1fc74a28-addb-451a-878d-c3c605d63811"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Mug", "Id": "a6ec1dcc-07e9-418a-819e-904e28a32f63", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Traffic Cone", "Id": "1f334b62-8955-4406-8848-91e03228c330", "Inputs": ["df953d9c-234f-4ac2-af5e-f0490b223e71", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 10, 2], "After": [1, 5, 2]},
+      {"Title": "Screw", "Id": "c5e56da5-bc3f-4519-91c2-b307d36e15aa", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Nut", "Id": "edd445cc-c298-4ce3-9a58-745c1bee1bc7", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Pillow", "Id": "ff2207c1-e40b-416f-8bdd-66a9efd6d1a9", "Inputs": ["3440440b-d362-4473-aa03-b7c41e1fe7ad"], "Before": [1, 4], "After": [1, 3]},
+      {"Title": "Metallic Tube Straight", "Id": "eabc9e68-6172-4719-ace5-5d64333233c0", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 2], "After": [1, 1]},
+      {"Title": "Metallic Tube Bend", "Id": "eb608c5d-c418-49db-a2c5-1c8186b3d314", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 4], "After": [1, 2]},
+      {"Title": "Rounded Frame Corner", "Id": "64fdc73f-259a-49df-94ac-24db25a4dc42", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Concave Wedge", "Id": "6f38a734-571f-4c3d-97b9-c0aa480973af", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 1], "After": [2, 1]},
+      {"Title": "Metallic Tube", "Id": "ea64acf0-c0a8-44c4-a946-f358d232e965", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 2, 5], "After": [1, 1, 2]},
+      {"Title": "Traffic Sign", "Id": "c7772f74-f120-4008-8121-977e52a1d7c0", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 25, 5], "After": [1, 15, 4]},
+      {"Title": "Road Sign Base", "Id": "7bc20d55-6b49-450c-830c-16282ce7fb2d", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 10, 5], "After": [1, 6, 2]},
+      {"Title": "Large Taperoll", "Id": "20b3577f-a2f1-44f3-a22c-83f792732771", "Inputs": ["628b2d61-5ceb-43e9-8334-a4135566df7a"], "Before": [1, 7], "After": [1, 4]}
+    ]
+  },
+  {
+    "File": "craftbot_manmade.json",
+    "CleanHash": "9904E6D6C3F1A35929250AD5674D53FBD7458BC7F40DF6A306C18163C5640095",
+    "Rules": [
+      {"Title": "Hard Work Sign", "Id": "20bd2885-d184-44ae-b72b-f90b786f8664", "Inputs": ["1fc74a28-addb-451a-878d-c3c605d63811", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 20, 10], "After": [1, 16, 6]},
+      {"Title": "Sale Sign", "Id": "2289e96f-f9c6-440c-b7c9-ce9474da8264", "Inputs": ["1fc74a28-addb-451a-878d-c3c605d63811", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 15, 3], "After": [1, 6, 2]}
+    ]
+  },
+  {
+    "File": "craftbot_industrial.json",
+    "CleanHash": "6DB91D1EFB3464D4B817F99E4053D4481E67A9542D939612DF1E8AD9A38ABB5A",
+    "Rules": [
+      {"Title": "Table Support", "Id": "6a720005-ba27-4cfc-8fb3-b1af8b9c8bd3", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 2], "After": [1, 1]},
+      {"Title": "Generator Pipe Holder", "Id": "ad9f6357-b0b4-4dab-b84e-fb20df54d1ac", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 2], "After": [1, 1]}
+    ]
+  },
+  {
+    "File": "craftbot_other.json",
+    "CleanHash": "4F7A9BC529CB3D2C13C383FC25E322007F1EDAA3F5C4E0A8E0CB47AEA4FD85AE",
+    "Rules": [
+      {"Title": "Unfolded Banana Box", "Id": "8a4a55b0-0228-4839-933b-0716cedb3f96", "Inputs": ["f0cba95b-2dc4-4492-8fd9-36546a4cb5aa"], "Before": [1, 10], "After": [1, 5]},
+      {"Title": "Unfolded Grow Box", "Id": "71665314-db59-4c43-bfe2-2746baa8ffe9", "Inputs": ["f0cba95b-2dc4-4492-8fd9-36546a4cb5aa"], "Before": [1, 26], "After": [1, 12]},
+      {"Title": "Unfolded Onion Box", "Id": "f8da6b41-03d7-4bc1-ba94-011a351b1569", "Inputs": ["f0cba95b-2dc4-4492-8fd9-36546a4cb5aa"], "Before": [1, 12], "After": [1, 7]},
+      {"Title": "Produce Billboard", "Id": "f5670a5a-7782-4683-bed0-a6eda785a5e2", "Inputs": ["df953d9c-234f-4ac2-af5e-f0490b223e71", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 30, 10], "After": [1, 20, 6]},
+      {"Title": "Berry Billboard", "Id": "080ef1dd-07a7-4d31-86b8-ac907e1468bf", "Inputs": ["df953d9c-234f-4ac2-af5e-f0490b223e71", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 30, 10], "After": [1, 20, 6]},
+      {"Title": "Sickle-Down Billboard", "Id": "4d54298c-93a0-4b6d-8719-7380430a27bb", "Inputs": ["df953d9c-234f-4ac2-af5e-f0490b223e71", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 30, 10], "After": [1, 20, 6]},
+      {"Title": "Metal Storage Handle", "Id": "fba945c7-a50f-4515-af38-57d768706078", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 2], "After": [1, 1]},
+      {"Title": "Cup Holder", "Id": "239c9c71-e5c7-4ccb-ad40-7bdbb32f3cc9", "Inputs": ["f0cba95b-2dc4-4492-8fd9-36546a4cb5aa"], "Before": [1, 6], "After": [1, 3]},
+      {"Title": "Tubes Short", "Id": "647296c4-41ef-4173-8a54-d2a1ae1e89c3", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 3], "After": [1, 2]},
+      {"Title": "Tubes Corner", "Id": "903b0823-4ce1-48e6-9702-aeaa7598c347", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 3], "After": [1, 2]},
+      {"Title": "Tubes Join", "Id": "885ab381-007d-4a60-99e3-c58dec54c880", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 3], "After": [1, 2]},
+      {"Title": "Tubes Long", "Id": "2ba72fca-443a-49e4-8eb2-073c4226866e", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 6], "After": [1, 4]},
+      {"Title": "Large Pipe Mount", "Id": "6661da68-74af-4425-ad63-d5b4631ee266", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 7], "After": [1, 4]},
+      {"Title": "Large Pipe Extension", "Id": "3292878f-4d1e-49e3-a80f-16b710dad42e", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 8], "After": [1, 6]},
+      {"Title": "Large Pipe Cap", "Id": "49938942-fbb6-444d-bba6-1fb339ee5cf3", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e"], "Before": [1, 7], "After": [1, 3]},
+      {"Title": "License Plate", "Id": "a7fb4293-f623-4a0f-9465-8bc640f0038b", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e", "c7322cd1-3158-41d9-b15a-eff2f2f8d9f7"], "Before": [1, 4, 4], "After": [1, 2, 2]},
+      {"Title": "Warehouse Brick Lamp", "Id": "2c90e412-9476-40d9-a440-228c888186bd", "Inputs": ["8aedf6c2-94e1-4506-89d4-a0227c552f1e", "5f41af56-df4c-4837-9b3c-10781335757f"], "Before": [1, 5, 1], "After": [1, 2, 1]}
+    ]
+  },
+  {
+    "File": "craftbot_plants.json",
+    "CleanHash": "2F46A693F2043DCD73C8138006B9AAADA0C2E64C753BD9D621E08DF46C27421E",
+    "Rules": [
+      {"Title": "Small Potted Plant", "Id": "89f6c762-c0ed-44ad-b3f1-a60dbdd889c5", "Inputs": ["c9396a42-67c3-4fa3-b682-31428ff9eced", "9a3e478c-2224-44fa-887c-239965bd05ad", "30a2288b-e88e-4a92-a916-1edbfc2b2dac"], "Before": [1, 1, 1, 5], "After": [1, 1, 1, 3]},
+      {"Title": "Herbs Pot", "Id": "22bdc94b-e85b-4a2a-be2b-f1d782cfab53", "Inputs": ["c9396a42-67c3-4fa3-b682-31428ff9eced", "9a3e478c-2224-44fa-887c-239965bd05ad", "30a2288b-e88e-4a92-a916-1edbfc2b2dac"], "Before": [1, 1, 2, 10], "After": [1, 1, 2, 6]},
+      {"Title": "Potted Seed Plant", "Id": "c4609540-bc32-4c3f-83b8-3b6926878012", "Inputs": ["c9396a42-67c3-4fa3-b682-31428ff9eced", "9a3e478c-2224-44fa-887c-239965bd05ad", "30a2288b-e88e-4a92-a916-1edbfc2b2dac"], "Before": [1, 1, 1, 5], "After": [1, 1, 1, 3]}
+    ]
+  }
+]

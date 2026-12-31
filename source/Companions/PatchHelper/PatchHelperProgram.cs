@@ -151,6 +151,10 @@ namespace RaidRescue
                         request.Enabled);
                 case PatchHelperProtocol.TreeSaplings:
                     return TreeSaplingsPatchService.SetEnabled(request.Enabled);
+                case PatchHelperProtocol.AerodynamicWings:
+                    return AerodynamicWingsPatchService.SetEnabled(request.Enabled, request.Mode);
+                case PatchHelperProtocol.BetterCrafting:
+                    return BetterCraftingPatchService.SetEnabled(request.Enabled);
                 case PatchHelperProtocol.ChemicalFertilizer:
                     return DualFluidCannonPatchCoordinator.SetChemicalEnabled(
                         request.Enabled);
@@ -197,6 +201,10 @@ namespace RaidRescue
                     return NetworkStorageChestPatchService.GetStatus();
                 case PatchHelperProtocol.TreeSaplings:
                     return TreeSaplingsPatchService.GetStatus();
+                case PatchHelperProtocol.AerodynamicWings:
+                    return AerodynamicWingsPatchService.GetStatus();
+                case PatchHelperProtocol.BetterCrafting:
+                    return BetterCraftingPatchService.GetStatus();
                 case PatchHelperProtocol.ChemicalFertilizer:
                     return ChemicalFertilizerPatchService.GetStatus();
                 case PatchHelperProtocol.DualFluidCannon:

@@ -242,6 +242,7 @@ namespace RaidRescue
                 case "WirelessVacuumPipe": return "Wireless";
                 case "RaidDetector": return "Radar";
                 case "TreeSaplings": return "Grove";
+                case "AerodynamicWings": return "Aero";
                 default: return null;
             }
         }
@@ -251,6 +252,16 @@ namespace RaidRescue
             yield return family + "_dif.tga";
             yield return family + "_asg.tga";
             yield return family + "_nor.tga";
+            if (family == "Aero")
+            {
+                foreach (string name in AerodynamicWingsPatchService.Models())
+                {
+                    yield return name + ".fbx";
+                    yield return name + "_lod.fbx";
+                    yield return name + ".rend";
+                }
+                yield break;
+            }
             if (family == "Radar")
             {
                 yield return "Sweep_dif.tga";

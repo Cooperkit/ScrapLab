@@ -165,6 +165,11 @@ namespace RaidRescue
                 { "c9413781-5a0e-4025-a2cb-bc2090803e50", 20 }
             };
 
+        static StackSizeModifierPatchService()
+        {
+            AerodynamicWingsPatchService.AddStackBases(KnownCustomBases);
+        }
+
         public static GamePatchResult GetStatus()
         {
             GamePatchResult result = NewResult();

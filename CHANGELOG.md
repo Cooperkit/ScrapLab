@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.16.1 - 2026-12-31
+
+- Added [Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md). Craft 12 paintable
+  Standard, High-Lift and Symmetric wings in the full Craftbot. All stay one
+  block wide and extend 1, 2, 4 or 6 blocks along the arrow. Pause flight
+  in Patch Bay to keep saved wings in place. If you tested the wide wings,
+  [clear and disable the 2.16.0 pack first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
+- Added [Better Crafting](docs/BETTER-CRAFTING-RECIPES.md). 37 decorative
+  recipes cost less and 24 yield more. Existing ingredients, unlocks and
+  crafting times stay the same. Four new recipes each turn one Totebot Head
+  into five Scrap Metal Blocks. The Craftbot remembers the chosen head
+  through collection and repeat crafting.
+- Enable either mod separately in Patch Bay or install both with **All Mods**.
+  The app update keeps your mod selections. Added checks for missing wing
+  graphics, edited recipes, partial Steam restores and shared mod files.
+- Added **Auto Send** to each Wireless Vacuum Pipe in **Link** mode. Turn it
+  off on the pump side to keep automatic output local. Incoming items,
+  on-demand pulls and manual deposits still work. It defaults to on.
+- Fixed missing ingredient icons and payment for Tree Saplings at the
+  Hideout. Five saplings cost one packed tomato crate for Small, two for
+  Medium or Pine, and three for Large. Choose **Update** on the Tree Saplings
+  and Wireless Vacuum Pipe cards with the game closed.
+- The installer now retries a temporary Windows file lock when applying or
+  removing Resource Locator Dots on a recognized game build.
+
 ## 2.15.1 - 2026-12-28
 
 - Fixed **Developer Commands → Every Player** enabling Survival developer

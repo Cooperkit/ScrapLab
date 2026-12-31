@@ -154,16 +154,21 @@
             <Property key="FontName" value="SM_ButtonSmall" />
             <Property key="TextAlign" value="Center" />
         </Widget>
-        <Widget type="TextBox" skin="TextBox" name="LinkScopeHint" position_real="0.07 0.646 0.86 0.078">
-            <Property key="Caption" value="LINK MODE JOINS EVERY MATCHING PIPE NETWORK" />
-            <Property key="FontName" value="SM_TextLabel" />
-            <Property key="TextColour" value="1 0.803922 0.247059" />
-            <Property key="TextAlign" value="Center" />
+        <Widget type="TextBox" skin="TextBox" name="LinkScopeHint" position_real="0.07 0.626 0.86 0.036">
+            <Property key="Caption" value="OUTPUT FROM THIS SIDE" />
+            <Property key="FontName" value="SM_LabelSmall" />
+            <Property key="TextColour" value="0.55 0.55 0.55" />
+            <Property key="TextAlign" value="Left VCenter" />
             <Property key="NeedMouse" value="false" />
+        </Widget>
+        <Widget type="Button" skin="SettingsButton" name="AutoSendButton" position_real="0.07 0.667 0.86 0.068">
+            <Property key="Caption" value="AUTO SEND ON" />
+            <Property key="FontName" value="SM_ButtonSmall" />
+            <Property key="TextAlign" value="Center" />
         </Widget>
 
         <Widget type="TextBox" skin="TextBox" name="Explanation" position_real="0.07 0.758 0.86 0.090">
-            <Property key="Caption" value="Joins every enabled Link endpoint painted this color." />
+            <Property key="Caption" value="Pumps and machines use local storage first." />
             <Property key="FontName" value="SM_LabelSmall" />
             <Property key="TextAlign" value="HCenter Top" />
             <Property key="NeedMouse" value="false" />

@@ -11,6 +11,12 @@ namespace RaidRescue
     {
         internal static string RemoveSharedContribution(string relative, string text, string language)
         {
+            if (relative == IconXmlRelative)
+            {
+                int x, y;
+                return ScrapLabIconAtlasCoordinator.TryGetEntry(text, PartUuid, out x, out y)
+                    ? UnpatchIconXml(text, x, y) : text;
+            }
             if (relative == ShapesIndexRelative && text.Contains(ShapeSetPath)) return UnpatchShapesIndex(text);
             if (relative == ItemsRelative && text.Contains(PartUuid)) return UnpatchItems(text);
             if (relative == TradesRelative && text.Contains(PartUuid)) return UnpatchTrades(text);
@@ -440,7 +446,7 @@ namespace RaidRescue
                     "IconMapSurvival.png was not found.", state.AtlasPath);
             state.AtlasBytes = File.ReadAllBytes(state.AtlasPath);
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
-            state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadCatalog();
+            state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
                 iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
             state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
@@ -815,10 +821,10 @@ namespace RaidRescue
             }
             if (preserveModReceipt)
                 AtomicCustomPartPatchSupport.Upgrade(ModKey, "Raid Detector", DefinitionVersion,
-                    atomicPlans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadCatalog());
+                    atomicPlans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath));
             else
                 AtomicCustomPartPatchSupport.Apply(ModKey, "Raid Detector", DefinitionVersion,
-                    atomicPlans, result, gamePath, backupRoot, build, enabled, ScrapLabIconAtlasCoordinator.LoadCatalog());
+                    atomicPlans, result, gamePath, backupRoot, build, enabled, ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath));
         }
 
         private static bool IsAtlasPlan(FilePlan plan)

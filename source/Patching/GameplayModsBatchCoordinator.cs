@@ -106,7 +106,13 @@ namespace RaidRescue
                     WirelessVacuumPipePatchService.SetEnabled),
                 Operation("network-storage-chest", "Network Storage Chest",
                     NetworkStorageChestPatchService.GetStatus,
-                    NetworkStorageChestPatchService.SetEnabled)
+                    NetworkStorageChestPatchService.SetEnabled),
+                Operation("aerodynamic-wings", "Aerodynamic Wings",
+                    AerodynamicWingsPatchService.GetStatus,
+                    AerodynamicWingsPatchService.SetEnabled),
+                Operation("better-crafting", "Better Crafting",
+                    BetterCraftingPatchService.GetStatus,
+                    BetterCraftingPatchService.SetEnabled)
             };
         }
 
@@ -115,6 +121,12 @@ namespace RaidRescue
         {
             return new List<GameplayModBatchOperation>
             {
+                Operation("aerodynamic-wings", "Aerodynamic Wings",
+                    AerodynamicWingsPatchService.GetStatus,
+                    AerodynamicWingsPatchService.SetEnabled),
+                Operation("better-crafting", "Better Crafting",
+                    BetterCraftingPatchService.GetStatus,
+                    BetterCraftingPatchService.SetEnabled),
                 Operation("network-storage-chest", "Network Storage Chest",
                     NetworkStorageChestPatchService.GetStatus,
                     NetworkStorageChestPatchService.SetEnabled),

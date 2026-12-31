@@ -1289,6 +1289,30 @@ namespace RaidRescue
                 PatchHelperProtocol.TreeSaplings, enabled, ""));
         }
 
+        public string GetAerodynamicWingsModStatus()
+        {
+            return Serialize(PatchHelperClient.GetStatus(
+                PatchHelperProtocol.AerodynamicWings));
+        }
+
+        public string SetAerodynamicWingsMod(bool enabled, string mode)
+        {
+            return Serialize(PatchHelperClient.Execute(
+                PatchHelperProtocol.AerodynamicWings, enabled, mode));
+        }
+
+        public string GetBetterCraftingModStatus()
+        {
+            return Serialize(PatchHelperClient.GetStatus(
+                PatchHelperProtocol.BetterCrafting));
+        }
+
+        public string SetBetterCraftingMod(bool enabled)
+        {
+            return Serialize(PatchHelperClient.Execute(
+                PatchHelperProtocol.BetterCrafting, enabled, ""));
+        }
+
         public string GetChemicalFertilizerModStatus()
         {
             return Serialize(PatchHelperClient.GetStatus(

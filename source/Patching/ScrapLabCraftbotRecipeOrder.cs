@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Web.Script.Serialization;
 
 namespace RaidRescue
 {
-    // Keeps every Craftbot recipe owned by a ScrapLab custom part together,
+    // Keeps the two logistics recipes owned by ScrapLab together,
     // immediately after Scrap Mechanic's ordinary Vacuum Pipe recipe.  Each
     // patch service still owns and removes only its own entry; this coordinator
     // merely gives the shared JSON array one deterministic order.
@@ -116,17 +117,56 @@ namespace RaidRescue
             return text.Replace(value, "");
         }
 
-        private static int FindRecipeObjectEnd(string text, string uuid)
+        // Match the recipe output, even when other recipes consume it.
+        internal static int FindRecipeObjectEnd(string text, string uuid)
         {
-            string marker = "\"itemId\": \"" + uuid + "\"";
-            int markerCount = AdaptivePatchSupport.Count(text, marker);
-            if (markerCount != 1)
-                throw new InvalidDataException("The vanilla Vacuum Pipe recipe marker changed or appears " + markerCount + " times.");
-            int markerIndex = text.IndexOf(marker, StringComparison.Ordinal);
-            int start = markerIndex;
-            while (start >= 0 && text[start] != '{') start--;
-            if (start < 0)
-                throw new InvalidDataException("The vanilla Vacuum Pipe recipe object start is missing.");
+            int end = -1;
+            foreach (Row row in ReadRows(text))
+            {
+                if (row.itemId != uuid) continue;
+                if (end != -1) throw new InvalidDataException("Duplicate Craftbot output " + uuid);
+                end = row.End;
+            }
+            if (end < 0) throw new InvalidDataException("Missing Craftbot output " + uuid);
+            return end;
+        }
+
+        internal sealed class Ingredient
+        {
+            public string itemId { get; set; }
+            public int quantity { get; set; }
+        }
+
+        internal sealed class Row
+        {
+            public string itemId { get; set; }
+            public int quantity { get; set; }
+            public Ingredient[] ingredientList { get; set; }
+            public int Start, End;
+        }
+
+        // Keep original byte ranges so edits leave whitespace, comments,
+        // craft times, ingredient order and any unrelated recipes intact.
+        internal static Row[] ReadRows(string text)
+        {
+            int cursor = text.IndexOf('[');
+            if (cursor < 0) throw new InvalidDataException("Missing Craftbot recipe array.");
+            Row[] rows = new JavaScriptSerializer().Deserialize<Row[]>(text.Substring(cursor));
+            if (rows == null) throw new InvalidDataException("Invalid Craftbot recipe array.");
+            foreach (Row row in rows)
+            {
+                int start = text.IndexOf('{', cursor);
+                if (row == null || String.IsNullOrEmpty(row.itemId) || start < 0)
+                    throw new InvalidDataException("Incomplete Craftbot recipe.");
+                row.Start = start;
+                row.End = ObjectEnd(text, start);
+                cursor = row.End + 1;
+            }
+            return rows;
+        }
+
+        private static int ObjectEnd(string text, int start)
+        {
 
             int depth = 0;
             bool inString = false;
@@ -145,7 +185,7 @@ namespace RaidRescue
                 if (character == '{') depth++;
                 else if (character == '}' && --depth == 0) return index;
             }
-            throw new InvalidDataException("The vanilla Vacuum Pipe recipe object ending is missing.");
+            throw new InvalidDataException("The Craftbot recipe object ending is missing.");
         }
     }
 }

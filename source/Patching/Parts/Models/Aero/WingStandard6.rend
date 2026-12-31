@@ -1,0 +1,37 @@
+{
+  "lodList": [
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_WingStandard6.fbx",
+      "subMeshMap": {
+        "Housing": {
+          "material": "DifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          },
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_nor.tga"
+          ]
+        }
+      },
+      "minViewSize": 65
+    },
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_WingStandard6_lod.fbx",
+      "subMeshMap": {
+        "Housing": {
+          "material": "DifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          },
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Aero_nor.tga"
+          ]
+        }
+      }
+    }
+  ]
+}

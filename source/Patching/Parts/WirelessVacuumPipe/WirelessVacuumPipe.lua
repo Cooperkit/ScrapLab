@@ -14,17 +14,24 @@ WirelessVacuumPipe.colorNormal = sm.color.new( 0x777777ff )
 WirelessVacuumPipe.colorHighlight = sm.color.new( 0xeeeeeeff )
 
 local PART_UUID = "a34d9af0-4ba0-431d-b647-2d5435ecf138"
-local ENDPOINT_STORAGE_VERSION = 2
+local ENDPOINT_STORAGE_VERSION = 3
 local POLL_INTERVAL_TICKS = 20
 local ACTIVITY_POLL_INTERVAL_TICKS = 2
 local ACTIVITY_VISUAL_RANGE = 64
 local MODE_ORDER = { "LINK", "SEND", "RECEIVE" }
 
 local MODE_EXPLANATIONS = {
-	LINK = "Joins enabled Link endpoints on this paint channel into one pipe network.",
+	LINK = "Pumps and machines use local storage first,\nthen send overflow through this Link.",
 	SEND = "Pushes items toward matching Receivers on this paint channel.",
 	RECEIVE = "Lets local machines pull items from matching Send endpoints."
 }
+
+local function modeExplanation( mode, linkAutoSend )
+	if mode == "LINK" and linkAutoSend == false then
+		return "This Link blocks automatic output.\nPulls and manual deposits still work."
+	end
+	return MODE_EXPLANATIONS[mode]
+end
 
 local STATUS_COLORS = {
 	["LINKED"] = "65C466FF",
@@ -93,11 +100,10 @@ function WirelessVacuumPipe.server_onCreate( self )
 	if self.sv.saved.mode ~= "LINK" and self.sv.saved.mode ~= "SEND" and self.sv.saved.mode ~= "RECEIVE" then
 		self.sv.saved.mode = "LINK"
 	end
-	-- Definition 2 keeps every existing endpoint identity and mode. Older
-	-- placements adopt the new safe default instead of being recreated.
+	-- A missing preference preserves the original bidirectional Link behavior.
 	self.sv.saved.storageVersion = ENDPOINT_STORAGE_VERSION
-	if self.sv.saved.directOnly == nil then self.sv.saved.directOnly = true end
 	self.sv.saved.directOnly = self.sv.saved.directOnly ~= false
+	self.sv.saved.linkAutoSend = self.sv.saved.linkAutoSend ~= false
 	self.storage:save( self.sv.saved )
 	self:sv_registerOrRefresh( true )
 end
@@ -165,6 +171,7 @@ function WirelessVacuumPipe.sv_collectState( self )
 		cellY = math.floor( position.y / 64 ),
 		mode = self.sv.saved.mode,
 		directOnly = self.sv.saved.directOnly ~= false,
+		linkAutoSend = self.sv.saved.linkAutoSend,
 		channel = channelFromShape( self.shape ),
 		enabled = logicEnabled( self.interactable ),
 		shapeId = self.shape.id
@@ -180,6 +187,7 @@ function WirelessVacuumPipe.sv_registerOrRefresh( self, forceRegister )
 		changed = changed or self.sv.lastState.cellX ~= data.cellX or self.sv.lastState.cellY ~= data.cellY
 		changed = changed or self.sv.lastState.mode ~= data.mode or self.sv.lastState.channel ~= data.channel
 		changed = changed or self.sv.lastState.directOnly ~= data.directOnly
+		changed = changed or self.sv.lastState.linkAutoSend ~= data.linkAutoSend
 		changed = changed or self.sv.lastState.enabled ~= data.enabled
 		local positionRefreshDue = sm.game.getCurrentTick() >= ( self.sv.nextPositionRefreshTick or 0 )
 		changed = changed or ( positionRefreshDue and positionsDiffer( self.sv.lastState.position, data.position ) )
@@ -210,7 +218,7 @@ function WirelessVacuumPipe.sv_registerOrRefresh( self, forceRegister )
 			worldId = data.world.id, cellX = data.cellX, cellY = data.cellY,
 			position = sm.vec3.new( data.position.x, data.position.y, data.position.z ),
 			mode = data.mode, channel = data.channel, enabled = data.enabled,
-			directOnly = data.directOnly
+			directOnly = data.directOnly, linkAutoSend = data.linkAutoSend
 		}
 		self.sv.nextPositionRefreshTick = sm.game.getCurrentTick() + 200
 		self:sv_publishStatus( result.status or WirelessPipeManager.Sv_GetEndpointStatus( data.endpointId ) )
@@ -230,6 +238,7 @@ function WirelessVacuumPipe.sv_makeClientPayload( self, status )
 		state = status.state or "WIRELESS MANAGER UNAVAILABLE",
 		mode = status.mode or self.sv.saved.mode,
 		directOnly = status.directOnly ~= false,
+		linkAutoSend = self.sv.saved.linkAutoSend,
 		channel = status.channel or channelFromShape( self.shape ),
 		enabled = status.enabled ~= false,
 		matchingCount = status.matchingCount or 0,
@@ -239,14 +248,16 @@ function WirelessVacuumPipe.sv_makeClientPayload( self, status )
 		cellY = status.cellY,
 		handleReady = status.handleReady == true,
 		handleLimited = status.handleLimited == true,
-		explanation = MODE_EXPLANATIONS[status.mode or self.sv.saved.mode]
+		explanation = modeExplanation( status.mode or self.sv.saved.mode, self.sv.saved.linkAutoSend )
 	}
 end
 
 function WirelessVacuumPipe.sv_publishStatus( self, status )
 	local payload = self:sv_makeClientPayload( status )
 	if not payload then return end
-	local signature = payload.state .. "|" .. payload.mode .. "|" .. payload.channel .. "|" .. tostring( payload.enabled ) .. "|" .. tostring( payload.directOnly ) .. "|" .. tostring( payload.matchingCount ) .. "|" .. table.concat( payload.worlds, "," )
+	local signature = payload.state .. "|" .. payload.mode .. "|" .. payload.channel .. "|" .. tostring( payload.enabled )
+		.. "|" .. tostring( payload.directOnly ) .. "|" .. tostring( payload.linkAutoSend )
+		.. "|" .. tostring( payload.matchingCount ) .. "|" .. table.concat( payload.worlds, "," )
 	if signature ~= self.sv.lastClientSignature then
 		self.sv.lastClientSignature = signature
 		self.network:setClientData( payload )
@@ -307,6 +318,17 @@ function WirelessVacuumPipe.sv_n_setDirectOnly( self, directOnly, player )
 	self:sv_sendAuthoritativeStatus( player )
 end
 
+function WirelessVacuumPipe.sv_n_setLinkAutoSend( self, data, player )
+	if not self:sv_canConfigure( player ) then return end
+	if self.sv.saved.mode == "LINK" and type( data ) == "table" and type( data.enabled ) == "boolean"
+		and self.sv.saved.linkAutoSend ~= data.enabled then
+		self.sv.saved.linkAutoSend = data.enabled
+		self.storage:save( self.sv.saved )
+		self:sv_registerOrRefresh( false )
+	end
+	self:sv_sendAuthoritativeStatus( player )
+end
+
 function WirelessVacuumPipe.sv_onDirectionalActivity( self, role, itemUuid, containerShape, crossWorld )
 	if role ~= "SEND" and role ~= "RECEIVE" then return end
 	if not containerShape or not sm.exists( containerShape ) then return end
@@ -331,7 +353,7 @@ end
 
 function WirelessVacuumPipe.client_onCreate( self )
 	self.cl = {
-		data = { state = "WIRELESS MANAGER UNAVAILABLE", mode = "LINK", directOnly = true, channel = "DF7F01FF", matchingCount = 0, worlds = {} },
+		data = { state = "WIRELESS MANAGER UNAVAILABLE", mode = "LINK", directOnly = true, linkAutoSend = true, channel = "DF7F01FF", matchingCount = 0, worlds = {} },
 		glow = 0,
 		guiDirty = false,
 		activityTicks = 0
@@ -423,6 +445,7 @@ function WirelessVacuumPipe.client_onInteract( self, character, state )
 	self.cl.gui:setButtonCallback( "ModeSend", "cl_onModeButton" )
 	self.cl.gui:setButtonCallback( "ModeReceive", "cl_onModeButton" )
 	self.cl.gui:setButtonCallback( "ScopeButton", "cl_onScopeButton" )
+	self.cl.gui:setButtonCallback( "AutoSendButton", "cl_onAutoSendButton" )
 	self.cl.gui:setOnCloseCallback( "cl_onClose" )
 	self.cl.guiDirty = true
 	self.cl.gui:open()
@@ -440,6 +463,13 @@ function WirelessVacuumPipe.cl_onScopeButton( self )
 	self.network:sendToServer( "sv_n_setDirectOnly", data.directOnly )
 end
 
+function WirelessVacuumPipe.cl_onAutoSendButton( self )
+	local data = self.cl.data
+	if not data or data.mode ~= "LINK" then return end
+	-- Show the confirmed setting, even if another player changes mode at the same time.
+	self.network:sendToServer( "sv_n_setLinkAutoSend", { enabled = data.linkAutoSend == false } )
+end
+
 function WirelessVacuumPipe.cl_onClose( self )
 	if self.cl.gui then self.cl.gui:destroy(); self.cl.gui = nil end
 	self.cl.guiDirty = false
@@ -451,7 +481,7 @@ function WirelessVacuumPipe.cl_onModeButton( self, name )
 	if mode then
 		self.cl.data = self.cl.data or {}
 		self.cl.data.mode = mode
-		self.cl.data.explanation = MODE_EXPLANATIONS[mode]
+		self.cl.data.explanation = modeExplanation( mode, self.cl.data.linkAutoSend )
 		self.cl.guiDirty = true
 		self:cl_updateGui()
 		self.network:sendToServer( "sv_n_setMode", mode )
@@ -475,6 +505,9 @@ function WirelessVacuumPipe.cl_updateGui( self )
 	self.cl.gui:setVisible( "ScopeLabel", directional )
 	self.cl.gui:setVisible( "ScopeButton", directional )
 	self.cl.gui:setVisible( "LinkScopeHint", not directional )
+	self.cl.gui:setVisible( "AutoSendButton", not directional )
+	self.cl.gui:setButtonState( "AutoSendButton", data.linkAutoSend ~= false )
+	self.cl.gui:setText( "AutoSendButton", data.linkAutoSend ~= false and "AUTO SEND ON" or "AUTO SEND OFF" )
 	self.cl.gui:setButtonState( "ScopeButton", data.directOnly ~= false )
 	self.cl.gui:setText( "ScopeButton", data.directOnly ~= false and "DIRECT CONTAINER ONLY" or "ENTIRE PIPE NETWORK" )
 	self.cl.gui:setText( "ModeValue", data.mode or "LINK" )
@@ -483,7 +516,7 @@ function WirelessVacuumPipe.cl_updateGui( self )
 	self.cl.gui:setText( "ChannelValue", "#" .. tostring( data.channel or "DF7F01FF" ):sub( 1, 6 ) )
 	self.cl.gui:setText( "EndpointValue", tostring( data.matchingCount or 0 ) )
 	self.cl.gui:setText( "WorldValue", data.worldLabel or "UNKNOWN WORLD" )
-	self.cl.gui:setText( "Explanation", data.explanation or MODE_EXPLANATIONS[data.mode or "LINK"] )
+	self.cl.gui:setText( "Explanation", data.explanation or modeExplanation( data.mode or "LINK", data.linkAutoSend ) )
 	self.cl.gui:setText( "RemoteWorlds", formatMatchingWorlds( data.worlds ) )
 	local ok, color = pcall( function() return sm.color.new( tostring( data.channel or "DF7F01FF" ) ) end )
 	if ok then self.cl.gui:setColor( "ChannelSwatch", color ) end

@@ -27,7 +27,7 @@ namespace RaidRescue
                 receipt.SteamBuildId != build.BuildId;
             if (!eligible) return;
             foreach (string other in new[] { "FullSpeedCarrying", "BetterPlasmaDrills",
-                "RaidDetector", "TreeSaplings", "WirelessVacuumPipe", "NetworkStorageChest" })
+                "RaidDetector", "TreeSaplings", "WirelessVacuumPipe", "NetworkStorageChest", "AerodynamicWings", "BetterCrafting" })
             {
                 if (other == key) continue;
                 AdaptivePatchReceipt peer = AdaptivePatchSupport.LoadReceipt(other);
@@ -116,6 +116,8 @@ namespace RaidRescue
             string text = document.NormalizedText;
             try
             {
+                text = AerodynamicWingsPatchService.RemoveSharedContribution(relative, text, language);
+                text = BetterCraftingPatchService.RemoveSharedContribution(relative, text);
                 text = WirelessVacuumPipePatchService.RemoveSharedContribution(relative, text, language);
                 text = NetworkStorageChestPatchService.RemoveSharedContribution(relative, text, language);
                 text = TreeSaplingsPatchService.RemoveSharedContribution(relative, text, language);
@@ -156,6 +158,7 @@ namespace RaidRescue
             { @"Data\Objects\Database\ShapeSets\vehicle.shapeset", "0342C8235CB5D816024CDECA3E6EDD3031C4F22290B86E8E7BDB3CD0D67299FA" },
             { @"Survival\CraftingRecipes\craftbot\craftbot_core.json", "4D97B5B8337F83F14628BBDB07920C05372294409A3A4C6A5BF2A4437F47F445" },
             { @"Survival\CraftingRecipes\hideout.json", "727AC87263E6CD1D8639EC0C2500A7A92BF2BFC4B37473716BF7DD88A9B4697F" },
+            { BetterCraftingPatchService.Rewards, "5F21FAB19DCDBDFC597746E98FF02C97BB79BEB6808552EDA1F17450FF7A3017" },
             { @"Survival\Gui\IconMapSurvival.png", "4288CAA081C8674E8D69640C717802C3883E1AA53181C6A9ABA86BBCFE7D9146" },
             { @"Survival\Gui\IconMapSurvival.xml", "5DA34EF427C912BDF64BD1993834A78DBD86F11DFF16FD63B61F3FA9C1ECDDDB" },
             { @"Survival\Gui\Language\Brazilian\inventoryDescriptions.json", "3C6EAC82C2B49E9215196883FCB8B74AD749CBE82EFEA151D01D734A98592440" },

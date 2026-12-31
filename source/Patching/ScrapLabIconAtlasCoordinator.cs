@@ -15,7 +15,7 @@ namespace RaidRescue
         internal const int CellSize = 96;
         internal const int CurrentBuildX = 3936;
         internal const int CurrentBuildY = 3936;
-        internal const string CatalogVersion = "7";
+        internal const string CatalogVersion = "8";
 
         internal sealed class IconAsset
         {
@@ -81,6 +81,21 @@ namespace RaidRescue
         }
 
         internal static List<IconAsset> LoadCatalog()
+        {
+            return BuildCatalog(false);
+        }
+
+        // The original seven icons shared a common reserved pack. Reserve
+        // the extra wing cells only while the optional part set is present.
+        internal static List<IconAsset> LoadGameCatalog(string gamePath)
+        {
+            string xml = File.ReadAllText(Path.Combine(gamePath, "Survival", "Gui", "IconMapSurvival.xml"));
+            AerodynamicWingsPatchService.RequireCompatibleFootprint(gamePath, xml);
+            return BuildCatalog(AerodynamicWingsPatchService.HasIcons(xml) ||
+                AerodynamicWingsPatchService.HasPendingRegistration(gamePath));
+        }
+
+        internal static List<IconAsset> BuildCatalog(bool includeWings)
         {
             List<IconAsset> catalog = new List<IconAsset>
             {
@@ -150,6 +165,7 @@ namespace RaidRescue
                 }
             };
 
+            if (includeWings) AerodynamicWingsPatchService.AddIcons(catalog);
             Assembly assembly = Assembly.GetExecutingAssembly();
             HashSet<string> uuids = new HashSet<string>(
                 StringComparer.OrdinalIgnoreCase);
@@ -252,6 +268,7 @@ namespace RaidRescue
             Dictionary<string, RawImage> icons = LoadIcons(catalog);
             List<IconAsset> missing = new List<IconAsset>();
             bool changed = false;
+            bool? verifiedRestore = null;
 
             foreach (IconAsset asset in catalog)
             {
@@ -262,8 +279,23 @@ namespace RaidRescue
                     if (!TileEquals(atlas, icons[asset.Uuid], x, y))
                     {
                         if (!LegacyTileEquals(atlas, asset, x, y))
-                            throw new InvalidDataException(
-                                asset.ModKey + " has an icon registration, but its atlas pixels are missing or edited.");
+                        {
+                            // Steam may replace just the PNG. A blank cell alone is
+                            // insufficient evidence. Require an exact original atlas.
+                            if (!verifiedRestore.HasValue)
+                            {
+                                string hash = AdaptivePatchSupport.Sha256(atlasBytes);
+                                SharedAtlasReceipt receipt = LoadReceipt(
+                                    AdaptivePatchSupport.GetSharedStatePath("ScrapLab-Icon-Pack.json"));
+                                verifiedRestore = SteamUpdateRepair.IsVerifiedNative(
+                                    @"Survival\Gui\IconMapSurvival.png", hash) ||
+                                    (receipt != null && String.Equals(receipt.BaselineHash, hash,
+                                        StringComparison.OrdinalIgnoreCase));
+                            }
+                            if (!verifiedRestore.Value || !IsTransparent(atlas, x, y))
+                                throw new InvalidDataException(
+                                    asset.ModKey + " has an icon registration, but its atlas pixels are missing or edited.");
+                        }
                         WriteIcon(atlas, icons[asset.Uuid], x, y);
                         iconUpdates.Add(asset.ModKey);
                         changed = true;

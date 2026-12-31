@@ -1,8 +1,8 @@
-# Wireless Vacuum Pipe UI Redesign Test Plan
+# Wireless Vacuum Pipe controls and routing checks
 
-This test plan qualifies definition 8 of the Wireless Vacuum Pipe. The change
-is presentation-only: endpoint storage, routing, pipe traversal, and transfer
-rules must remain unchanged.
+Definition 21 adds **Auto Send** to Link mode. An existing placement must
+keep its channel, identity, mode and transfer scope. Only automatic machine
+outputs leaving that pipe should change when the player turns Auto Send off.
 
 ## Automated qualification
 
@@ -10,14 +10,25 @@ Run from the publication-kit root with Scrap Mechanic closed:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\WirelessVacuumPipeUiRegression.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\WirelessVacuumPipePhase2Regression.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\WirelessVacuumPipePatchServiceRegression.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\WirelessPipePerformanceOptimizationRegression.ps1
+node .\verification\test_patch_bay.mjs
 ```
 
-Then build the portable application and run the normal Wireless Vacuum Pipe
-release regressions. The UI regression checks XML validity, required widgets,
-native skins, centered dimensions, direct button captions, status-color
-coverage, and the definition-7-to-8 owned UI-asset upgrade path.
+For the behavior test, use a disposable game fixture under `work` with both
+Wireless Vacuum Pipe and Network Storage Chest installed. Use Python with
+Lupa's Lua 5.4 runtime. Run the first command on the 2.15.1 fixture before
+applying the update. Replace `wiretest` with the fixture name.
+
+```powershell
+python .\verification\verify_link_auto_send.py .\work\wiretest --baseline
+powershell -NoProfile -ExecutionPolicy Bypass -File .\verification\Test-PatchCycle.ps1 -Name wiretest -SelectMods WirelessVacuumPipe -Phase ExpectUpdate,Enable,Noop,Probe
+python .\verification\verify_link_auto_send.py .\work\wiretest
+```
+
+The test runs the installed Lua code with simulated game objects. It checks
+the pump snapshot, Craftbot output selection, manual chest transfers, save
+reloads, permissions, parallel links and relays. Check the actual panel and
+unloaded-cell engine behavior in game as well.
 
 ## In-game visual and interaction test
 
@@ -27,10 +38,10 @@ Test at 1280x720, 1920x1080, and the monitor's native high resolution.
    fully on screen, and leaves the hotbar visible.
 2. Switch through **Link**, **Send**, and **Receive**. Exactly one mode button
    must be selected and the gold active-mode value must match it.
-3. In Link mode, confirm the transfer-scope control is replaced by the Link
-   network message. In Send and Receive, toggle between **Direct Container
-   Only** and **Entire Pipe Network**, close the panel, reopen it, and confirm
-   the selection persists.
+3. In Link mode, confirm **Auto Send On** appears in the scope row. Turn it
+   off. In Send and Receive, toggle between **Direct Container Only** and
+   **Entire Pipe Network**. Switch back to Link and reopen the panel. Confirm
+   **Auto Send Off** persists independently of the directional scope.
 4. Paint two endpoints the same color. Confirm the swatch and hex channel
    update, the match count becomes one, and linked world names are readable.
 5. Exercise these states and verify the lamp color and text agree:
@@ -42,13 +53,24 @@ Test at 1280x720, 1920x1080, and the monitor's native high resolution.
    must collapse into a compact `+N MORE` count without clipped text.
 7. Hold a logic input off and on while the panel is open. Status must refresh
    without flicker, button-state loss, or the panel reopening.
-8. Complete one same-world and one cross-world item transfer after using every
-   control. Item counts and transfer direction must match the pre-redesign
-   behavior.
+8. Connect a pump and small local chest to one Link and a base chest to a
+   matching Link. With Auto Send on, run until overflow reaches the base.
+   Turn it off beside the pump. Verify that the local chest refills after a
+   withdrawal and the base count stops increasing when local storage fills.
+9. Pull water from the base with a Craftbot and manually deposit through a
+   Network Storage Chest. Check that a producer can still send in the reverse
+   direction. Repeat across worlds, after leaving the pump area and after
+   saving and reopening. Turn Auto Send back on and confirm overflow resumes.
+10. Add a second Link exit on a different color. Turning off one exit should
+    leave the other available. With both off, neither exit should carry
+    automatic output. Explicit Send routes keep their own rules.
+11. Place the local chest behind the pump-side Link. With Auto Send off, the
+    physical chest should still fill even when the native container list
+    omits it. Disconnecting the peer restores ordinary unpaired behavior.
 
 ## Existing-install update test
 
-1. Start with an intact v2.6.0 Wireless Vacuum Pipe installation.
+1. Start with an intact v2.15.1 Wireless Vacuum Pipe installation.
 2. Open ScrapLab and confirm the mod remains installed but offers its normal
    compact update action.
 3. Apply the update with the game closed. Confirm the part remains registered

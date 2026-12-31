@@ -1,4 +1,4 @@
--- SCRAPLAB WIRELESS VACUUM PIPE MANAGER v12
+-- SCRAPLAB WIRELESS VACUUM PIPE MANAGER v13
 -- Persistent endpoint registry, Link topology, and the Phase 4 directional
 -- scheduler host. Inventory authority remains inside native transactions.
 
@@ -10,7 +10,7 @@ WirelessPipeManager = class( nil )
 WirelessPipeManager.isSaveObject = true
 
 local MANAGER_SCHEMA_VERSION = 3
-local ENDPOINT_RECORD_VERSION = 2
+local ENDPOINT_RECORD_VERSION = 3
 local WIRELESS_PIPE_UUID = "a34d9af0-4ba0-431d-b647-2d5435ecf138"
 local MAX_ACTIVE_ENDPOINT_CELLS = 64
 local MANAGER_UPDATE_TICKS = 10
@@ -96,7 +96,7 @@ local function persistentRecordChanged( a, b )
 	if a.partUuid ~= b.partUuid or a.worldId ~= b.worldId then return true end
 	if a.cellX ~= b.cellX or a.cellY ~= b.cellY then return true end
 	if a.mode ~= b.mode or a.channel ~= b.channel or a.enabled ~= b.enabled then return true end
-	if a.directOnly ~= b.directOnly then return true end
+	if a.directOnly ~= b.directOnly or a.linkAutoSend ~= b.linkAutoSend then return true end
 	if a.shapeId ~= b.shapeId or a.worldLabel ~= b.worldLabel then return true end
 	local pa, pb = a.lastKnownPosition, b.lastKnownPosition
 	if not pa or not pb then return pa ~= pb end
@@ -147,6 +147,7 @@ function WirelessPipeManager.server_onCreate( self )
 			record.channel = normalizeChannel( record.channel )
 			record.enabled = record.enabled ~= false
 			record.directOnly = record.directOnly ~= false
+			record.linkAutoSend = record.linkAutoSend ~= false
 			record.worldLabel = record.worldLabel or worldLabel( record.world )
 			self.sv.reconcile[record.endpointId] = {
 				state = "UNCONFIRMED",
@@ -259,6 +260,7 @@ function WirelessPipeManager.sv_makeRecord( self, data )
 		channel = normalizeChannel( data.channel ),
 		enabled = data.enabled ~= false,
 		directOnly = data.directOnly ~= false,
+		linkAutoSend = data.linkAutoSend ~= false,
 		shapeId = data.shapeId,
 		worldLabel = worldLabel( data.world ),
 		lastConfirmedSaveTick = sm.game.getCurrentTick()
@@ -342,6 +344,10 @@ function WirelessPipeManager.sv_refreshEndpoint( self, data, shape, owner, gener
 			self.sv.groupsDirty = true
 			self.sv.handleUpdateRequested = true
 			self:sv_rebuildGroups()
+		elseif previous.linkAutoSend ~= updated.linkAutoSend then
+			-- Invalidate machine snapshots and cached routes immediately. Membership,
+			-- remote cell ownership and pending SEND/RECEIVE transfers haven't changed.
+			self:sv_bumpTopologyRevision()
 		end
 	end
 	return { ok = true, generation = generation, changed = changed, status = self:sv_getEndpointStatus( endpointId ) }
@@ -805,6 +811,7 @@ function WirelessPipeManager.sv_getEndpointStatus( self, endpointId )
 		state = state,
 		mode = record.mode,
 		directOnly = record.directOnly ~= false,
+		linkAutoSend = record.linkAutoSend ~= false,
 		channel = record.channel,
 		enabled = record.enabled,
 		matchingCount = #matches,
@@ -861,10 +868,17 @@ function WirelessPipeManager.sv_getEndpointIdForShape( self, shape )
 	return nil
 end
 
-function WirelessPipeManager.sv_getLinkPeerEntries( self, endpointId, purpose )
+function WirelessPipeManager.sv_getLinkPeerEntries( self, endpointId, purpose, requestedDirection )
 	endpointId = tostring( endpointId or "" )
 	local record = self.sv.saved.endpoints[endpointId]
 	if not record or record.mode ~= "LINK" or not record.enabled then return {} end
+	-- The origin of each machine-output hop controls sending. Leave the pipe
+	-- reachable for incoming items, pulls and the separate manual terminal API.
+	if requestedDirection == "output" and record.linkAutoSend == false then
+		-- A paired pipe still exposes storage on its own physical side. Do
+		-- not lease the other side just to distinguish this from an unpaired pipe.
+		return {}, self:sv_isActiveEndpoint( record )
+	end
 	local peerIds = self:sv_getMatchingIds( record )
 	self:sv_requestEndpointLeases( peerIds, DEFAULT_DEMAND_LEASE_TICKS, purpose or "GRAPH", 3 )
 	local result = {}
@@ -1124,9 +1138,9 @@ function WirelessPipeManager.Sv_GetEndpointIdForShape( shape )
 	return g_wirelessPipeManager:sv_getEndpointIdForShape( shape )
 end
 
-function WirelessPipeManager.Sv_GetLinkPeerEntries( endpointId, purpose )
+function WirelessPipeManager.Sv_GetLinkPeerEntries( endpointId, purpose, requestedDirection )
 	if not g_wirelessPipeManager then return {} end
-	return g_wirelessPipeManager:sv_getLinkPeerEntries( endpointId, purpose )
+	return g_wirelessPipeManager:sv_getLinkPeerEntries( endpointId, purpose, requestedDirection )
 end
 
 function WirelessPipeManager.Sv_GetDirectionalSourceEntries( endpointId, purpose )

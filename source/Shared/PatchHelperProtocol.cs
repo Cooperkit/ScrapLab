@@ -28,6 +28,8 @@ namespace RaidRescue
         internal const string WirelessVacuumPipe = "wireless-vacuum-pipe";
         internal const string NetworkStorageChest = "network-storage-chest";
         internal const string TreeSaplings = "tree-saplings";
+        internal const string AerodynamicWings = "aerodynamic-wings";
+        internal const string BetterCrafting = "better-crafting";
         internal const string ChemicalFertilizer = "chemical-fertilizer";
         internal const string DualFluidCannon = "dual-fluid-cannon";
         internal const string DeveloperCommands = "developer-commands";
@@ -48,6 +50,8 @@ namespace RaidRescue
                 String.Equals(action, WirelessVacuumPipe, StringComparison.Ordinal) ||
                 String.Equals(action, NetworkStorageChest, StringComparison.Ordinal) ||
                 String.Equals(action, TreeSaplings, StringComparison.Ordinal) ||
+                String.Equals(action, AerodynamicWings, StringComparison.Ordinal) ||
+                String.Equals(action, BetterCrafting, StringComparison.Ordinal) ||
                 String.Equals(action, ChemicalFertilizer, StringComparison.Ordinal) ||
                 String.Equals(action, DualFluidCannon, StringComparison.Ordinal) ||
                 String.Equals(action, DeveloperCommands, StringComparison.Ordinal) ||
@@ -65,6 +69,10 @@ namespace RaidRescue
 
         internal static bool IsValidMode(string action, string mode)
         {
+            if (String.Equals(action, AerodynamicWings, StringComparison.Ordinal))
+                return String.IsNullOrEmpty(mode) ||
+                    String.Equals(mode, "active", StringComparison.Ordinal) ||
+                    String.Equals(mode, "paused", StringComparison.Ordinal);
             if (!String.Equals(
                 action, DeveloperCommands, StringComparison.Ordinal))
                 return String.IsNullOrEmpty(mode);

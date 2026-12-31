@@ -1838,7 +1838,7 @@ namespace RaidRescue
             try
             {
                 File.WriteAllText(temporary, text, new UTF8Encoding(false));
-                File.Replace(temporary, path, null);
+                AtomicFileReplacement.ReplaceExisting(temporary, path);
             }
             finally
             {

@@ -36,6 +36,53 @@ enable the patch manually. The host chooses Host Only or Every Player.
 This grants commands without changing Survival quests or starting inventory.
 Already broken quest progress may need separate recovery.
 
+AERODYNAMIC WINGS
+Close Scrap Mechanic and back up your save. Click the ScrapLab emblem at
+the top left, arm Patch Bay and enable Aerodynamic Wings. Use matching
+parts and settings on every PC. Look after Thruster Level 1 in a full
+Craftbot. Each wing is one block wide. Lengths are 1, 2, 4 and 6 blocks
+along the arrow. Six-block wings come as a matched pair per craft.
+
+Upgrading from the wide-wing test build (2.16.0)? Back up all affected
+saves. Clear the old wings from every save and queue with that version
+still installed. Close the game and disable the old pack in 2.16.0 before
+installing the longer wings. Skip this if you never installed the old pack.
+
+Mount a matching pair with arrows on top pointing forward. Try Standard
+for cruising, High-Lift for more low-speed lift and drag, and Symmetric for
+tail fins or control surfaces on bearings. Start with a light creation,
+take it off the lift, accelerate and pull up gently.
+
+PAUSE stops wing forces and keeps every part and recipe available. RESUME
+turns flight back on. Before removing the mod, clear every wing from saved
+creations, lifts, inventories, containers, loose items and crafting queues.
+Save and close the game first. Keep the mod installed while saves use wings.
+
+BETTER CRAFTING
+This independent switch lowers the cost of 37 decorative recipes and
+increases output on 24 more. One Metal Block Level 1 makes two Pipe Short
+pieces. Existing recipes keep the same ingredients, unlocks and times.
+
+Use UPDATE if you have the earlier Better Crafting. Find four Scrap Metal
+Block recipes after the Totebot statues in the full Craftbot. Select the
+row showing the head you want to spend. One Bass, Percussion, Synth Voice
+or Blip head yields five blocks in five seconds before speed bonuses.
+Finish or cancel queued jobs before switching. Disabling Better Crafting
+restores the original recipes.
+
+TREE SAPLINGS
+With the game closed, use Update on Tree Saplings in Patch Bay. Deliver
+packed tomato crates to the Hideout. Each trade gives five saplings.
+Small costs 1 crate, Medium or Pine costs 2, and Large costs 3.
+
+WIRELESS VACUUM PIPE
+With the game closed, use Update on Wireless Vacuum Pipe in Patch Bay.
+Auto Send starts on for every Link. To prevent pump overflow, open the
+Link on the pump side in game and switch Auto Send off. The pump fills
+local storage and waits for space. Other machines can still pull supplies
+and the Network Storage Chest can still make manual deposits. Each pipe
+has its own setting, so check for other outgoing routes on that network.
+
 For builds that used the experimental chest, pipe or round radar models,
 use Update on each installed part that offers it. The chest and pipe now use
 their original game models and icons. The Raid Detector uses a blue signal

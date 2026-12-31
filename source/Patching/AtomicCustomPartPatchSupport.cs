@@ -360,6 +360,14 @@ namespace RaidRescue
             if (!ScrapLabIconAtlasCoordinator.AnyCatalogRegistration(
                 xml.NormalizedText, catalog))
             {
+                // Steam can restore the XML independently of its PNG. If the
+                // exact pack is still there, its verified baseline is needed
+                // both to repair the index and to remove the last part later.
+                if (File.Exists(activeBaseline) && File.Exists(atlasPath) &&
+                    ScrapLabIconAtlasCoordinator.IsTrustedReceipt(
+                        ScrapLabIconAtlasCoordinator.LoadReceipt(statePath),
+                        AdaptivePatchSupport.Sha256(atlasPath), catalog))
+                    return;
                 TryDelete(statePath);
                 TryDelete(activeBaseline);
                 TryDelete(legacyMirror);
