@@ -1,0 +1,20 @@
+{
+  "lodList": [
+    {
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/interactive/obj_interactive_connectorpoint_off.fbx",
+      "subMeshList": [
+        {
+          "material": "DifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_LowReflection"
+          },
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_MiniPort_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_MiniPort_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_MiniPort_nor.tga"
+          ]
+        }
+      ]
+    }
+  ]
+}

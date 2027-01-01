@@ -1301,6 +1301,18 @@ namespace RaidRescue
                 PatchHelperProtocol.AerodynamicWings, enabled, mode));
         }
 
+        public string GetPortableProductionModStatus()
+        {
+            return Serialize(PatchHelperClient.GetStatus(
+                PatchHelperProtocol.PortableProduction));
+        }
+
+        public string SetPortableProductionMod(bool enabled)
+        {
+            return Serialize(PatchHelperClient.Execute(
+                PatchHelperProtocol.PortableProduction, enabled, ""));
+        }
+
         public string GetBetterCraftingModStatus()
         {
             return Serialize(PatchHelperClient.GetStatus(

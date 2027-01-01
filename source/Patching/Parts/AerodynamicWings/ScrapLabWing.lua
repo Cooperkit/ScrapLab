@@ -1,5 +1,5 @@
 -- A panel is one block wide (X). Its length runs toward the rounded
--- nose (+Y). The marked upper face is +Z.
+-- nose (+Y). The marked upper face tilts toward -Y from the grid's +Z.
 ScrapLabWing = class()
 ScrapLabWing.maxParentCount = 0
 ScrapLabWing.maxChildCount = 0
@@ -13,19 +13,23 @@ local right = sm.vec3.new( 1, 0, 0 )
 local forward = sm.vec3.new( 0, 1, 0 )
 local up = sm.vec3.new( 0, 0, 1 )
 local zero = sm.vec3.new( 0, 0, 0 )
-local min, max, sqrt = math.min, math.max, math.sqrt
-
-local function profile( incidence, peak, lift, drag )
-    local offset = math.rad( incidence )
-    return { sin = math.sin( offset ), cos = math.cos( offset ),
-        peak = math.sin( math.rad( peak ) ), lift = lift, drag = drag }
+-- A block is 0.25 m. Pressure acts perpendicular to the airfoil, including
+-- when moving backwards. +Y points at the nose and +Z is the marked face.
+-- A positive pitch raises the nose and leans the normal toward -Y.
+local abs, min, sqrt = math.abs, math.min, math.sqrt
+local referenceHz = 40
+local pressure = 0.5 * 2.75 * block * block
+local minimumSpeed2 = 0.08 * 0.08
+local overspeed2 = 600 * 600
+local function pitched( degrees )
+    local angle = math.rad( degrees )
+    return { sine = math.sin( angle ), cosine = math.cos( angle ) }
 end
 
-local profiles = {
-    Standard = profile( 3, 18, 1.2, 0.035 ),
-    HighLift = profile( 6, 22, 1.5, 0.070 ),
-    Symmetric = profile( 0, 16, 1.1, 0.025 )
-}
+-- Existing shapes retain their effective incidence. New shapes are physically
+-- tilted by the full angle stored on the part, with no extra profile offset.
+local profiles = { Standard = pitched( 3 ), HighLift = pitched( 6 ), Symmetric = pitched( 0 ) }
+local angles = { [15] = pitched( 15 ), [30] = pitched( 30 ), [45] = pitched( 45 ) }
 local sections = {}
 for _, count in ipairs( { 1, 2, 4, 6 } ) do
     local row = {}
@@ -44,9 +48,9 @@ function ScrapLabWing.server_onCreate( self )
     if not FlightEnabled then return end
     local data = self.data
     local row = data and sections[data.length]
-    local foil = data and profiles[data.profile]
+    local foil = data and (data.profile == "Angled" and angles[data.angle] or profiles[data.profile])
     if row and foil then
-        active[self] = { shape = self.shape, offsets = row, foil = foil }
+        active[self] = { shape = self.shape, offsets = row, foil = foil, last = {}, recover = {} }
     end
 end
 
@@ -58,53 +62,66 @@ end
 ScrapLabWing.server_onRefresh = ScrapLabWing.server_onCreate
 ScrapLabWing.server_onUnload = ScrapLabWing.server_onDestroy
 
--- Return chord and normal impulses per unit panel mass. Spanwise flow
--- contributes no lift. The smooth peak falls away in stall and reverse flow.
-local function sample( foil, u, w, scale )
-    local speed2 = u*u + w*w
-    if speed2 < 0.0001 then return 0, 0 end
-    local speed = sqrt( speed2 )
-    local c, s = u/speed, -w/speed
-    local x = (s*foil.cos + c*foil.sin) / foil.peak
-    local cl = max( 0, c ) * foil.lift * (2*x / (1 + x*x))
-    local reverse = min( 0, c )
-    local cd = foil.drag + 0.08*cl*cl + 1.1*s*s + 0.3*reverse*reverse
-    -- Limit a very fast tip's impulse. The second bound also leaves a
-    -- dissipative margin after the quadratic energy term of a discrete step.
-    local q = min( scale * min( speed2, 3600 ), 1.65 * cd * speed / (cl*cl + cd*cd) )
-    return q * (cl*s - cd*c), q * (cl*c + cd*s)
+-- The scalar impulse on one square cell at the reference tick rate is
+-- 1/2 rho A vNormal |vNormal|. Keep only the previous scalar per cell.
+-- A rapid increase is rate limited. Falling pressure and flow reversal
+-- release immediately, so old pressure never pushes a wing along its motion.
+local function cellImpulse( panel, i, flow, speed2, mass, dt, continuous )
+    local target = pressure * flow * abs( flow )
+    local old = continuous and panel.last[i] or 0
+    if old * target < 0 then old = 0 end
+    local magnitude = abs( target )
+    if magnitude > abs( old ) then
+        magnitude = min( magnitude, abs( old ) + 72 * dt * sqrt( speed2 ) )
+    end
+    -- Never reverse a cell's normal velocity in one step. The limit only
+    -- matters on very light panels, hard impacts and fast rotating tips.
+    local sign = flow < 0 and -1 or 1
+    return sign * min( magnitude * (referenceHz * dt), mass * abs( flow ) )
 end
 
-local function accumulate( group, panel, scale )
+local function accumulate( group, panel, dt, tick )
     local shape, row = panel.shape, panel.offsets
     local rotation, center = shape.worldRotation, shape.worldPosition
-    local axis, chord, normal = rotation*right, rotation*forward, rotation*up
+    local axis, chord, top = rotation*right, rotation*forward, rotation*up
     local r = center - group.center
     local omega = group.omega
     local motion = group.velocity + omega:cross( r )
-    local u, w = motion:dot( chord ), motion:dot( normal )
-    -- Each cell lies along the chord. omega x (d * chord) has normal
-    -- component pitch*d and no forward component. Side flow has no lift.
-    local pitch = omega:dot( axis )
-    local fy, fz, mx = 0, 0, 0
+    local u, v, w = motion:dot( axis ), motion:dot( chord ), motion:dot( top )
+    local pitch, yaw = omega:dot( axis ), omega:dot( top )
+    local c, s = panel.foil.cosine, panel.foil.sine
+    local mass = shape.mass / #row
+    local continuous = panel.tick == tick - 1 and panel.body == group.body.id
+    panel.tick, panel.body = tick, group.body.id
+
+    local total, moment = 0, 0
     for i = 1, #row do
         local d = row[i]
-        local n = w + pitch*d
-        if u*u + n*n >= 0.0001 then
+        -- Velocity at center + d * chord includes the local spin of the
+        -- panel. A long control surface must behave like mounted singles.
+        local side, vertical = u - yaw*d, w + pitch*d
+        local speed2 = side*side + v*v + vertical*vertical
+        local flow = v*s - vertical*c
+        local impulse = 0
+        if speed2 > overspeed2 then
+            panel.recover[i] = tick + 10 * referenceHz
+        elseif speed2 > minimumSpeed2 and abs( flow ) > 1e-7 and
+                (not panel.recover[i] or tick >= panel.recover[i]) then
             local point = d == 0 and center or center + chord*d
             if not sm.physics.isPointInLiquid( point, group.world ) then
-                local y, z = sample( panel.foil, u, n, scale )
-                fy, fz, mx = fy+y, fz+z, mx+d*z
+                impulse = cellImpulse( panel, i, flow, speed2, mass, dt, continuous )
+                total = total + impulse
+                moment = moment + d*impulse
             end
         end
+        panel.last[i] = impulse / (referenceHz * dt)
     end
-    if fy == 0 and fz == 0 and mx == 0 then return end
-    -- All profiles use the same thickness and density. Calibrate by the
-    -- mass of a single wing cell, never by the weight of the whole aircraft.
-    local mass = shape.mass / #row
-    local impulse = chord*(fy*mass) + normal*(fz*mass)
+    if total == 0 and moment == 0 then return end
+    -- (r + d*chord) x J. The chord component is parallel to the offset
+    -- and cancels in the second term. Accumulate each moment exactly once.
+    local impulse = top*(total*c) - chord*(total*s)
     group.linear = group.linear + impulse
-    group.angular = group.angular + r:cross( impulse ) + axis*(mx*mass)
+    group.angular = group.angular + r:cross( impulse ) + axis*(moment*c)
 end
 
 local function snapshot( body )
@@ -119,13 +136,10 @@ local function snapshot( body )
 end
 
 function ScrapLabWing.server_onFixedUpdate( self, timeStep )
-    if not FlightEnabled or not active[self] then return end
+    if not FlightEnabled or not active[self] or timeStep <= 0 then return end
     local tick = sm.game.getCurrentTick()
     if tick == lastTick then return end
     lastTick = tick
-    -- qS = 1/2 rho v^2 A. The game-scale coefficient gives a bare
-    -- standard panel ~23.5 units/s^2 upward at 20 units/s, level.
-    local scale = 0.5 * 4.75 * block * block * timeStep
     for owner, panel in pairs( active ) do
         if sm.exists( panel.shape ) then
             local body = panel.shape.body
@@ -136,7 +150,7 @@ function ScrapLabWing.server_onFixedUpdate( self, timeStep )
                     group = snapshot( body )
                     groups[key] = group
                 end
-                if group then accumulate( group, panel, scale ) end
+                if group then accumulate( group, panel, timeStep, tick ) end
             end
         else
             active[owner] = nil

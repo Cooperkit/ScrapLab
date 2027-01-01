@@ -107,6 +107,9 @@ namespace RaidRescue
                 Operation("network-storage-chest", "Network Storage Chest",
                     NetworkStorageChestPatchService.GetStatus,
                     NetworkStorageChestPatchService.SetEnabled),
+                Operation("portable-production", "Portable Production",
+                    PortableProductionPatchService.GetStatus,
+                    PortableProductionPatchService.SetEnabled),
                 Operation("aerodynamic-wings", "Aerodynamic Wings",
                     AerodynamicWingsPatchService.GetStatus,
                     AerodynamicWingsPatchService.SetEnabled),
@@ -121,6 +124,9 @@ namespace RaidRescue
         {
             return new List<GameplayModBatchOperation>
             {
+                Operation("portable-production", "Portable Production",
+                    PortableProductionPatchService.GetStatus,
+                    PortableProductionPatchService.SetEnabled),
                 Operation("aerodynamic-wings", "Aerodynamic Wings",
                     AerodynamicWingsPatchService.GetStatus,
                     AerodynamicWingsPatchService.SetEnabled),

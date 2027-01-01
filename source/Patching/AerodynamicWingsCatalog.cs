@@ -15,12 +15,14 @@ namespace RaidRescue
         private const string Prefix = "RaidRescue.Parts.AerodynamicWings.";
         private const string ShapePath = "$SURVIVAL_DATA/Objects/Database/ShapeSets/ScrapLab/Parts/AerodynamicWings.shapeset";
         private const string Registry = @"Survival\Objects\Database\shapesets.json";
+        internal const string Rotations = @"Survival\Objects\Database\rotationsets.json";
+        private const string SideRotation = "ScrapLabWingSides";
         private const string Items = @"Survival\Scripts\game\survival_items.lua";
         private const string Manager = @"Survival\Scripts\game\managers\RecipeManager.lua";
         private const string Core = @"Survival\CraftingRecipes\craftbot\craftbot_core.json";
         private const string Xml = @"Survival\Gui\IconMapSurvival.xml";
         private const string Png = @"Survival\Gui\IconMapSurvival.png";
-        private const string Script = @"Survival\Scripts\ScrapLab\Parts\AerodynamicWings\ScrapLabWing.lua";
+        internal const string Script = @"Survival\Scripts\ScrapLab\Parts\AerodynamicWings\ScrapLabWing.lua";
         private const string Shapes = @"Survival\Objects\Database\ShapeSets\ScrapLab\Parts\AerodynamicWings.shapeset";
         private const string Thruster = "df8528ed-15ad-4a39-a33a-698880684001";
 
@@ -31,21 +33,33 @@ namespace RaidRescue
             public string name { get; set; }
             public string renderable { get; set; }
             public int stackSize { get; set; }
-            public Box box { get; set; }
+            public Dimensions box { get; set; }
+            public Dimensions hull { get; set; }
+            public string sticky { get; set; }
+            public string rotationSet { get; set; }
             public Scripted scripted { get; set; }
             public string Model { get { return Path.GetFileNameWithoutExtension(renderable); } }
         }
-        private sealed class Box
+        private sealed class Dimensions
         {
             public int x { get; set; }
             public int y { get; set; }
             public int z { get; set; }
+            public double margin { get; set; }
+            public HullPoint[] pointList { get; set; }
+        }
+        private sealed class HullPoint
+        {
+            public double x { get; set; }
+            public double y { get; set; }
+            public double z { get; set; }
         }
         private sealed class Scripted { public Panel data { get; set; } }
         private sealed class Panel
         {
             public string profile { get; set; }
             public int length { get; set; }
+            public int angle { get; set; }
         }
         private sealed class Label
         {
@@ -55,23 +69,31 @@ namespace RaidRescue
 
         private sealed class Catalog
         {
-            public readonly byte[] ShapeBytes = Resource("AerodynamicWings.shapeset");
-            public readonly byte[] Flying = Resource("ScrapLabWing.lua");
+            public readonly byte[] ShapeBytes;
+            public readonly byte[] Flying;
             public readonly byte[] Parked;
             public readonly Part[] Parts;
             public readonly Dictionary<string, Dictionary<string, Label>> Languages;
             public readonly Dictionary<string, string> Blocks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            public Catalog()
+            public Catalog(bool previous)
             {
+                string files = previous ? "Legacy2161" : "AerodynamicWings";
+                ShapeBytes = Resource(files + ".shapeset");
                 JavaScriptSerializer json = new JavaScriptSerializer();
                 Parts = json.Deserialize<ShapeSet>(Encoding.UTF8.GetString(ShapeBytes)).partList;
                 Languages = json.Deserialize<Dictionary<string, Dictionary<string, Label>>>(
-                    Encoding.UTF8.GetString(Resource("AerodynamicWings.localization.json")));
-                string lua = Encoding.UTF8.GetString(Flying);
-                const string on = "local FlightEnabled = true";
-                Unique(lua, on);
-                Parked = Encoding.UTF8.GetBytes(lua.Replace(on, "local FlightEnabled = false"));
+                    Encoding.UTF8.GetString(Resource(files + ".localization.json")));
+                if (!previous)
+                {
+                    string set = Encoding.UTF8.GetString(Resource(SideRotation + ".json")).Trim().Replace("\r\n", "\n");
+                    Blocks.Add(Rotations, "\n\t\t" + set.Replace("\n", "\n\t\t") + "\n\t");
+                    Flying = Resource("ScrapLabWing.lua");
+                    string lua = Encoding.UTF8.GetString(Flying);
+                    const string on = "local FlightEnabled = true";
+                    Unique(lua, on);
+                    Parked = Encoding.UTF8.GetBytes(lua.Replace(on, "local FlightEnabled = false"));
+                }
                 HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 HashSet<string> combos = new HashSet<string>();
                 List<string> recipes = new List<string>();
@@ -81,18 +103,27 @@ namespace RaidRescue
                 {
                     Guid id;
                     Panel panel = p.scripted.data;
+                    Dimensions grid = previous ? p.box : p.hull;
+                    bool pitched = panel.profile == "Angled";
+                    int suffix = pitched ? panel.angle : panel.length;
                     if (!Guid.TryParse(p.uuid, out id) || !ids.Add(p.uuid) ||
-                        !combos.Add(p.Model) || p.Model != "Wing" + panel.profile + panel.length ||
-                        p.name != "obj_scraplab_wing_" + panel.profile.ToLowerInvariant() + "_" + panel.length ||
-                        Array.IndexOf(new[] { 1, 2, 4, 6 }, panel.length) < 0 ||
-                        p.box == null || p.box.x != 1 || p.box.y != panel.length || p.box.z != 1 ||
-                        Array.IndexOf(new[] { "Standard", "HighLift", "Symmetric" }, panel.profile) < 0)
+                        !combos.Add(p.Model) || p.Model != "Wing" + panel.profile + suffix ||
+                        p.name != "obj_scraplab_wing_" + panel.profile.ToLowerInvariant() + "_" + suffix ||
+                        grid == null || grid.x != 1 || grid.y != panel.length || grid.z != 1 ||
+                        (!previous && (p.box != null || p.sticky != "-X+X" || p.rotationSet != SideRotation ||
+                            grid.margin != 0.001 || grid.pointList == null || grid.pointList.Length < 4 ||
+                            Array.Exists(grid.pointList, v => v == null || Math.Abs(v.x) > 1 ||
+                                Math.Abs(v.y) > 1 || Math.Abs(v.z) > 1))) ||
+                        (pitched
+                            ? previous || panel.length != 1 || Array.IndexOf(new[] { 15, 30, 45 }, panel.angle) < 0
+                            : panel.angle != 0 || Array.IndexOf(new[] { 1, 2, 4, 6 }, panel.length) < 0 ||
+                              Array.IndexOf(new[] { "Standard", "HighLift", "Symmetric" }, panel.profile) < 0))
                         throw new InvalidDataException("Invalid wing catalog entry.");
                     items.Append("\n\t" + p.name + " = sm.uuid.new( \"" + p.uuid + "\" ),");
                     unlock.Append("\n\tITEMS." + p.name + ",");
                     recipes.Add(Recipe(p));
                 }
-                if (ids.Count != 12 || Languages.Count != 11)
+                if (ids.Count != (previous ? 12 : 15) || Languages.Count != 11)
                     throw new InvalidDataException("Incomplete wing catalog.");
                 Blocks.Add(Registry, "\n\t\t\"" + ShapePath + "\",");
                 Blocks.Add(Items, items.ToString());
@@ -103,8 +134,10 @@ namespace RaidRescue
                     List<string> entries = new List<string>();
                     foreach (Part p in Parts)
                     {
-                        Label label = locale.Value[p.scripted.data.profile];
-                        string name = label.Title + " 1x" + p.scripted.data.length + "x1";
+                        Panel panel = p.scripted.data;
+                        Label label = locale.Value[panel.profile];
+                        string angle = panel.profile == "Angled" ? " " + panel.angle + "\u00b0" : "";
+                        string name = label.Title + angle + " 1x" + panel.length + "x1";
                         entries.Add("\t\"" + p.uuid + "\": {\n\t\t\"description\": " + json.Serialize(label.Description) +
                             ",\n\t\t\"title\": " + json.Serialize(name) +
                             ",\n\t\t\"upperCaseTitle\": " + json.Serialize(name.ToUpperInvariant()) + "\n\t}");
@@ -114,7 +147,13 @@ namespace RaidRescue
                 }
             }
         }
-        private static readonly Lazy<Catalog> Data = new Lazy<Catalog>(delegate { return new Catalog(); });
+        private static readonly Lazy<Catalog> Data = new Lazy<Catalog>(delegate { return new Catalog(false); });
+        // Generate the exact 2.16.1 fragments, including each former locale's
+        // description. A UUID alone is insufficient evidence of ownership.
+        private static readonly Lazy<Catalog> Previous = new Lazy<Catalog>(delegate { return new Catalog(true); });
+        // The first fifteen-wing build shares today's registrations except
+        // for the side rotation set. Its box collision file is different.
+        private static readonly Lazy<byte[]> BoxShapes = new Lazy<byte[]>(() => Resource("Legacy2170.shapeset"));
 
         private static byte[] Resource(string file)
         {
@@ -139,9 +178,9 @@ namespace RaidRescue
             foreach (Part part in Data.Value.Parts) bases.Add(part.uuid, part.stackSize);
         }
 
-        internal static void AddIcons(List<Atlas.IconAsset> catalog)
+        internal static void AddIcons(List<Atlas.IconAsset> catalog, bool previous)
         {
-            foreach (Part part in Data.Value.Parts)
+            foreach (Part part in (previous ? Previous : Data).Value.Parts)
                 catalog.Add(new Atlas.IconAsset {
                     ModKey = Key, Uuid = part.uuid, ResourceName = Prefix + part.Model + ".png"
                 });
@@ -170,10 +209,10 @@ namespace RaidRescue
             return "\t\t\t{\n\t\t\t\t\"quantity\": " + count + ",\n\t\t\t\t\"itemId\": \"" + id + "\"\n\t\t\t}";
         }
 
-        private static string IconBlock(string xml, Atlas.CatalogPlan plan)
+        private static string IconBlock(string xml, Atlas.CatalogPlan plan, Catalog source)
         {
             var block = new StringBuilder("            <!-- SCRAPLAB PART: Aerodynamic Wings icons. -->\n");
-            foreach (Part part in Data.Value.Parts)
+            foreach (Part part in source.Parts)
             {
                 int x, y;
                 if (plan != null)
@@ -209,6 +248,25 @@ namespace RaidRescue
             return false;
         }
 
+        internal static bool IsPreviousWing(string uuid)
+        {
+            return Array.Exists(Previous.Value.Parts, part => part.uuid == uuid);
+        }
+
+        // Other mods sharing the image must keep a twelve-wing install at
+        // its original size until the player actually updates Wings.
+        internal static bool UsesPreviousIcons(string xml)
+        {
+            if (!HasIcons(xml))
+            {
+                AdaptivePatchReceipt receipt = AdaptivePatchSupport.LoadReceipt(Key);
+                return receipt != null && receipt.DefinitionVersion == "2";
+            }
+            foreach (Part part in Data.Value.Parts)
+                if (part.scripted.data.profile == "Angled" && xml.Contains(part.uuid)) return false;
+            return true;
+        }
+
         private static int Unique(string text, string token)
         {
             int position = text.IndexOf(token, StringComparison.Ordinal);
@@ -219,6 +277,8 @@ namespace RaidRescue
 
         private static void RequireClean(string relative, string text)
         {
+            if (relative == Rotations && text.Contains(SideRotation))
+                throw new InvalidDataException("The ScrapLab wing rotation set is duplicated or edited.");
             if (text.Contains("SCRAPLAB PART: Aerodynamic Wings") || text.Contains(ShapePath) ||
                 text.Contains("obj_scraplab_wing_") || (relative != Registry && HasIcons(text)))
                 throw new InvalidDataException("Partial or edited Aerodynamic Wings entries in " + Path.GetFileName(relative));
@@ -226,14 +286,30 @@ namespace RaidRescue
 
         internal static string RemoveSharedContribution(string relative, string text, string language)
         {
+            bool previous;
+            return StripRegistration(relative, text, out previous);
+        }
+
+        private static string StripRegistration(string relative, string text, out bool previous)
+        {
+            previous = false;
             string block;
             if (relative == Xml)
             {
                 if (!HasIcons(text)) return text;
-                block = IconBlock(text, null);
+                previous = UsesPreviousIcons(text);
+                block = IconBlock(text, null, (previous ? Previous : Data).Value);
             }
-            else if (!Data.Value.Blocks.TryGetValue(relative, out block) || !text.Contains(block))
-                return text;
+            else
+            {
+                if (!Data.Value.Blocks.TryGetValue(relative, out block)) return text;
+                if (!text.Contains(block))
+                {
+                    if (!Previous.Value.Blocks.TryGetValue(relative, out block) || !text.Contains(block))
+                        return text;
+                    previous = true;
+                }
+            }
             string clean = text.Remove(Unique(text, block), block.Length);
             RequireClean(relative, clean);
             return clean;
@@ -242,7 +318,19 @@ namespace RaidRescue
         private static string Insert(string relative, string clean, Atlas.CatalogPlan plan)
         {
             RequireClean(relative, clean);
-            if (relative == Xml) return clean.Insert(Unique(clean, "        </Group>"), IconBlock(clean, plan));
+            if (relative == Xml) return clean.Insert(Unique(clean, "        </Group>"), IconBlock(clean, plan, Data.Value));
+            if (relative == Rotations)
+            {
+                // Survival's registry is empty on this build. Do not alter
+                // the global Data rotation sets or guess at a custom layout.
+                const string property = "\"rotationSet\"";
+                int nameEnd = Unique(clean, property) + property.Length;
+                int open = clean.IndexOf('[', nameEnd);
+                if (open < 0 || clean.Substring(nameEnd, open - nameEnd).Trim() != ":" ||
+                    !clean.Substring(open + 1).TrimStart().StartsWith("]", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unexpected Survival wing rotation registry. No files were changed.");
+                return clean.Insert(open + 1, Data.Value.Blocks[Rotations]);
+            }
             string anchor = null;
             switch (relative)
             {

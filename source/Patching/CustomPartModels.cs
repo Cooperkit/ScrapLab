@@ -16,6 +16,53 @@ namespace RaidRescue
         private static readonly Dictionary<string, string> PreviousModels =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+                // 2.16.1 panels and the first 2.17.0 exports used the wrong FBX axes.
+                { "Aero.WingAngled15_lod.fbx", "B0667521679422C58984CB8BB157D1B072DD63BBA2DFD0F112F7DC9484EC4CD2" },
+                { "Aero.WingAngled15.fbx", "4AC46CE75D74C8688779D6158346892AB5925F04EFC459B2B87C5EE4B0EB1DCE" },
+                { "Aero.WingAngled30_lod.fbx", "400171D852502ECD80408F8EC15D2BDF3F640465BBB9DFAC11788B5C8ABDF28F" },
+                { "Aero.WingAngled30.fbx", "C059DC5C7C433A84FFF96D5BCE7B94E80E26CB21005F492B500E370A2E052784" },
+                { "Aero.WingAngled45_lod.fbx", "16BCE104DABF131D691B776CF04ED7922505DB08DA397B1DA47ED77A2147A791" },
+                { "Aero.WingAngled45.fbx", "C6FA1B26FC8C3897495BBB94F1DA0D47DF06908C950E6DA0D20E1930F269B524" },
+                { "Aero.WingHighLift1_lod.fbx", "CDBEF7D01504BCE5A4ABEF27B87B92A4DA953232EB9F9B22A6861787C1868383" },
+                { "Aero.WingHighLift1.fbx", "DF34D780C9FA0E586EAD16AB56C6BFD03166853D6E668E8D6B5962F1FA4476AA" },
+                { "Aero.WingHighLift2_lod.fbx", "3ED66A8383F8CE21CCF66BC1B6894133080633BD5FC48B7E326FE3581BC315EE" },
+                { "Aero.WingHighLift2.fbx", "1F190FA5969DA423976BE6C74E4120C1C7991BBE67785D77D6D02AA3F8944499" },
+                { "Aero.WingHighLift4_lod.fbx", "E0B0915CC35C9E7EA0F967900D7A212DA4869EA6D57A147F541712330734E085" },
+                { "Aero.WingHighLift4.fbx", "2F489987E9734E579B2EA364224DDFB3F36DBACB6AD957DF6CA0F55A0CC2174F" },
+                { "Aero.WingHighLift6_lod.fbx", "BE9D075CD3FDFE4FB9AB51AD46E2DA63DE0D819B8831FA8EDBAFD929F1487E18" },
+                { "Aero.WingHighLift6.fbx", "730A3D448A89553ABDC0A1A99D8EC560865E0840E927526C9E87B75950727C79" },
+                { "Aero.WingStandard1_lod.fbx", "093CE3061CA7857116473E427880CE029E624F37617C8E638FF079E95CDD6F44" },
+                { "Aero.WingStandard1.fbx", "3BF0359248A075866C47B56EC6F86E92A58F1021817E2B404E6EDAA88EB5A746" },
+                { "Aero.WingStandard2_lod.fbx", "507782873BCD7F8A1ADF1A983AEA1259E1AEC9E70950EA19C016DFBAD7E76030" },
+                { "Aero.WingStandard2.fbx", "B46AE8DE1F45E539153D9FACA78F219205142850DEBCD70678B9767FC2E8279C" },
+                { "Aero.WingStandard4_lod.fbx", "08DBC711951FCE38E351228F36C087A6FE76E8E3FA79871F694ED7320BB29683" },
+                { "Aero.WingStandard4.fbx", "E1A8A609F8E1DF26A427235E95709BBFD75621B654FAC9EEC157B0F040756BC8" },
+                { "Aero.WingStandard6_lod.fbx", "2ABAD96F3046FF92FAC1F08ADFB6D92B23D1EED58A15DC19C99CDBD7C32A2223" },
+                { "Aero.WingStandard6.fbx", "E0DFEE249C89F590F1785721EF48D3C4C63C1A45E3882213B2C2479553AF7A71" },
+                { "Aero.WingSymmetric1_lod.fbx", "0A3D80B5453F261B4FF16CBCF1C4F56118E3C3C035084A0E78137EAF832C53D6" },
+                { "Aero.WingSymmetric1.fbx", "C4AD5A9B01D9702EAAFD83189AD99D8D342BF1FF708FED6EFFBED6883FE5FAA9" },
+                { "Aero.WingSymmetric2_lod.fbx", "655D3C91786F355680535774D8456C1455DC287292892E0365671DAD04CA0717" },
+                { "Aero.WingSymmetric2.fbx", "E79A0D7FD101A4E96F38F01E5E1B0B84DE73C337E1DEA771CB213D30E2BDA6F1" },
+                { "Aero.WingSymmetric4_lod.fbx", "93094E2CE2EA8774275FC10AF5193B7FB57621C970901B48CBFEE4F2285F6215" },
+                { "Aero.WingSymmetric4.fbx", "2443DCAE4043DA4922ECB1DB2920B9FFFC6C280E42A7932BD3099DA08321DACD" },
+                { "Aero.WingSymmetric6_lod.fbx", "7FA1FC2F687C68AA7F654D226D0486A2D40F51A79F76DBEF7AF2DEB1DE6B1ED2" },
+                { "Aero.WingSymmetric6.fbx", "5CB822DD41DCE9DA8F643404847B30D88FD3B8F4BEDE588D526899E4BB5C77A9" },
+                // Verified side-outlet machines, definitions 1 and 2.
+                { "Portable.MiniPortExtended.rend", "B77AA56F0AC4F45E1B456E7A302DA7FA2940AC3589ECFD5181B2B538B94E4710" },
+                { "Portable.MiniPortRetracted.rend", "CE90CDB49CF2B79E211B354B5AF7220CB8597BCB29C1A85D1DD75F893DF3D41C" },
+                { "Portable.MiniRefinebot_finish.dae", "3B3FD14763F4065FC0C568306CE5FB51B8E3B39EF35B29B4B74B7D875C823515" },
+                { "Portable.MiniRefinebot_lod.dae", "FA8A4B8039D13ED47FFF7A3DCDE61A060251C071BDD7FDD4138A16C14E795D36" },
+                { "Portable.MiniRefinebot_start.dae", "9EFB17EC9E1FC2A88C1E2EA5D31DDB40416CB579C34BE537DB778F6784C9C166" },
+                { "Portable.MiniRefinebot_unpack.dae", "5AEE68BCE189712DCABF784819E1FC1BC44C9E445F5A7B762ABC2ED142A62B83" },
+                { "Portable.MiniRefinebot_use.dae", "BEE6EA917E5CAF293761EA29135490FA23B81555D34348C49322612E74E6DA08" },
+                { "Portable.MiniRefinebot.dae", "F8062FBF225960819FE69EE55D65E3A4C57885CF1C3D20DEF20268D2506B0172" },
+                { "Portable.MiniRefinebot.rend", "667EC086B1E450252BEF4EB9130E5B31D2F5412FA675429C8EF8DCCD31098B10" },
+                { "Portable.MiniResourceCollector_lod.fbx", "DA28CC3BE7C764D0433D015887F35EA0B11A5B945CD807F4AAE902C6C73229AE" },
+                { "Portable.MiniResourceCollector.fbx", "CBCEFB3DCB80F4CBE12E45F66524A3EE8C12E6E9DA4A39BF074F60D38E4FE402" },
+                { "Portable.MiniResourceCollector.rend", "C87FB372F65D43819929E787FA9781AE7C10FB32D64E3FD9E541B1474B6149A0" },
+                { "Portable.Portable_asg.tga", "0BE7FB40D9F38A106D8303AF8E011AFFAD7B5726445CABD8F4AB8276195308EE" },
+                { "Portable.Portable_dif.tga", "4C30D488268C52C00CE67532330D49C9323D37F1FDF59EF74DF44E9E52433496" },
+                { "Portable.Portable_nor.tga", "A59F08FC444C9364BCCC6050B33F32351DE13AB03666758E59AB25F513FA489C" },
             { "Grove.Grove_asg.tga", "5BD1055F9668B5EDC86A54C1FB3E9BB1A8AFE698FD559BC352B0261069C28674" },
             { "Grove.Grove_dif.tga", "B621ECA8FDFF4366C5AA639A3344E7D5F7FD49B766495A5E7754A13CA0B34D6C" },
             { "Grove.Grove_nor.tga", "4AA59D4FC1BA0C44306D8191BCBE02B028AA16CCEAD1607E14C238DF7378BA41" },
@@ -68,6 +115,16 @@ namespace RaidRescue
             { "Wireless.Wireless_nor.tga", "78C953AD7B3F30BE00C50E03760B02AAFB5177C8B5ED2DC741A1CE39E5380D96" },
             { "Wireless.Wireless.fbx", "1688C919DD46B6BD082A9BA0A54A59CB43E74A8A269CC69FB42A09F0C4A32235" },
             { "Wireless.Wireless.rend", "BFC4EA4EC1316DE3F546C0766DF0C5A65AF02C0B0DE0D5FC74F18251424F80E7" },
+        };
+
+        // Definition 3 introduced the rear outlet. Only these three shared
+        // body textures changed in definition 4. The connector has its own maps.
+        private static readonly Dictionary<string, string> PortableV3 =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Portable.Portable_asg.tga", "058452219AEBDCC393C424FEE4C0E5B0B1DD0665A2C9BAFE69B445DA787FAA81" },
+            { "Portable.Portable_dif.tga", "409C7DD2566A843DAB7969F2525C322337F7D535355F7EC1357C35B251D2F748" },
+            { "Portable.Portable_nor.tga", "4EB2A5894391D86E5AA90F4AF17D457AED201C10229532E1C2CF67986DC91801" }
         };
 
         // The second build used a circular detector and two custom logistics
@@ -164,6 +221,17 @@ namespace RaidRescue
             { "Radar.Radar_lod_pose0.fbx", "00290043B6DA4A068576FFA63D08BE47D4DD51AC76FE82D9FCDB8D204A420772" },
         };
 
+        // Definition 8 had an eight-block placement grid. Only these four
+        // meshes need the origin shift when the detector is fitted to five.
+        private static readonly Dictionary<string, string> DetectorV8 =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Radar.Radar_lod_pose0.fbx", "9827A190DAB0CC1DFB99AF5F787445362603972E752BC59671F31985A9FCE4CF" },
+            { "Radar.Radar_lod.fbx", "66622F93F7D7B9ECC13AD3E7CC30BCF6EE51492EC612FA34B4B3182B6095FDCD" },
+            { "Radar.Radar_pose0.fbx", "354DB51607AFE01A1A580DE4101ABD1EE459A793D46482E450B44E881EF490B1" },
+            { "Radar.Radar.fbx", "F8642DCA2CC606C3E4AB9ED42726180B081A6899ABA3718AFDED30A22773055C" },
+        };
+
         private static readonly Dictionary<string, string> SaplingScriptsV42 =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -213,6 +281,9 @@ namespace RaidRescue
             byte[] old = ReadResource(Resources + "Previous." + file);
             if (StackSizeModifierPatchService.IsKnownOwnedShapeVariant(relative, old, current))
                 return true;
+            if (file == "RaidDetector.shapeset")
+                return StackSizeModifierPatchService.IsKnownOwnedShapeVariant(relative,
+                    ReadResource(Resources + "Previous.RaidDetectorV8.shapeset"), current);
             // An existing Stack Size Modifier receipt can change the bytes
             // of a v42 shape. Validate the complete composed shape as well.
             return file == "TreeSaplings.shapeset" &&
@@ -243,6 +314,7 @@ namespace RaidRescue
                 case "RaidDetector": return "Radar";
                 case "TreeSaplings": return "Grove";
                 case "AerodynamicWings": return "Aero";
+                case "PortableProduction": return "Portable";
                 default: return null;
             }
         }
@@ -252,6 +324,20 @@ namespace RaidRescue
             yield return family + "_dif.tga";
             yield return family + "_asg.tga";
             yield return family + "_nor.tga";
+            if (family == "Portable")
+            {
+                yield return "MiniResourceCollector.fbx";
+                yield return "MiniResourceCollector_lod.fbx";
+                yield return "MiniResourceCollector.rend";
+                yield return "MiniPortExtended.rend";
+                foreach (string channel in new[] { "dif", "asg", "nor" })
+                    yield return "MiniPort_" + channel + ".tga";
+                yield return "MiniPortRetracted.rend";
+                yield return "MiniRefinebot.rend";
+                foreach (string suffix in new[] { "", "_lod", "_unpack", "_start", "_use", "_finish" })
+                    yield return "MiniRefinebot" + suffix + ".dae";
+                yield break;
+            }
             if (family == "Aero")
             {
                 foreach (string name in AerodynamicWingsPatchService.Models())
@@ -290,6 +376,8 @@ namespace RaidRescue
         private static string RelativePath(string file)
         {
             string ext = Path.GetExtension(file);
+            if (ext == ".dae" && file.StartsWith("MiniRefinebot", StringComparison.Ordinal))
+                return Path.Combine(@"Survival\Objects\Mesh\ScrapLab", "slab_" + file);
             if (ext == ".dae" || file.EndsWith("Fp.rend") || file.EndsWith("Tp.rend"))
                 return Path.Combine(@"Survival\Character\Char_Tools\ScrapLab\Grove",
                     ext == ".dae" ? "slab_" + file : file);
@@ -353,7 +441,9 @@ namespace RaidRescue
                 }
                 if (!exists) update = true;
                 if (!exists && (plans == null || !enabled)) continue;
-                byte[] data = ReadResource(Resources + asset);
+                bool localFrame = family == "Portable" && file.StartsWith("MiniPort_", StringComparison.Ordinal);
+                byte[] data = localFrame ? PortableConnectorTextures.ReadFrame(game, file) :
+                    ReadResource(Resources + asset);
                 string hash = AdaptivePatchSupport.Sha256(data);
                 string current = exists ? AdaptivePatchSupport.Sha256(path) : null;
                 bool previous = exists && !String.Equals(current, hash, StringComparison.OrdinalIgnoreCase);
@@ -361,7 +451,9 @@ namespace RaidRescue
                 {
                     if (!Matches(PreviousModels, asset, current) && !Matches(SecondBuild, asset, current)
                         && !Matches(DetectorPreview, asset, current) && !Matches(FullHeightCarriers, asset, current)
-                        && !Matches(PottedSaplings, asset, current) && !Matches(MergedDisplay, asset, current))
+                        && !Matches(PottedSaplings, asset, current) && !Matches(MergedDisplay, asset, current)
+                        && !Matches(DetectorV8, asset, current) && !Matches(PortableV3, asset, current)
+                        && !(localFrame && PortableConnectorTextures.WasInstalled(relative, current)))
                         throw new InvalidDataException(file +
                             " differs from the verified ScrapLab model. No changes were made.");
                     update = true;

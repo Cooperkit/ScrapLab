@@ -58,7 +58,11 @@ namespace RaidRescue
             if (upgrade && (prior == null || prior.Files == null))
                 throw new InvalidOperationException(displayName +
                     " needs its original installation receipt before upgrading.");
-            CustomPartModels.Plan(gamePath, modKey, plans, enabled, result);
+            // A flight toggle already verified the full catalog in Probe.
+            // Leave unrelated packs' pending legacy icons and receipts alone.
+            bool flightOnly = upgrade && modKey == "AerodynamicWings" && plans.Count == 1 &&
+                plans[0].RelativePath == AerodynamicWingsPatchService.Script;
+            if (!flightOnly) CustomPartModels.Plan(gamePath, modKey, plans, enabled, result);
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
             string backupPath = Path.Combine(backupRoot,
                 (upgrade ? "Update-" : enabled ? "Install-" : "Remove-") + modKey + "-" + stamp);
@@ -187,8 +191,8 @@ namespace RaidRescue
                     Verify(plan.Path, delete, expectedHash,
                         plan.DisplayName);
                 }
-                UpdateSharedAtlasState(gamePath, backupRoot,
-                    atlasBaseline, iconCatalog);
+                if (!flightOnly)
+                    UpdateSharedAtlasState(gamePath, backupRoot, atlasBaseline, iconCatalog);
                 if (upgrade)
                     SaveUpgradeReceipt(modKey, definitionVersion, plans, build, result);
                 else if (enabled)
@@ -212,10 +216,13 @@ namespace RaidRescue
                     Verify(plan.Path, !plan.SourceExists,
                         plan.SourceExists ? plan.SourceHash : "MISSING",
                         plan.DisplayName + " rollback");
-                RestoreSnapshot(sharedStatePath, sharedStateExisted,
-                    sharedStateBytes, modKey + "-shared-state-rollback");
-                RestoreSnapshot(atlasBaseline, baselineExisted,
-                    baselineBytes, modKey + "-atlas-baseline-rollback");
+                if (!flightOnly)
+                {
+                    RestoreSnapshot(sharedStatePath, sharedStateExisted,
+                        sharedStateBytes, modKey + "-shared-state-rollback");
+                    RestoreSnapshot(atlasBaseline, baselineExisted,
+                        baselineBytes, modKey + "-atlas-baseline-rollback");
+                }
                 if (prior != null)
                 {
                     AdaptivePatchSupport.SaveReceipt(modKey, prior);
@@ -251,11 +258,19 @@ namespace RaidRescue
                 if (entry == null)
                 {
                     if (plan.IsAtlas) continue; // shared baseline has its own receipt
-                    if (!plan.ReceiptSourceMissing)
+                    // Wing definition 4 adds one shared, previously untouched
+                    // registry. Record only its verified native baseline.
+                    bool newRotationSet = modKey == "AerodynamicWings" && receipt.DefinitionVersion == "3" &&
+                        version == "4" && plan.RelativePath == AerodynamicWingsPatchService.Rotations &&
+                        plan.SourceExists && plan.UninstallBytes == null &&
+                        SteamUpdateRepair.IsVerifiedNative(plan.RelativePath, plan.SourceHash);
+                    if (!plan.ReceiptSourceMissing && !newRotationSet)
                         throw new InvalidDataException(plan.DisplayName + " is missing from the original receipt.");
                     entry = new AdaptivePatchReceiptFile {
-                        RelativePath = plan.RelativePath, SourceHash = "MISSING",
-                        BackupPath = "", Newline = "PRESERVED"
+                        RelativePath = plan.RelativePath, SourceHash = newRotationSet ? plan.SourceHash : "MISSING",
+                        BackupPath = newRotationSet ? AdaptivePatchSupport.CaptureBaseBackup(
+                            modKey, plan.RelativePath, plan.BackupFile, plan.SourceHash) : "",
+                        Newline = "PRESERVED"
                     };
                     receipt.Files.Add(entry);
                 }
@@ -410,7 +425,7 @@ namespace RaidRescue
                     "shared-atlas-active-baseline");
             ScrapLabIconAtlasCoordinator.CatalogPlan live =
                 ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                    xml.NormalizedText, atlas, catalog);
+                    xml.NormalizedText, atlas, catalog, xml.OriginalHash);
             if (!live.AtlasChanged)
             {
                 ScrapLabIconAtlasCoordinator.SharedAtlasReceipt rebuilt =

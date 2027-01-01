@@ -1,4 +1,4 @@
--- SCRAPLAB WIRELESS VACUUM PIPE DIRECTIONAL TRANSFER v6
+-- SCRAPLAB WIRELESS VACUUM PIPE DIRECTIONAL TRANSFER v7
 -- Server-authoritative SEND -> RECEIVE scheduling. Selection and commit are
 -- deliberately separated by one fixed tick so no cached Container reference
 -- can survive an endpoint destruction or world-unload boundary.
@@ -245,7 +245,7 @@ end
 
 local function findDestinationCandidate( endpointShape, itemUuid, quantity, directOnly )
 	for _, candidateShape in ipairs( nativeContainerShapes( endpointShape, "RECEIVE", directOnly ) ) do
-		local container = containerAt( candidateShape, 0 )
+		local container = not ScrapLabPipeGraph.isOutputOnly( candidateShape ) and containerAt( candidateShape, 0 )
 		local accepted = container and maximumCollectable( container, itemUuid, quantity ) or 0
 		if accepted > 0 then
 			return { shapeId = shapeId( candidateShape ), containerIndex = 0, quantity = accepted }
@@ -256,7 +256,8 @@ end
 
 local function findFreshContainerShape( endpointShape, mode, wantedShapeId, directOnly )
 	for _, candidateShape in ipairs( nativeContainerShapes( endpointShape, mode, directOnly ) ) do
-		if shapeId( candidateShape ) == wantedShapeId then return candidateShape end
+		if shapeId( candidateShape ) == wantedShapeId and
+			( mode == "SEND" or not ScrapLabPipeGraph.isOutputOnly( candidateShape ) ) then return candidateShape end
 	end
 	return nil
 end

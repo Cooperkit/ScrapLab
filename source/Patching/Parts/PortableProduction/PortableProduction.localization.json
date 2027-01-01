@@ -1,0 +1,112 @@
+{
+  "English": {
+    "MiniResourceCollector": [
+      "Mini Resource Collector",
+      "Picks up and holds nine resource sticks. Place near a Refinebot to feed it automatically."
+    ],
+    "MiniRefinebot": [
+      "Mini Refinebot",
+      "Refines resource sticks into five output slots. Connect a chest or vacuum pipe to the rear port."
+    ]
+  },
+  "Brazilian": {
+    "MiniResourceCollector": [
+      "Minicoletor de Recursos",
+      "Coleta e armazena nove barras de recursos. Coloque perto de um robô refinador para alimentá-lo automaticamente."
+    ],
+    "MiniRefinebot": [
+      "Minirrobô Refinador",
+      "Refina barras de recursos e armazena os produtos em cinco espaços. Conecte um baú ou tubo de vácuo à saída traseira."
+    ]
+  },
+  "Chinese": {
+    "MiniResourceCollector": [
+      "迷你资源收集器",
+      "可收集并存放九根资源棒。放在精炼机器人旁即可自动供料。"
+    ],
+    "MiniRefinebot": [
+      "迷你精炼机器人",
+      "精炼资源棒，有五个成品槽。可将箱子或真空管连接到背面的输出口。"
+    ]
+  },
+  "French": {
+    "MiniResourceCollector": [
+      "Mini-collecteur de ressources",
+      "Ramasse et stocke neuf barres de ressources. Placé près d’un robot raffineur, il l’alimente automatiquement."
+    ],
+    "MiniRefinebot": [
+      "Mini-robot raffineur",
+      "Raffine les barres de ressources et stocke les produits dans cinq emplacements. Reliez un coffre ou un tuyau à vide à la sortie arrière."
+    ]
+  },
+  "German": {
+    "MiniResourceCollector": [
+      "Mini-Ressourcensammler",
+      "Sammelt bis zu neun Ressourcenstangen. Versorgt einen Raffineriebot in der Nähe automatisch."
+    ],
+    "MiniRefinebot": [
+      "Mini-Raffineriebot",
+      "Verarbeitet Ressourcenstangen und hat fünf Ausgabefächer. Schließe eine Kiste oder ein Vakuumrohr an den hinteren Ausgang an."
+    ]
+  },
+  "Italian": {
+    "MiniResourceCollector": [
+      "Mini raccoglitore di risorse",
+      "Raccoglie fino a nove barre di risorse. Posizionalo vicino a un robot raffinatore per alimentarlo automaticamente."
+    ],
+    "MiniRefinebot": [
+      "Mini robot raffinatore",
+      "Raffina le barre di risorse e conserva i prodotti in cinque spazi. Collega una cassa o un tubo a vuoto all’uscita posteriore."
+    ]
+  },
+  "Japanese": {
+    "MiniResourceCollector": [
+      "小型資源コレクター",
+      "資源の棒を9本まで回収して保管する。精製ボットの近くに置くと自動で供給する。"
+    ],
+    "MiniRefinebot": [
+      "小型精製ボット",
+      "資源を精製し、5つの出力スロットに保管する。背面の出力口にチェストや真空パイプを接続できる。"
+    ]
+  },
+  "Korean": {
+    "MiniResourceCollector": [
+      "소형 자원 수집기",
+      "자원 막대를 9개까지 수집하고 보관합니다. 정제봇 근처에 놓으면 자동으로 공급합니다."
+    ],
+    "MiniRefinebot": [
+      "소형 정제봇",
+      "자원 막대를 정제하고 결과물을 5개의 슬롯에 보관합니다. 후면 배출구에 상자나 진공 파이프를 연결하세요."
+    ]
+  },
+  "Polish": {
+    "MiniResourceCollector": [
+      "Mały zbieracz surowców",
+      "Zbiera i przechowuje dziewięć prętów surowców. Automatycznie zasila pobliskiego robota rafinującego."
+    ],
+    "MiniRefinebot": [
+      "Mały robot rafinujący",
+      "Przetwarza pręty surowców i ma pięć miejsc na produkty. Podłącz skrzynię lub rurę próżniową do tylnego wyjścia."
+    ]
+  },
+  "Russian": {
+    "MiniResourceCollector": [
+      "Мини-сборщик ресурсов",
+      "Собирает до девяти стержней ресурсов. Автоматически снабжает переработчика поблизости."
+    ],
+    "MiniRefinebot": [
+      "Мини-переработчик",
+      "Перерабатывает стержни ресурсов и хранит продукты в пяти ячейках. К заднему выходу можно подключить сундук или вакуумную трубу."
+    ]
+  },
+  "Spanish": {
+    "MiniResourceCollector": [
+      "Minirrecolector de recursos",
+      "Recoge y guarda hasta nueve barras de recursos. Colócalo cerca de un robot refinador para alimentarlo automáticamente."
+    ],
+    "MiniRefinebot": [
+      "Minirrobot refinador",
+      "Refina barras de recursos y guarda los productos en cinco ranuras. Conecta un cofre o una tubería de vacío a la salida trasera."
+    ]
+  }
+}

@@ -1,13 +1,14 @@
--- SCRAPLAB WIRELESS PIPE GRAPH v16
+-- SCRAPLAB WIRELESS PIPE GRAPH v17
 -- Bounded native-plus-wireless container selection layered over the native
 -- pipe graph. Native ordering and live container transactions stay
 -- authoritative. Physical components persist only while their bodies and the
 -- wireless topology remain valid.
 
 ScrapLabPipeGraph = ScrapLabPipeGraph or {}
-ScrapLabPipeGraph.DEFINITION_VERSION = 16
+ScrapLabPipeGraph.DEFINITION_VERSION = 17
 
 local WIRELESS_PIPE_UUID = sm.uuid.new( "a34d9af0-4ba0-431d-b647-2d5435ecf138" )
+local MINI_REFINEBOT_UUID = "d5a17982-28cf-4301-90d3-38dd02095e8d"
 local MAX_PHYSICAL_SHAPES = 4096
 local MAX_WIRELESS_ENDPOINTS = 256
 local CACHE_INTERVAL_TICKS = 20
@@ -29,6 +30,7 @@ local PIPE_OPENING_DIRECTIONS = {
 	["0a0cc4ee-bdd7-41b1-b5cb-f34a0e6de46e"] = { "input", "output" }, -- Saw table
 	["b46c3271-6288-4b74-a6b1-9ea946cf072b"] = { "output", "input" }, -- Prospector
 	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = { "output" }, -- Refinery
+	[MINI_REFINEBOT_UUID] = { "output" },
 	["b593a935-802a-4715-b27f-739a091a8977"] = { "output" }, -- Ore crusher
 	["6c450f8e-7fe5-43ad-9391-c429e83310d2"] = { "input" } -- Garage chest
 }
@@ -46,6 +48,7 @@ local REGISTERED_CONTAINER_UUIDS = {
 	["e9efc008-8fae-4391-9ad1-6a62dbab5760"] = true, -- looting chest
 	["be29592a-ef58-4b1d-b18c-895023abd27f"] = true, -- chemical
 	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = true, -- refinery
+	[MINI_REFINEBOT_UUID] = true,
 	["9601f2ca-9552-48b0-afc1-b0f200461114"] = true, -- XXL chest
 	["4c474cff-3f6a-4306-93d1-c4c74578afd2"] = true  -- piped small chest
 }
@@ -230,6 +233,13 @@ end
 local function openingDirections( shape )
 	if not shapeExists( shape ) then return nil end
 	return PIPE_OPENING_DIRECTIONS[string.lower( tostring( shape:getShapeUuid() ) )]
+end
+
+-- A physical scan can rediscover the producing machine through its own Link.
+-- Its output inventory is a source even when it has room for another stack.
+function ScrapLabPipeGraph.isOutputOnly( shape )
+	local directions = openingDirections( shape )
+	return directions ~= nil and #directions == 1 and directions[1] == "output"
 end
 
 local function directionalNeighbours( shape, requestedDirection )
@@ -715,6 +725,15 @@ local function getVirtualContainerShapes( startShape, requestedDirection )
 		for _, entry in ipairs( discoverDirectionalDestinationEntries( startShape, requestedDirection, tracker ) ) do
 			appendUniqueShapes( result, getDirectionalDestinationContainerShapes( entry, tracker ) )
 		end
+		-- Only filter the private query result. The component is shared with
+		-- input queries, which must still see the finished items.
+		local destinations = {}
+		for _, candidate in ipairs( result ) do
+			if not ScrapLabPipeGraph.isOutputOnly( candidate ) then
+				destinations[#destinations + 1] = candidate
+			end
+		end
+		result = destinations
 	end
 	storeQueryEntry( physicalCache.virtualQueries, "virtualQueryCount", key,
 		{ shapes = result, tracker = tracker, createdTick = tick, lastAccessTick = tick } )
@@ -914,9 +933,10 @@ local function getContainerDescriptor( shape, route )
 	return ok and descriptor or nil
 end
 
-local function appendTerminalShapes( descriptors, byId, shapes, route )
+local function appendTerminalShapes( descriptors, byId, shapes, route, requestedDirection )
 	for _, shape in ipairs( shapes or {} ) do
-		local descriptor = getContainerDescriptor( shape, route )
+		local eligible = requestedDirection ~= "output" or not ScrapLabPipeGraph.isOutputOnly( shape )
+		local descriptor = eligible and getContainerDescriptor( shape, route )
 		if descriptor then
 			local previous = byId[descriptor.id]
 			if not previous or descriptor.routePriority < previous.routePriority or
@@ -960,7 +980,7 @@ local function buildTerminalContainersUncached( startShape, requestedDirection )
 		appendTerminalShapes( descriptors, byId, component.containers, {
 			wireless = false, routeKind = "LOCAL", routeDistance = 0,
 			worldLabel = localWorldLabel
-		} )
+		}, requestedDirection )
 	end
 
 	local state = {
@@ -1012,7 +1032,7 @@ local function buildTerminalContainersUncached( startShape, requestedDirection )
 							endpointId = peer.endpointId,
 							directOnly = peer.directOnly,
 							worldLabel = peerWorldLabel
-						} )
+						}, requestedDirection )
 					else state.offlineEndpoints = state.offlineEndpoints + 1 end
 				end
 			end

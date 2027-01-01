@@ -1,0 +1,122 @@
+{
+  "partList": [
+    {
+      "uuid": "6eded9e1-8f2f-4482-855e-5b57392070cb",
+      "name": "obj_scraplab_mini_resource_collector",
+      "box": {
+        "x": 4,
+        "y": 5,
+        "z": 6
+      },
+      "color": "df7f01",
+      "renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/MiniResourceCollector.rend",
+      "physicsMaterial": "Mechanical",
+      "rotationSet": "PropYX",
+      "showInInventory": true,
+      "carryItem": true,
+      "destroyTime": 1,
+      "flammable": false,
+      "ratings": {
+        "buoyancy": 3,
+        "density": 2,
+        "durability": 5,
+        "friction": 6
+      },
+      "restrictions": {
+        "usable": true
+      },
+      "scripted": {
+        "classname": "MiniResourceCollector",
+        "filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/PortableProduction/MiniResourceCollector.lua",
+        "data": {}
+      },
+      "sticky": "-Y+Y-X+X",
+      "stackSize": 25
+    },
+    {
+      "uuid": "d5a17982-28cf-4301-90d3-38dd02095e8d",
+      "name": "obj_scraplab_mini_refinebot",
+      "box": {
+        "x": 4,
+        "y": 5,
+        "z": 5
+      },
+      "color": "df7f01",
+      "renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/MiniRefinebot.rend",
+      "physicsMaterial": "Mechanical",
+      "rotationSet": "PropY",
+      "showInInventory": true,
+      "carryItem": true,
+      "destroyTime": 1,
+      "flammable": false,
+      "ratings": {
+        "buoyancy": 1,
+        "density": 3,
+        "durability": 7,
+        "friction": 6
+      },
+      "restrictions": {
+        "usable": true
+      },
+      "scripted": {
+        "classname": "MiniRefinebot",
+        "filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/PortableProduction/MiniRefinebot.lua",
+        "data": {
+          "port": {
+            "extended": "3f6f015b-cc76-4fcc-a156-ca8edbf678f8",
+            "retracted": "078d1e18-93f6-498c-b563-4f95515d6361",
+            "origin": [
+              0.5,
+              -1,
+              -2.41
+            ],
+            "scale": 1.2
+          }
+        }
+      },
+      "sticky": "-Y-Z",
+      "stackSize": 25,
+      "pipe": {
+        "type": "Interactable",
+        "outputContainerIndex": 0,
+        "openings": [
+          {
+            "side": "-Z",
+            "direction": "output",
+            "x": 0.5,
+            "y": -1,
+            "z": -2.5
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "3f6f015b-cc76-4fcc-a156-ca8edbf678f8",
+      "name": "obj_scraplab_port_extended",
+      "box": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "color": "df7f01",
+      "renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/MiniPortExtended.rend",
+      "physicsMaterial": "Mechanical",
+      "rotationSet": "PropY",
+      "showInInventory": false
+    },
+    {
+      "uuid": "078d1e18-93f6-498c-b563-4f95515d6361",
+      "name": "obj_scraplab_port_retracted",
+      "box": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "color": "df7f01",
+      "renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/MiniPortRetracted.rend",
+      "physicsMaterial": "Mechanical",
+      "rotationSet": "PropY",
+      "showInInventory": false
+    }
+  ]
+}

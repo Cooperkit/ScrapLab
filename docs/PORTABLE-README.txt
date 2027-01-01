@@ -36,12 +36,61 @@ enable the patch manually. The host chooses Host Only or Every Player.
 This grants commands without changing Survival quests or starting inventory.
 Already broken quest progress may need separate recovery.
 
+RAID DETECTOR
+With the game closed, back up your save and choose Update on the Raid
+Detector card in Patch Bay. The base stays in place. Its five-block height
+clears three previously blocked rows above the signal fin. Check anything
+fastened to those rows and move it to a solid support before driving.
+
+PORTABLE PRODUCTION
+Already installed? Back up your save, close Scrap Mechanic and choose UPDATE
+on Portable Production. Keep the machines in place. If the outlet is already
+on the back, this update only changes the finish on both machines. If your
+old Mini Refinebot had a side outlet, move the pipe or chest to the back,
+opposite the rollers, after loading your world.
+
+Back up the save and close Scrap Mechanic. Arm Patch Bay and turn on
+Portable Production. Use the same patches on each PC. If already installed,
+update Wireless Vacuum Pipe and Network Storage Chest when offered.
+Update Stack Size Modifier after adding or removing parts if prompted.
+
+In a full Craftbot, look just after Small Chest. A Mini Resource Collector
+costs 12 Metal Block Level 1. A Mini Refinebot costs 24 Metal Block Level 1,
+3 Component Kits and 3 Circuit Boards. Each craft produces one machine.
+
+Face the rollers. The pair fits on an 8 by 6 deck with the collector on
+the left. Leave clearance behind the refiner for a pipe or chest.
+Allow two clear blocks beyond both ends of the rack for loaded sticks.
+The collector holds nine sticks in three rows. The refiner has five output
+slots and one separate input. The green shutter stays closed when idle
+or touching a chest and extends into a pipe. Connect a chest side inlet
+directly or use a one-block straight pipe for a lid inlet so it can open.
+Wireless routing respects Auto Send.
+
+Empty and remove both machines from each affected world, inventory, storage,
+creation and crafting queue before disabling this mod. Save and close the game.
+
 AERODYNAMIC WINGS
 Close Scrap Mechanic and back up your save. Click the ScrapLab emblem at
 the top left, arm Patch Bay and enable Aerodynamic Wings. Use matching
 parts and settings on every PC. Look after Thruster Level 1 in a full
 Craftbot. Each wing is one block wide. Lengths are 1, 2, 4 and 6 blocks
 along the arrow. Six-block wings come as a matched pair per craft.
+
+Already using 2.16.1 or earlier 2.17.0 wings? Choose UPDATE on Aerodynamic
+Wings. Update Stack Size Modifier if its card requests it. Inspect existing
+aircraft on a lift. The corrected models now follow their grid cells.
+Reattach any wings that relied on the old orientation or mounting faces.
+Test at low altitude first.
+
+Attach a narrow side edge to the frame. Rotate to choose either side and
+one of four quarter turns. A six-block wing centers between cells 3 and 4.
+Keep the marked faces up and both arrows forward for a matched pair.
+
+Try two 15-degree angled wings with the arrows on top pointing forward.
+The 30- and 45-degree versions offer more lift and braking in level flight.
+One, two or three studs on the trailing edge identify the angle after
+painting. Each angled wing fits one block. Each craft gives four.
 
 Upgrading from the wide-wing test build (2.16.0)? Back up all affected
 saves. Clear the old wings from every save and queue with that version

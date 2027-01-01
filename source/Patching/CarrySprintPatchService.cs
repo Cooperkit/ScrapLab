@@ -837,8 +837,10 @@ namespace RaidRescue
                         state.Target.RelativePath,
                         CarryToolRelativePath,
                         StringComparison.OrdinalIgnoreCase) &&
-                      BetterPlasmaDrillsPatchService.HasIntactCarryPatch(
-                        state.Document.NormalizedText)))
+                        (BetterPlasmaDrillsPatchService.HasIntactCarryPatch(
+                            state.Document.NormalizedText) ||
+                         SteamUpdateRepair.IsVerifiedSharedPartText(
+                            state.Target.RelativePath, state.Document))))
                 {
                     paths.Add(state.Path);
                 }

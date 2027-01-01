@@ -1,0 +1,73 @@
+{
+  "lodList": [
+    {
+      "subMeshMap": {
+        "Housing": {
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_nor.tga"
+          ],
+          "material": "SkelAnimDifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        }
+      },
+      "minViewSize": 65,
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot.dae",
+      "animationList": [
+        {
+          "name": "Refinery_unpack",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_unpack.dae"
+        },
+        {
+          "name": "Refinery_start",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_start.dae"
+        },
+        {
+          "name": "Refinery_use",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_use.dae"
+        },
+        {
+          "name": "Refinery_finish",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_finish.dae"
+        }
+      ]
+    },
+    {
+      "subMeshMap": {
+        "Housing": {
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_nor.tga"
+          ],
+          "material": "SkelAnimDifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        }
+      },
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_lod.dae",
+      "animationList": [
+        {
+          "name": "Refinery_unpack",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_unpack.dae"
+        },
+        {
+          "name": "Refinery_start",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_start.dae"
+        },
+        {
+          "name": "Refinery_use",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_use.dae"
+        },
+        {
+          "name": "Refinery_finish",
+          "file": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniRefinebot_finish.dae"
+        }
+      ]
+    }
+  ]
+}

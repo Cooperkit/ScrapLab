@@ -1,0 +1,457 @@
+{
+	"partList": [
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "df7f01",
+			"flammable": false,
+			"name": "obj_scraplab_wing_standard_1",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingStandard1.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Standard",
+					"length": 1
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "6074b965-dc22-4c2d-a6fc-7048db99c02a"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 2,
+				"z": 1
+			},
+			"color": "df7f01",
+			"flammable": false,
+			"name": "obj_scraplab_wing_standard_2",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingStandard2.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Standard",
+					"length": 2
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "88f14599-bfcc-585e-9759-c7c20f54cf40"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 4,
+				"z": 1
+			},
+			"color": "df7f01",
+			"flammable": false,
+			"name": "obj_scraplab_wing_standard_4",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingStandard4.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Standard",
+					"length": 4
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "e1e4bf74-2ca9-501b-ae97-108821e6e883"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 6,
+				"z": 1
+			},
+			"color": "df7f01",
+			"flammable": false,
+			"name": "obj_scraplab_wing_standard_6",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingStandard6.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Standard",
+					"length": 6
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "4eb65477-b4b9-53fd-9976-61fb2a0b3e9a"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "408fc7",
+			"flammable": false,
+			"name": "obj_scraplab_wing_highlift_1",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingHighLift1.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "HighLift",
+					"length": 1
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "64697674-454e-4385-aef4-fb850e1ffced"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 2,
+				"z": 1
+			},
+			"color": "408fc7",
+			"flammable": false,
+			"name": "obj_scraplab_wing_highlift_2",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingHighLift2.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "HighLift",
+					"length": 2
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "996e5ed1-0901-59b2-991c-817b714beb67"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 4,
+				"z": 1
+			},
+			"color": "408fc7",
+			"flammable": false,
+			"name": "obj_scraplab_wing_highlift_4",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingHighLift4.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "HighLift",
+					"length": 4
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "c9c01652-9938-5c2b-b3d7-5aec1f49bbc3"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 6,
+				"z": 1
+			},
+			"color": "408fc7",
+			"flammable": false,
+			"name": "obj_scraplab_wing_highlift_6",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingHighLift6.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "HighLift",
+					"length": 6
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "f5251dcb-ac7b-52e6-8cdd-393836401f05"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "b42119",
+			"flammable": false,
+			"name": "obj_scraplab_wing_symmetric_1",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingSymmetric1.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Symmetric",
+					"length": 1
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "d4d5366e-a6eb-4cd7-bc8e-a1f4fd4d38d7"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 2,
+				"z": 1
+			},
+			"color": "b42119",
+			"flammable": false,
+			"name": "obj_scraplab_wing_symmetric_2",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingSymmetric2.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Symmetric",
+					"length": 2
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "03e4463f-0558-527b-a7a9-e38ba8eac073"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 4,
+				"z": 1
+			},
+			"color": "b42119",
+			"flammable": false,
+			"name": "obj_scraplab_wing_symmetric_4",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingSymmetric4.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Symmetric",
+					"length": 4
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "6f443164-aa74-5925-9494-3cd17c9f9188"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 6,
+				"z": 1
+			},
+			"color": "b42119",
+			"flammable": false,
+			"name": "obj_scraplab_wing_symmetric_6",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingSymmetric6.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Symmetric",
+					"length": 6
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "f696f1ef-217b-51b8-94cb-bcc6f9809ae2"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "9cdb43",
+			"flammable": false,
+			"name": "obj_scraplab_wing_angled_15",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingAngled15.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Angled",
+					"length": 1,
+					"angle": 15
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "39507b1f-a620-473c-93fb-74ce7c5f384d"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "19b968",
+			"flammable": false,
+			"name": "obj_scraplab_wing_angled_30",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingAngled30.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Angled",
+					"length": 1,
+					"angle": 30
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "438c88e8-6b3c-4837-953c-6aa2defd83c6"
+		},
+		{
+			"box": {
+				"x": 1,
+				"y": 1,
+				"z": 1
+			},
+			"color": "18bcb4",
+			"flammable": false,
+			"name": "obj_scraplab_wing_angled_45",
+			"physicsMaterial": "Metal",
+			"ratings": {
+				"buoyancy": 3,
+				"density": 2,
+				"durability": 4,
+				"friction": 3
+			},
+			"renderable": "$SURVIVAL_DATA/Objects/Renderable/ScrapLab/WingAngled45.rend",
+			"rotationSet": "PropFull",
+			"scripted": {
+				"classname": "ScrapLabWing",
+				"data": {
+					"profile": "Angled",
+					"length": 1,
+					"angle": 45
+				},
+				"filename": "$SURVIVAL_DATA/Scripts/ScrapLab/Parts/AerodynamicWings/ScrapLabWing.lua"
+			},
+			"stackSize": 20,
+			"sticky": "+X-X+Y-Y+Z-Z",
+			"uuid": "bec29e78-d86d-458d-b7db-ba4eec41af5a"
+		}
+	]
+}

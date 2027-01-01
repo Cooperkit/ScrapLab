@@ -1,0 +1,336 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <authoring_tool>ScrapLab Blender MCP</authoring_tool>
+    </contributor>
+    <created>2026-12-31T00:00:00Z</created>
+    <modified>2026-12-31T00:00:00Z</modified>
+    <unit meter="0.010000" name="centimeter" />
+    <up_axis>Y_UP</up_axis>
+  </asset>
+  <library_animations>
+    <animation id="root_jnt-clip" name="root_jnt">
+      <source id="root_jnt-time">
+        <float_array id="root_jnt-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#root_jnt-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="root_jnt-keys">
+        <float_array id="root_jnt-keys-array" count="496">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#root_jnt-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="root_jnt-mode">
+        <Name_array id="root_jnt-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#root_jnt-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="root_jnt-sampler">
+        <input semantic="INPUT" source="#root_jnt-time" />
+        <input semantic="OUTPUT" source="#root_jnt-keys" />
+        <input semantic="INTERPOLATION" source="#root_jnt-mode" />
+      </sampler>
+      <channel source="#root_jnt-sampler" target="root_jnt/matrix" />
+    </animation>
+    <animation id="jnt_grindertop-clip" name="jnt_grindertop">
+      <source id="jnt_grindertop-time">
+        <float_array id="jnt_grindertop-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_grindertop-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_grindertop-keys">
+        <float_array id="jnt_grindertop-keys-array" count="496">1 0 0 0 0 0.99452186 -0.10452858 1.0699999 0 0.10452858 0.99452186 -0.43000001 0 0 0 1 1 0 0 0 0 0.99459797 -0.10380228 1.0699999 0 0.10380228 0.99459797 -0.43000001 0 0 0 1 1 0 0 0 0 0.99481297 -0.10172123 1.0699999 0 0.10172123 0.99481297 -0.43000001 0 0 0 1 1 0 0 0 0 0.99514377 -0.098432161 1.0699999 0 0.098432161 0.99514377 -0.43000001 0 0 0 1 1 0 0 0 0 0.99556458 -0.094080821 1.0699999 0 0.094080821 0.99556458 -0.43000001 0 0 0 1 1 0 0 0 0 0.99604821 -0.088813908 1.0699999 0 0.088813908 0.99604821 -0.43000001 0 0 0 1 1 0 0 0 0 0.99656808 -0.082777329 1.0699999 0 0.082777329 0.99656808 -0.43000001 0 0 0 1 1 0 0 0 0 0.99709886 -0.076117732 1.0699999 0 0.076117732 0.99709886 -0.43000001 0 0 0 1 1 0 0 0 0 0.9976179 -0.06898237 1.0699999 0 0.06898237 0.9976179 -0.43000001 0 0 0 1 1 0 0 0 0 0.99810594 -0.061518423 1.0699999 0 0.061518423 0.99810594 -0.43000001 0 0 0 1 1 0 0 0 0 0.99854773 -0.053873669 1.0699999 0 0.053873669 0.99854773 -0.43000001 0 0 0 1 1 0 0 0 0 0.99893242 -0.046195988 1.0699999 0 0.046195988 0.99893242 -0.43000001 0 0 0 1 1 0 0 0 0 0.99925339 -0.038634218 1.0699999 0 0.038634218 0.99925339 -0.43000001 0 0 0 1 1 0 0 0 0 0.99950892 -0.031336423 1.0699999 0 0.031336423 0.99950892 -0.43000001 0 0 0 1 1 0 0 0 0 0.99970102 -0.024451204 1.0699999 0 0.024451204 0.99970102 -0.43000001 0 0 0 1 1 0 0 0 0 0.99983567 -0.018127164 1.0699999 0 0.018127164 0.99983567 -0.43000001 0 0 0 1 1 0 0 0 0 0.99992168 -0.012513072 1.0699999 0 0.012513072 0.99992168 -0.43000001 0 0 0 1 1 0 0 0 0 0.9999699 -0.0077568707 1.0699999 0 0.0077568707 0.9999699 -0.43000001 0 0 0 1 1 0 0 0 0 0.99999195 -0.0040070903 1.0699999 0 0.0040070903 0.99999195 -0.43000001 0 0 0 1 1 0 0 0 0 0.99999899 -0.0014119144 1.0699999 0 0.0014119144 0.99999899 -0.43000001 0 0 0 1 1 0 0 0 0 1 -0.00011920929 1.0699999 0 0.00011920929 1 -0.43000001 0 0 0 1 1 0 0 0 0 0.99999964 -0.00083708751 1.0699999 0 0.00083708751 0.99999964 -0.43000001 0 0 0 1 1 0 0 0 0 0.99998486 -0.0054976665 1.0699999 0 0.0054976665 0.99998486 -0.43000001 0 0 0 1 1 0 0 0 0 0.99992275 -0.012430348 1.0699999 0 0.012430348 0.99992275 -0.43000001 0 0 0 1 1 0 0 0 0 0.99982381 -0.018769592 1.0699999 0 0.018769592 0.99982381 -0.43000001 0 0 0 1 1 0 0 0 0 0.99976027 -0.021895329 1.0699999 0 0.021895329 0.99976027 -0.43000001 0 0 0 1 1 0 0 0 0 0.99978954 -0.020516625 1.0699999 0 0.020516625 0.99978954 -0.43000001 0 0 0 1 1 0 0 0 0 0.99988443 -0.01520289 1.0699999 0 0.01520289 0.99988443 -0.43000001 0 0 0 1 1 0 0 0 0 0.9999668 -0.0081495335 1.0699999 0 0.0081495335 0.9999668 -0.43000001 0 0 0 1 1 0 0 0 0 0.99999744 -0.0022721272 1.0699999 0 0.0022721272 0.99999744 -0.43000001 0 0 0 1 1 0 0 0 0 1 0 1.0699999 0 0 1 -0.43000001 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_grindertop-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_grindertop-mode">
+        <Name_array id="jnt_grindertop-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_grindertop-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_grindertop-sampler">
+        <input semantic="INPUT" source="#jnt_grindertop-time" />
+        <input semantic="OUTPUT" source="#jnt_grindertop-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_grindertop-mode" />
+      </sampler>
+      <channel source="#jnt_grindertop-sampler" target="jnt_grindertop/matrix" />
+    </animation>
+    <animation id="jnt_handle-clip" name="jnt_handle">
+      <source id="jnt_handle-time">
+        <float_array id="jnt_handle-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_handle-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_handle-keys">
+        <float_array id="jnt_handle-keys-array" count="496">1 0 0 0 0 1 0 1.0420001 0 0 1 0.81900001 0 0 0 1 1 0 0 0 0 0.99999976 -0.00066733354 1.0420001 0 0.00066733354 0.99999976 0.81900001 0 0 0 1 1 0 0 0 0 0.99999654 -0.0026404827 1.0420001 0 0.0026404827 0.99999654 0.81900001 0 0 0 1 1 0 0 0 0 0.99998301 -0.0058331159 1.0420001 0 0.0058331159 0.99998301 0.81900001 0 0 0 1 1 0 0 0 0 0.99994892 -0.010105676 1.0420001 0 0.010105676 0.99994892 0.81900001 0 0 0 1 1 0 0 0 0 0.99988341 -0.01527107 1.0420001 0 0.01527107 0.99988341 0.81900001 0 0 0 1 1 0 0 0 0 0.99977732 -0.021103246 1.0420001 0 0.021103246 0.99977732 0.81900001 0 0 0 1 1 0 0 0 0 0.99962598 -0.027347254 1.0420001 0 0.027347254 0.99962598 0.81900001 0 0 0 1 1 0 0 0 0 0.99943101 -0.03372959 1.0420001 0 0.03372959 0.99943101 0.81900001 0 0 0 1 1 0 0 0 0 0.99920082 -0.039970953 1.0420001 0 0.039970953 0.99920082 0.81900001 0 0 0 1 1 0 0 0 0 0.99895066 -0.045798965 1.0420001 0 0.045798965 0.99895066 0.81900001 0 0 0 1 1 0 0 0 0 0.99870074 -0.050958727 1.0420001 0 0.050958727 0.99870074 0.81900001 0 0 0 1 1 0 0 0 0 0.99847394 -0.055225156 1.0420001 0 0.055225156 0.99847394 0.81900001 0 0 0 1 1 0 0 0 0 0.99829251 -0.05841266 1.0420001 0 0.05841266 0.99829251 0.81900001 0 0 0 1 1 0 0 0 0 0.99817532 -0.060382329 1.0420001 0 0.060382329 0.99817532 0.81900001 0 0 0 1 1 0 0 0 0 0.99813479 -0.061048433 1.0420001 0 0.061048433 0.99813479 0.81900001 0 0 0 1 1 0 0 0 0 0.99817532 -0.060382329 1.0420001 0 0.060382329 0.99817532 0.81900001 0 0 0 1 1 0 0 0 0 0.99829251 -0.05841266 1.0420001 0 0.05841266 0.99829251 0.81900001 0 0 0 1 1 0 0 0 0 0.99847394 -0.055225156 1.0420001 0 0.055225156 0.99847394 0.81900001 0 0 0 1 1 0 0 0 0 0.99870074 -0.050958727 1.0420001 0 0.050958727 0.99870074 0.81900001 0 0 0 1 1 0 0 0 0 0.99895066 -0.045798965 1.0420001 0 0.045798965 0.99895066 0.81900001 0 0 0 1 1 0 0 0 0 0.99920082 -0.039970953 1.0420001 0 0.039970953 0.99920082 0.81900001 0 0 0 1 1 0 0 0 0 0.99943101 -0.03372959 1.0420001 0 0.03372959 0.99943101 0.81900001 0 0 0 1 1 0 0 0 0 0.99962598 -0.027347254 1.0420001 0 0.027347254 0.99962598 0.81900001 0 0 0 1 1 0 0 0 0 0.99977732 -0.021103246 1.0420001 0 0.021103246 0.99977732 0.81900001 0 0 0 1 1 0 0 0 0 0.99988341 -0.01527107 1.0420001 0 0.01527107 0.99988341 0.81900001 0 0 0 1 1 0 0 0 0 0.99994892 -0.010105676 1.0420001 0 0.010105676 0.99994892 0.81900001 0 0 0 1 1 0 0 0 0 0.99998301 -0.0058331159 1.0420001 0 0.0058331159 0.99998301 0.81900001 0 0 0 1 1 0 0 0 0 0.99999654 -0.0026404827 1.0420001 0 0.0026404827 0.99999654 0.81900001 0 0 0 1 1 0 0 0 0 0.99999976 -0.00066733354 1.0420001 0 0.00066733354 0.99999976 0.81900001 0 0 0 1 1 0 0 0 0 1 0 1.0420001 0 0 1 0.81900001 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_handle-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_handle-mode">
+        <Name_array id="jnt_handle-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_handle-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_handle-sampler">
+        <input semantic="INPUT" source="#jnt_handle-time" />
+        <input semantic="OUTPUT" source="#jnt_handle-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_handle-mode" />
+      </sampler>
+      <channel source="#jnt_handle-sampler" target="jnt_handle/matrix" />
+    </animation>
+    <animation id="jnt_l_upper_grinder-clip" name="jnt_l_upper_grinder">
+      <source id="jnt_l_upper_grinder-time">
+        <float_array id="jnt_l_upper_grinder-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_l_upper_grinder-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_l_upper_grinder-keys">
+        <float_array id="jnt_l_upper_grinder-keys-array" count="496">1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_l_upper_grinder-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_l_upper_grinder-mode">
+        <Name_array id="jnt_l_upper_grinder-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_l_upper_grinder-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_l_upper_grinder-sampler">
+        <input semantic="INPUT" source="#jnt_l_upper_grinder-time" />
+        <input semantic="OUTPUT" source="#jnt_l_upper_grinder-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_l_upper_grinder-mode" />
+      </sampler>
+      <channel source="#jnt_l_upper_grinder-sampler" target="jnt_l_upper_grinder/matrix" />
+    </animation>
+    <animation id="jnt_r_upper_grinder-clip" name="jnt_r_upper_grinder">
+      <source id="jnt_r_upper_grinder-time">
+        <float_array id="jnt_r_upper_grinder-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_r_upper_grinder-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_r_upper_grinder-keys">
+        <float_array id="jnt_r_upper_grinder-keys-array" count="496">1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1 1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_r_upper_grinder-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_r_upper_grinder-mode">
+        <Name_array id="jnt_r_upper_grinder-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_r_upper_grinder-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_r_upper_grinder-sampler">
+        <input semantic="INPUT" source="#jnt_r_upper_grinder-time" />
+        <input semantic="OUTPUT" source="#jnt_r_upper_grinder-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_r_upper_grinder-mode" />
+      </sampler>
+      <channel source="#jnt_r_upper_grinder-sampler" target="jnt_r_upper_grinder/matrix" />
+    </animation>
+    <animation id="jnt_front_drum-clip" name="jnt_front_drum">
+      <source id="jnt_front_drum-time">
+        <float_array id="jnt_front_drum-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_front_drum-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_front_drum-keys">
+        <float_array id="jnt_front_drum-keys-array" count="496">1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1 1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_front_drum-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_front_drum-mode">
+        <Name_array id="jnt_front_drum-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_front_drum-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_front_drum-sampler">
+        <input semantic="INPUT" source="#jnt_front_drum-time" />
+        <input semantic="OUTPUT" source="#jnt_front_drum-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_front_drum-mode" />
+      </sampler>
+      <channel source="#jnt_front_drum-sampler" target="jnt_front_drum/matrix" />
+    </animation>
+    <animation id="jnt_rear_drum-clip" name="jnt_rear_drum">
+      <source id="jnt_rear_drum-time">
+        <float_array id="jnt_rear_drum-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_rear_drum-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_rear_drum-keys">
+        <float_array id="jnt_rear_drum-keys-array" count="496">1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1 1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_rear_drum-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_rear_drum-mode">
+        <Name_array id="jnt_rear_drum-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_rear_drum-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_rear_drum-sampler">
+        <input semantic="INPUT" source="#jnt_rear_drum-time" />
+        <input semantic="OUTPUT" source="#jnt_rear_drum-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_rear_drum-mode" />
+      </sampler>
+      <channel source="#jnt_rear_drum-sampler" target="jnt_rear_drum/matrix" />
+    </animation>
+    <animation id="jnt_suction-clip" name="jnt_suction">
+      <source id="jnt_suction-time">
+        <float_array id="jnt_suction-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_suction-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_suction-keys">
+        <float_array id="jnt_suction-keys-array" count="496">1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1 1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#jnt_suction-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="jnt_suction-mode">
+        <Name_array id="jnt_suction-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#jnt_suction-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="jnt_suction-sampler">
+        <input semantic="INPUT" source="#jnt_suction-time" />
+        <input semantic="OUTPUT" source="#jnt_suction-keys" />
+        <input semantic="INTERPOLATION" source="#jnt_suction-mode" />
+      </sampler>
+      <channel source="#jnt_suction-sampler" target="jnt_suction/matrix" />
+    </animation>
+    <animation id="rendable_jnt-clip" name="rendable_jnt">
+      <source id="rendable_jnt-time">
+        <float_array id="rendable_jnt-time-array" count="31">0 0.033333333 0.066666667 0.1 0.13333333 0.16666667 0.2 0.23333333 0.26666667 0.3 0.33333333 0.36666667 0.4 0.43333333 0.46666667 0.5 0.53333333 0.56666667 0.6 0.63333333 0.66666667 0.7 0.73333333 0.76666667 0.8 0.83333333 0.86666667 0.9 0.93333333 0.96666667 1</float_array>
+        <technique_common>
+          <accessor source="#rendable_jnt-time-array" count="31" stride="1">
+            <param name="TIME" type="float" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="rendable_jnt-keys">
+        <float_array id="rendable_jnt-keys-array" count="496">1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1 1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1</float_array>
+        <technique_common>
+          <accessor source="#rendable_jnt-keys-array" count="31" stride="16">
+            <param name="TRANSFORM" type="float4x4" />
+          </accessor>
+        </technique_common>
+      </source>
+      <source id="rendable_jnt-mode">
+        <Name_array id="rendable_jnt-mode-array" count="31">LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR LINEAR</Name_array>
+        <technique_common>
+          <accessor source="#rendable_jnt-mode-array" count="31" stride="1">
+            <param name="INTERPOLATION" type="Name" />
+          </accessor>
+        </technique_common>
+      </source>
+      <sampler id="rendable_jnt-sampler">
+        <input semantic="INPUT" source="#rendable_jnt-time" />
+        <input semantic="OUTPUT" source="#rendable_jnt-keys" />
+        <input semantic="INTERPOLATION" source="#rendable_jnt-mode" />
+      </sampler>
+      <channel source="#rendable_jnt-sampler" target="rendable_jnt/matrix" />
+    </animation>
+  </library_animations>
+  <library_visual_scenes>
+    <visual_scene id="Rig" name="Rig">
+      <node id="root_jnt" name="root_jnt" sid="root_jnt" type="JOINT">
+        <matrix sid="matrix">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <node id="jnt_grindertop" name="jnt_grindertop" sid="jnt_grindertop" type="JOINT">
+          <matrix sid="matrix">1 0 0 0 0 1 0 1.0699999 0 0 1 -0.43000001 0 0 0 1</matrix>
+          <node id="jnt_handle" name="jnt_handle" sid="jnt_handle" type="JOINT">
+            <matrix sid="matrix">1 0 0 0 0 1 0 1.0420001 0 0 1 0.81900001 0 0 0 1</matrix>
+          </node>
+          <node id="jnt_l_upper_grinder" name="jnt_l_upper_grinder" sid="jnt_l_upper_grinder" type="JOINT">
+            <matrix sid="matrix">1 0 0 -0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1</matrix>
+          </node>
+          <node id="jnt_r_upper_grinder" name="jnt_r_upper_grinder" sid="jnt_r_upper_grinder" type="JOINT">
+            <matrix sid="matrix">1 0 0 0.66900003 0 1 0 -0.45299983 0 0 1 1.6930001 0 0 0 1</matrix>
+          </node>
+        </node>
+        <node id="jnt_front_drum" name="jnt_front_drum" sid="jnt_front_drum" type="JOINT">
+          <matrix sid="matrix">1 0 0 0 0 1 0 -1.285 0 0 1 1.66 0 0 0 1</matrix>
+        </node>
+        <node id="jnt_rear_drum" name="jnt_rear_drum" sid="jnt_rear_drum" type="JOINT">
+          <matrix sid="matrix">1 0 0 0 0 1 0 -1.156 0 0 1 0.65799999 0 0 0 1</matrix>
+        </node>
+        <node id="jnt_suction" name="jnt_suction" sid="jnt_suction" type="JOINT">
+          <matrix sid="matrix">1 0 0 0 0 1 0 -0.3499999 0 0 1 2.1700001 0 0 0 1</matrix>
+        </node>
+        <node id="rendable_jnt" name="rendable_jnt" sid="rendable_jnt" type="JOINT">
+          <matrix sid="matrix">1 0 0 0 0 7.5497901e-08 -1 -0.3499999 0 1 7.5497901e-08 1.6 0 0 0 1</matrix>
+        </node>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Rig" />
+  </scene>
+</COLLADA>

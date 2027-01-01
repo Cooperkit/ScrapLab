@@ -168,6 +168,7 @@ namespace RaidRescue
         static StackSizeModifierPatchService()
         {
             AerodynamicWingsPatchService.AddStackBases(KnownCustomBases);
+            PortableProductionPatchService.AddStackBases(KnownCustomBases);
         }
 
         public static GamePatchResult GetStatus()

@@ -1,76 +1,72 @@
-# Aerodynamic Wings • ScrapLab 2.16.1
+# Aerodynamic Wings • ScrapLab 2.17.0
 
-![The three wing families side by side at a common scale](../modeling/preview/wings.png)
+![15°, 30° and 45° wings with one, two and three studs](../modeling/preview/angled-wings.png)
+
+All three angled wings fit a **single block**. The angle is built into the model and the flight physics. You can use one without a bearing. The raised end of the arrow points toward the nose. Count the studs on the trailing edge to tell repainted parts apart.
+
+| Wing | Marking | Suggested use |
+| --- | --- | --- |
+| 15° | Lime, one stud | Start here for extra lift on a level aircraft. |
+| 30° | Green, two studs | More lift at a given forward speed, with more braking. |
+| 45° | Turquoise, three studs | Strongest braking of the three. Try on a rotor or as an air brake. |
+
+## Install or update
+
+1. Close Scrap Mechanic and back up the world. Use matching versions and flight settings on the host and each guest PC.
+2. Run `ScrapLab.exe`, click the top-left emblem and arm **Patch Bay**. Enable **Aerodynamic Wings** or select **Update** if you already have it. Apply any requested **Stack Size Modifier** update. Better Crafting is independent.
+3. Open a full Craftbot, level 1–5. Look after **Thruster Level 1**. All [15 recipes](BETTER-CRAFTING-RECIPES.md#aerodynamic-wings) are unlocked by default. Choose one angle per craft. Four Metal Block Level 1, four Wood Block Level 1 and one Glue make **four** matching angled wings in ten seconds before speed bonuses.
+
+**Coming from 2.16.1 or the first 2.17.0 build?** Choose **Update** with the wings still installed. Part IDs, grid dimensions, recipes and the flight setting carry over. The update leaves your saves alone. Inspect existing aircraft on a lift before flying. A wing oriented to compensate for the old mesh may need to be remounted, especially if it was attached by its top, bottom, nose or tail. Players coming from 2.16.1 should also test at low altitude because the pressure model has changed.
+
+## Mounting a wing
+
+Attach either narrow side edge to a frame, bearing or another panel. The placement key cycles through four quarter turns for each side. For a matched pair, keep both marked faces up and both arrows pointing forward. For a vertical fin, mount a side edge to the deck and point the arrow forward.
+
+The center of a 1×6×1 panel lies between the third and fourth cells along the arrow. The collision surface follows the airfoil, including the pitch of each angled wing. The nose, tail and broad faces cannot serve as mounting faces. [See the placement checks](#verification).
 
 ## First flight
 
-1. Close Scrap Mechanic. Back up your save and start with a disposable test world. Use matching game files, mod versions and settings on the host and guests.
-2. Run `ScrapLab.exe`, click the top-left emblem and arm Patch Bay. Enable **Aerodynamic Wings**. If you already use Stack Size Modifier, apply its **Update** when the item catalog changes. **Better Crafting** is independent.
-3. Open a full Craftbot, level 1–5. Look after **Thruster Level 1**. These wings are unlocked by default. [All 12 recipes](BETTER-CRAFTING-RECIPES.md#aerodynamic-wings) use level 1 wood, level 1 metal and glue. High-Lift also uses plastic.
-4. For a first test, craft one pair of six-block Standard panels. Attach them to opposite sides of a lightweight frame near the center of mass, both stamps up and both arrows pointing forward. Fit centered thrust and a small tail aft of the main wings. Rotate the parts individually so the markings agree.
-5. Take the creation off the lift. Accelerate straight ahead and use gentle pitch input. If it pitches abruptly, move the wings closer to the balance point and check that the thrust line passes through it. If it stalls, lower the nose to regain speed. Mount extra panels side by side or try High-Lift if a heavier build needs more lift.
+Start with a lightweight frame, centered thrust and a small tail behind the balance point. Mount matching 15° panels on opposite sides near the center of mass. Both marked faces should be on top with both arrows forward. To add more area, place panels side by side.
 
-| Profile | Default color and markings | Use |
-| --- | --- | --- |
-| Standard | Amber, solid arrow | Main wings and cruising |
-| High-Lift | Blue, double chevron and thicker nose | More lift at low speed, with more drag |
-| Symmetric | Red, split arrow and hinge marks | Zero lift at level incidence. Use on bearings for elevators or ailerons. Mount upright for fins and rudders. |
+Take the creation off the lift, accelerate straight ahead and pull up gently. If it pitches abruptly, move the wings closer to the center of mass and check the thrust line. If it slows down too much, decrease the angle before adding thrust. Try the same build with flight paused to compare.
 
-Every profile comes in **1×1×1, 1×2×1, 1×4×1 and 1×6×1** (width × length × height). Each wing is one block wide. The second number measures the distance along the arrow from the trailing edge to the nose. To increase the wingspan, mount panels side by side. The shapes are paintable and support all 24 placement rotations. A full-height box provides attachment faces even where the metal skin tapers.
+For a propeller, use a bearing with blades on opposite sides of the hub. Point each arrow along **that blade’s direction of travel** around the hub. Opposite blades need opposite arrow directions with the same marked face toward the desired thrust. Start slowly, then reverse both arrows if the thrust goes the wrong way.
 
-One craft produces four singles, two doubles, one four-block wing or a pair of six-block wings. One glue binds four blocks of wing. Crafting sixes in pairs keeps the material cost and time per block constant within a profile.
+## Original panels
+
+![The three original wing profiles at a common scale](../modeling/preview/wings.png)
+
+| Profile | Built-in incidence | Use |
+| --- | ---: | --- |
+| Standard | 3° | Amber single arrow. Gentle lift in forward flight. |
+| High-Lift | 6° | Blue double chevron. More lift and resistance than Standard. |
+| Symmetric | 0° | Red split arrow. Neutral when moving edge-on. Place upright as a fin or mount on a bearing for pitch, roll or yaw. |
+
+Each profile comes in **1×1×1, 1×2×1, 1×4×1 and 1×6×1**. The second number measures length along the arrow. One craft makes four singles, two doubles, one four-block panel or a pair of six-block wings. High-Lift also requires plastic. All 15 parts support paint and the same eight side-mount orientations.
 
 ### Upgrading from the wide wings
 
-Only the 2.16.0 test build used wider panels. If you never installed them, enable the new pack directly. If you still have the old pack installed, back up every affected save and clear the wide wings from your worlds, inventories, chests, blueprints and crafting queues with the old version active. Save, close the game and disable Aerodynamic Wings in **2.16.0**. Then enable the new pack in **2.16.1**. Keep the old pack in place if you still need those creations.
-
-The single-block IDs remain the same. The other nine parts have new IDs so existing aircraft cannot silently change shape or collide with adjacent blocks. ScrapLab checks for the earlier pack before changing the wing catalog. It does not convert saved creations.
+Only the 2.16.0 test build used wider panels. If you used it, back up each affected save and clear the wide wings from worlds, inventories, chests, blueprints and queues **while 2.16.0 is active**. Save, exit the game and disable the pack in 2.16.0 before installing the current version. Keep the old pack if you still need those aircraft. The nine multi-block parts received new IDs in 2.16.1. ScrapLab refuses to silently reshape those saved creations.
 
 ### Pause and removal
 
-- **Pause** turns off wing lift and drag while retaining IDs, collisions, inventory items, paint, recipes and models. **Resume** restores flight. Change either with the game closed.
-- **Remove** unregisters all 12 shapes. Before using the switch, clear all wing items from creations, lifts, storage, inventories, dropped items and crafting queues. Check every affected save and any shared blueprints. Back up and close the game. Use Pause if any creation still needs the parts.
-- After Steam changes files, recheck each installed mod before opening a save. Repair missing registrations or graphics in Patch Bay. Investigate a conflict before loading a world. The app does not rewrite world saves to install, pause or remove this mod.
+- **Pause** stops wing forces and keeps all parts, collisions, paint, stacks and recipes. **Resume** restores flight. Close the game first.
+- Before **Remove**, clear wings from creations, lifts, storage, inventories, dropped items and queues. Check all affected saves and blueprints. Save, close the game and make a backup.
+- After Steam changes files, check each mod in Patch Bay before opening a modded save. Repair missing registrations or graphics and review conflicts. The installer leaves world saves alone.
 
-## How it works
+## Flight model
 
-[The part definitions](../source/Patching/Parts/AerodynamicWings/AerodynamicWings.shapeset) assign a stable ID, length and profile to each surface. Each part has a near and distant model and a matching inventory image. All 12 parts share one paintable material with three 512×512 textures. The helper registers the items, translations in 11 languages, icons, Craftbot recipes and default unlocks as one reversible operation. Its [catalog](../source/Patching/AerodynamicWingsCatalog.cs) and [patch service](../source/Patching/AerodynamicWingsPatchService.cs) preserve unrelated registrations during removal.
+The reference is [Wings by DasEtwas, Workshop 1390938191](https://steamcommunity.com/sharedfiles/filedetails/?id=1390938191). The comparison used the installed airfoil script. ScrapLab ships its own [server code](../source/Patching/Parts/AerodynamicWings/ScrapLabWing.lua), [models](../source/Patching/Parts/Models/Aero) and [part definitions](../source/Patching/Parts/AerodynamicWings/AerodynamicWings.shapeset). The Workshop mod is not required.
 
-[ScrapLabWing.lua](../source/Patching/Parts/AerodynamicWings/ScrapLabWing.lua) runs on the server. Each loaded panel registers at creation and leaves on unload or destruction. On a fixed step the script takes one motion snapshot per participating body. It skips static or stationary bodies and both kinds of lift. It reads current body membership so a weld, split or bearing can change which body receives the force.
+For each quarter-meter cell, the server measures velocity through the wing face, including local rotation. The face normal in local coordinates is `n = (0, −sin θ, cos θ)`. With `u = −velocity · n`, the pressure impulse before safety limits is `n × (0.5 × 2.75 × 0.0625 × u × |u| × 40 × dt)`. Doubling the speed through the face gives four times the pressure. Moving parallel to it adds no aerodynamic drag. Reversing the motion reverses the force. There is no separate stall curve or extra brake along the surface. The game still handles its own drag.
 
-The marked face points along local +Z, the rounded nose along +Y and the one-block width along X. Each quarter-meter section along the length uses the body's linear velocity plus the angular velocity crossed with its displacement from the center of mass. Pitch changes the normal speed of the front and rear sections in opposite directions. The script skips submerged sections. Lift acts across the projected flow and drag opposes it. Lift fades at steep angles and cuts out in reverse. The pressure term stops increasing above 60 game units per second. A second limit bounds the impulse at a long time step.
+ScrapLab samples each section of long panels independently. A spinning wing tip and the section near its hub can have different speeds. Submerged sections do no work. The script sums impulses and their moments around the body’s center of mass, then uses at most one linear and one angular impulse per moving body per step. This follows the [game physics API](https://scrapmechanic.com/api/namespace_Game_sm_physics.html). Static bodies, both types of lift and paused wings skip simulation.
 
-The script adds each off-center moment once and applies at most one linear and one angular impulse per body. There is no world search, per-frame raycast, idle animation or wing networking loop. The engine interfaces are documented in [ShapeClass](https://scrapmechanic.com/api/class_Game_ShapeClass.html), [Body](https://scrapmechanic.com/api/userdata_Game_Body.html) and [sm.physics](https://scrapmechanic.com/api/namespace_Game_sm_physics.html).
+Rising pressure ramps up. Falling pressure releases immediately, and a reversal clears the previous direction. A cell cannot receive more than its mass times its normal speed in one step. This limits bounce on very light or fast-spinning builds. Speeds at or below 0.08 units per second produce no impulse. Speeds above 600 temporarily disable that section for 400 game ticks.
 
-## Verification on Scrap Mechanic 1.1.0.917
+## Verification
 
-The tests used two isolated copies of Steam build 27478613. One had the original game targets. The other included the existing mods and a 5× stack profile. No player save or running game was needed.
-
-| Check | Observed result |
-| --- | --- |
-| Craftbot data and Lua | With both options enabled, 527 → 543 recipes in the clean fixture and 529 → 545 with logistics. All 12 wings had a valid item, recipe, title and unlock. The tests cover ingredient shortage, queueing, early collection, a full inventory and collecting once. |
-| Better Crafting | The [audit](BETTER-CRAFTING-RECIPES.md) verified all 61 decorative adjustments and four new recipes. 52 decorative recipes still required their normal unlocks. Tested all four heads through 24 grid and collection cases including mixed inventories, stale selections and missing inputs. The repeat handler delivered eight batches to simulated storage. It waited for the selected head when only other types were available. The helper recognized and upgraded the original eight-file install. |
-| Assets | Blender reimported 24 meshes. The game's Assimp importer accepted both detail levels. Checked bounds, normals, paint channels, UVs, 19 custom icon cells, unchanged atlas pixels elsewhere and 132 localized wing entries. The map catalog resolved every wing and all three texture routes. |
-| Server script | Exercised 24 rotations per part and 8,712 velocity cases, including pitch damping, reverse flow, stall, immersion, splitting and unloading. A six-block panel and six singles gave matching forces and moments at equal mass, including partial immersion. The separate physics sweep compared 12,960 cases. |
-| Paused state | One script file changed. All parts remained installed. Running all 12 panel callbacks produced zero body snapshots, liquid checks or impulses. Reapplying preserved pause. |
-| Patching | Tested clean installs, older patches, both logistics orders, independent removal and flight pause. The helper refused to overwrite the previous wide-wing pack. Locking the final Craftbot script left all 11 Better Crafting targets unchanged during installation and removal. |
-| All Mods | Installed 14 gameplay mods, touched zero files on repeat and removed all 14. Verified 117 original hashes afterward. The first trial exposed a temporary Windows replacement failure in Resource Locator. The known-build installer now uses the shared retry function. A controlled overlapping lock passed on both install and removal. |
-| Model rollback | Injected a write failure on the six-block Symmetric model. Installation rollback preserved all 9,714 checked files, and removal rollback preserved all 10,000 files on the mixed fixture. |
-| Recovery | Simulated Steam restoring the core, decorative and reward recipes, the recipe manager, Craftbot script, icon XML and PNG. Removed a paused flight script. All were repairable. Edited scripts, shapes, recipe entries and unrelated XML changes were refused. Removal restored 33 files byte for byte. |
-
-### Script timing
-
-These are milliseconds per simulated fixed step in a standalone Lua 5.4 host with mock vector, liquid, body and impulse calls. Each entry is the median of seven 40-step runs after warm-up. The numbers cover callback and calculation cost in this harness. Game engine calls, solver time, GPU work and network behavior require an in-game measurement.
-
-| Moving cells | One body, 6-cell panels | One body, singles | Separate body per single |
-| ---: | ---: | ---: | ---: |
-| 6 | 0.012 | 0.042 | 0.072 |
-| 30 | 0.065 | 0.301 | 0.336 |
-| 126 | 0.315 | 1.292 | 1.429 |
-| 252 | 0.616 | 2.551 | 2.904 |
-
-At a forward speed of 20 the script gave a bare level Standard panel 23.46 units/s² of upward acceleration and High-Lift 46.11. Symmetric gave zero. These values exclude the mass of the frame, pilot, thrust equipment and cargo. They are calibration points. The flight model has no wind, wing interference or engine-level fluid simulation.
-
-**In-game checks still needed**
-
-Check actual takeoff speed for a complete vehicle, steering authority, paint under the native shader, the sign of turns on a real hinged surface, collision fit, interaction with the waterline and remote pilot smoothing. Test a lightweight pair first. Compare against the same vehicle with flight paused, and use a second player to check multiplayer behavior. Also check which ingredient the native Craftbot displays when filtering for Scrap Metal Blocks and queue one of each head. Offline tests exercise the game scripts with simulated GUI and network calls.
+- The subscribed script and ScrapLab matched on 8,640 first-step comparisons at 40 Hz for 0°, 15°, 30° and 45° single cells. These comparisons used six speeds from 0.1 to 60 and 360 directions at a test mass of four per cell. Protective limits and per-section rotation can intentionally change results outside those cases.
+- Tested 360 placements and 16,335 speed and incidence cases. In 12,960 additional comparisons, a moving long wing matched the equivalent singles over two ticks, including partial immersion. Pausing stopped all body snapshots, water queries and impulses.
+- Verified the three angles on both mesh detail levels with the game importer. Checked map models, inventory icons, all 165 localized entries, queueing, payments, unlocks and collection. Tested updates from active and paused 2.16.1 installations with custom stack sizes and other mods present.
+- These are offline tests. A live pilot should check takeoff, steering, rotor thrust, painted appearance, water transitions and multiplayer behavior on a backed-up world.

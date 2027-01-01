@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.17.0 - 2027-01-01
+
+- The Raid Detector now uses a tapered collision hull on a 3 × 5 × 4 grid.
+  This clears three rows of empty space above the fin. Its base stays in
+  place. Check attachments to the old upper rows after updating.
+- Aerodynamic Wings update 4 centers all 15 models and their collision
+  shapes on the construction grid. Either side mounts in four rotations.
+  Choose **Update**, then check existing wings on a lift before flying.
+  The update keeps part IDs, grid sizes and the paused or active setting.
+- Added [Portable Production](docs/PORTABLE-PRODUCTION.md) to Patch Bay.
+  A full Craftbot can make a nine-stick Mini Resource Collector and a
+  five-slot Mini Refinebot. Both work with the standard machines.
+- The Mini Refinebot has four skeletal clips, moving jaws, paired rollers,
+  material effects and a rear outlet that retracts against a direct chest.
+  Both machines have paintable panels and a stamped steel finish.
+- Updated Wireless Vacuum Pipe and Network Storage Chest to recognize the
+  mini outlet. Both allow withdrawal while keeping deposits out of refiner
+  outputs. Choose **Update** on those installed cards before using wireless.
+- [Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md) now responds to air moving
+  through each wing face. Reversing motion reverses pressure. Edge-on flight
+  has no added drag. Rotating panels still respond along their full length.
+- Added three [pre-angled single-block wings](modeling/preview/angled-wings.png)
+  at 15°, 30° and 45°. A full Craftbot makes four of one angle per batch.
+- Choose **Update** in Patch Bay to keep all 12 prior wing IDs, sizes and the
+  current flight mode. Existing aircraft may need more speed or pitch.
+  Recheck Stack Size Modifier if prompted.
+
 ## 2.16.1 - 2026-12-31
 
 - Added [Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md). Craft 12 paintable

@@ -1,6 +1,6 @@
-# Better Crafting • ScrapLab 2.16.1
+# Better Crafting • ScrapLab 2.17.0
 
-Of the 529 existing recipes in the tested full Craftbot, **61 changed**. 37 use fewer materials per craft and 24 make more pieces for the old cost. The other 468 stayed the same. The comparison includes the two existing logistics recipes. Better Crafting also adds four recycling options. The [12 wing recipes](#aerodynamic-wings) belong to a separate switch.
+Of the 529 existing recipes in the tested full Craftbot, **61 changed**. 37 use fewer materials per craft and 24 make more pieces for the old cost. The other 468 stayed the same. The comparison includes the two existing logistics recipes. Better Crafting also adds four recycling options. The [15 wing recipes](#aerodynamic-wings) belong to a separate switch.
 
 ## Totebot recycling
 
@@ -154,6 +154,9 @@ Enabling Aerodynamic Wings adds these after Thruster Level 1. Each wing is one b
 | Symmetric Wing 1×2×1 | 4× Metal 1 + 4× Wood 1 + 1× Glue | 2 | 10 s |
 | Symmetric Wing 1×4×1 | 4× Metal 1 + 4× Wood 1 + 1× Glue | 1 | 10 s |
 | Symmetric Wing 1×6×1 | 12× Metal 1 + 12× Wood 1 + 3× Glue | 2 | 30 s |
+| Angled Wing 15° 1×1×1 | 4× Metal 1 + 4× Wood 1 + 1× Glue | 4 | 10 s |
+| Angled Wing 30° 1×1×1 | 4× Metal 1 + 4× Wood 1 + 1× Glue | 4 | 10 s |
+| Angled Wing 45° 1×1×1 | 4× Metal 1 + 4× Wood 1 + 1× Glue | 4 | 10 s |
 
 ## Verification
 

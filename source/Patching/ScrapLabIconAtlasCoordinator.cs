@@ -86,16 +86,42 @@ namespace RaidRescue
         }
 
         // The original seven icons shared a common reserved pack. Reserve
-        // the extra wing cells only while the optional part set is present.
+        // optional cells only for the installed packs and the one being added.
         internal static List<IconAsset> LoadGameCatalog(string gamePath)
         {
             string xml = File.ReadAllText(Path.Combine(gamePath, "Survival", "Gui", "IconMapSurvival.xml"));
+            return GameCatalog(gamePath, xml, null);
+        }
+
+        internal static List<IconAsset> GameCatalog(string gamePath, string xml, string installing)
+        {
             AerodynamicWingsPatchService.RequireCompatibleFootprint(gamePath, xml);
-            return BuildCatalog(AerodynamicWingsPatchService.HasIcons(xml) ||
-                AerodynamicWingsPatchService.HasPendingRegistration(gamePath));
+            bool include = installing == "AerodynamicWings" || AerodynamicWingsPatchService.HasIcons(xml) ||
+                AerodynamicWingsPatchService.HasPendingRegistration(gamePath);
+            bool portable = installing == "PortableProduction" || PortableProductionPatchService.HasIcons(xml) ||
+                PortableProductionPatchService.HasPendingRegistration(gamePath);
+            return BuildCatalogForVersion(include, include && installing != "AerodynamicWings" &&
+                AerodynamicWingsPatchService.UsesPreviousIcons(xml), portable);
+        }
+
+        internal static byte[] RemoveOptionalPack(string key, string clean, byte[] atlas,
+            ref List<IconAsset> catalog)
+        {
+            byte[] baseline = AtomicCustomPartPatchSupport.ReadActiveAtlasBaseline();
+            if (!AnyCatalogRegistration(clean, catalog))
+                return RemoveCatalogWhenUnused(clean, atlas, catalog, baseline);
+            var removed = catalog.FindAll(icon => icon.ModKey == key);
+            byte[] output = RemoveCatalogWhenUnused(clean, atlas, removed, baseline);
+            catalog = catalog.FindAll(icon => icon.ModKey != key);
+            return EnsureCatalog(clean, output, catalog).AtlasBytes;
         }
 
         internal static List<IconAsset> BuildCatalog(bool includeWings)
+        {
+            return BuildCatalogForVersion(includeWings, false);
+        }
+
+        private static List<IconAsset> BuildCatalogForVersion(bool includeWings, bool previousWings, bool portable = false)
         {
             List<IconAsset> catalog = new List<IconAsset>
             {
@@ -165,7 +191,8 @@ namespace RaidRescue
                 }
             };
 
-            if (includeWings) AerodynamicWingsPatchService.AddIcons(catalog);
+            if (includeWings) AerodynamicWingsPatchService.AddIcons(catalog, previousWings);
+            if (portable) PortableProductionPatchService.AddIcons(catalog);
             Assembly assembly = Assembly.GetExecutingAssembly();
             HashSet<string> uuids = new HashSet<string>(
                 StringComparer.OrdinalIgnoreCase);
@@ -252,8 +279,60 @@ namespace RaidRescue
                 "The ScrapLab icon catalog does not contain " + uuid + ".");
         }
 
+        // A restore can put back the earlier shared PNG while leaving the
+        // newer, registered wing XML in place. Recreate both known images
+        // from the verified baseline and the recorded cells. Never infer
+        // ownership just from the presence of a blank square or a receipt.
+        private static bool IsVerifiedEarlierWingAtlas(string xml, string xmlHash,
+            string imageHash, SharedAtlasReceipt receipt, IList<IconAsset> catalog,
+            Dictionary<string, RawImage> icons)
+        {
+            if (receipt == null || receipt.Icons == null || String.IsNullOrEmpty(xmlHash) ||
+                !String.Equals(receipt.IconXmlHash, xmlHash, StringComparison.OrdinalIgnoreCase))
+                return false;
+            string path = AdaptivePatchSupport.GetActiveSharedAtlasBaselinePath();
+            if (!String.Equals(path, receipt.BaselinePath, StringComparison.OrdinalIgnoreCase) ||
+                !File.Exists(path)) return false;
+            byte[] original = File.ReadAllBytes(path);
+            if (!String.Equals(AdaptivePatchSupport.Sha256(original), receipt.BaselineHash,
+                StringComparison.OrdinalIgnoreCase)) return false;
+            RawImage expected = LoadImage(original, "shared ScrapLab atlas baseline");
+            RequireAtlasDimensions(expected);
+            var wings = new List<IconPlacement>();
+            foreach (IconPlacement cell in receipt.Icons)
+            {
+                IconAsset asset = FindCatalogIcon(catalog, cell.Uuid);
+                if (asset.ModKey != cell.ModKey || asset.Hash != cell.IconHash ||
+                    !IsTransparent(expected, cell.X, cell.Y)) return false;
+                if (asset.ModKey == "AerodynamicWings")
+                {
+                    int x, y;
+                    if (!TryGetEntry(xml, cell.Uuid, out x, out y) ||
+                        x != cell.X || y != cell.Y) return false;
+                    wings.Add(cell);
+                }
+                else WriteIcon(expected, icons[cell.Uuid], cell.X, cell.Y);
+            }
+            if (wings.Count == 0 || wings.Count == receipt.Icons.Count) return false;
+            // Either all wings were lost or only the new angled cells were.
+            // Accept the exact 2.16.1 pack but never an arbitrary subset.
+            bool originalPack = AdaptivePatchSupport.Sha256(SavePng(expected)) == imageHash;
+            var angled = new List<IconPlacement>();
+            foreach (IconPlacement cell in wings)
+            {
+                if (AerodynamicWingsPatchService.IsPreviousWing(cell.Uuid))
+                    WriteIcon(expected, icons[cell.Uuid], cell.X, cell.Y);
+                else angled.Add(cell);
+            }
+            if (!originalPack && (angled.Count == 0 ||
+                AdaptivePatchSupport.Sha256(SavePng(expected)) != imageHash)) return false;
+            foreach (IconPlacement cell in angled)
+                WriteIcon(expected, icons[cell.Uuid], cell.X, cell.Y);
+            return IsTrustedReceipt(receipt, AdaptivePatchSupport.Sha256(SavePng(expected)), catalog);
+        }
+
         internal static CatalogPlan EnsureCatalog(
-            string xml, byte[] atlasBytes, IList<IconAsset> catalog)
+            string xml, byte[] atlasBytes, IList<IconAsset> catalog, string xmlHash = null)
         {
             RawImage atlas = LoadImage(atlasBytes, "item icon atlas");
             RequireAtlasDimensions(atlas);
@@ -280,8 +359,8 @@ namespace RaidRescue
                     {
                         if (!LegacyTileEquals(atlas, asset, x, y))
                         {
-                            // Steam may replace just the PNG. A blank cell alone is
-                            // insufficient evidence. Require an exact original atlas.
+                            // Steam may replace just the PNG. Only a verified
+                            // original or the exact prior shared pack is safe.
                             if (!verifiedRestore.HasValue)
                             {
                                 string hash = AdaptivePatchSupport.Sha256(atlasBytes);
@@ -290,7 +369,9 @@ namespace RaidRescue
                                 verifiedRestore = SteamUpdateRepair.IsVerifiedNative(
                                     @"Survival\Gui\IconMapSurvival.png", hash) ||
                                     (receipt != null && String.Equals(receipt.BaselineHash, hash,
-                                        StringComparison.OrdinalIgnoreCase));
+                                        StringComparison.OrdinalIgnoreCase)) ||
+                                    (asset.ModKey == "AerodynamicWings" && IsVerifiedEarlierWingAtlas(
+                                        xml, xmlHash, hash, receipt, catalog, icons));
                             }
                             if (!verifiedRestore.Value || !IsTransparent(atlas, x, y))
                                 throw new InvalidDataException(

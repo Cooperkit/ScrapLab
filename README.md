@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Cooperkit/ScrapLab/releases/latest"><strong>Download the latest release</strong></a>
   ·
-  <a href="docs/SCRAPLAB-2.16.1.md">What's new in 2.16.1</a>
+  <a href="docs/SCRAPLAB-2.17.0.md">What's new in 2.17.0</a>
   ·
   <a href="#quick-start">Quick start</a>
   ·
@@ -55,8 +55,8 @@ selected.
 **Already on 2.15 or later?** Open ScrapLab and choose **Update + Restart**
 when prompted, or use **Help → Check Updates**. With Scrap Mechanic closed,
 check **Patch Bay** on each PC for mod updates. See the
-[2.16.1 upgrade guide](docs/SCRAPLAB-2.16.1.md) for the new mods, updated
-sapling trades and pump controls. If you tested the wide wings in 2.16.0,
+[2.17.0 upgrade guide](docs/SCRAPLAB-2.17.0.md) for the mini machines,
+wing changes and Raid Detector fix. If you tested the wide wings in 2.16.0,
 [remove those parts first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
@@ -301,7 +301,8 @@ mod cannot be restored.
 | **Better Plasma Drills** | Adds levels 4–5 with stronger, faster, longer-range drilling. |
 | **Raid Detector** | Adds a trader-bought 256-meter raid logic sensor. |
 | **Tree Saplings** | Adds plantable Small, Medium Leafy, Pine, and Large native-tree saplings with visible growth. |
-| **[Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md)** | Adds 12 paintable wings, each one block wide and up to six blocks long. Pause flight to keep all saved parts. |
+| **[Portable Production](docs/PORTABLE-PRODUCTION.md)** | Adds a nine-stick Mini Resource Collector and a five-slot Mini Refinebot with a vacuum outlet. |
+| **[Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md)** | Adds 15 paintable wings including 15°, 30° and 45° singles. Pause flight to keep all saved parts. |
 | **[Better Crafting](docs/BETTER-CRAFTING-RECIPES.md)** | Adjusts 61 decorative recipes and lets you recycle any one Totebot Head into five Scrap Metal Blocks. |
 | **Wireless Vacuum Pipe** | Links same-color pipe systems, including across worlds. |
 | **Network Storage Chest** | Browses local/wireless storage, routes deposits, and sends selected stacks between both sides. |
@@ -332,14 +333,23 @@ new limits.
 ### Custom parts
 
 [Wing models](modeling/preview/wings.png) ·
+[Fixed-angle wings](modeling/preview/angled-wings.png) ·
 [Raid Detector preview](modeling/preview/detector.png) ·
 [Game-ready models and textures](source/Patching/Parts/Models)
 
+- **[Portable Production](docs/PORTABLE-PRODUCTION.md)** adds two machines after
+  Small Chest in a full Craftbot. Face the rollers and put the collector on
+  the left. Connect the green rear outlet to a chest or pipe. Update Wireless
+  Vacuum Pipe and Network Storage Chest if their cards offer an update.
+  Keep the mod enabled until both machines are out of every save and queue.
 - **Aerodynamic Wings** adds Standard, High-Lift and Symmetric panels in
   lengths of 1, 2, 4 and 6 blocks. Each panel stays one block wide and
   grows along the arrow. Find them after Thruster Level 1 in a full Craftbot.
-  Six-block panels come in pairs. Point both arrows forward. With
-  the game closed, **Pause** stops flight forces and keeps saved wings
+  Six-block panels come in pairs. Three single-block wings add 15°, 30°
+  and 45° of fixed pitch. Try two 15° panels with both arrows forward.
+  Attach either narrow side edge. After updating, check existing builds
+  on a lift and remount any panels that compensated for the previous
+  orientation. With the game closed, **Pause** stops flight forces and keeps saved wings
   registered. Before removing the mod, back up your worlds, clear every
   wing and empty the Craftbot queues. If you installed the wide wings in
   2.16.0, [clear and disable that pack first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
@@ -348,7 +358,8 @@ new limits.
   active raid is within 256 meters. Its synchronized Boolean and numeric output
   powers engines, controllers, and other native logic consumers together.
   Its blue fin raises on placement. The three bands pulse outward during
-  an alert. The original inventory icon and 3 × 8 × 4 placement box stay in use.
+  an alert. The 3 × 5 × 4 placement grid fits the raised fin. After updating,
+  check any parts attached to the upper three rows of the old grid.
 - **Tree Saplings** — four 20-stack items grow into matching native tree
   families. Small takes 5 minutes, Medium Leafy and Pine take 7, and Large
   takes 10. Fertilizer runs remaining growth at 2.5× speed. Press E to
@@ -546,8 +557,8 @@ dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
 dist\ScrapLab.bundle.json
 dist\WorldMap\Web\...
-release\ScrapLab-2.16.1.zip
-release\ScrapLab-2.16.1.zip.sha256
+release\ScrapLab-2.17.0.zip
+release\ScrapLab-2.17.0.zip.sha256
 ```
 
 The build uses vendored WebView2 libraries and Three.js; it does not download

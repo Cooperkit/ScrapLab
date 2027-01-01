@@ -31,7 +31,7 @@ namespace RaidRescue
         }
 
         private const string ModKey = "NetworkStorageChest";
-        private const string DefinitionVersion = "23";
+        private const string DefinitionVersion = "24";
         private const string LegacyV1RuntimeHash = "453BB866D4B4D564C79BFF9F4A2997131BF9826496608DBEA7709BE2730FC596";
         private const string LegacyV1IndexHash = "F036925AFA22A028CFED0A82E89A691442FC77DEB851D0876F3DD92ED535D4EC";
         private const string LegacyV2RuntimeHash = "B42F99CA53E5D36188F8BFC352DCB0F560A649BD6783E31DAE38BC22ECC3FB49";
@@ -71,6 +71,7 @@ namespace RaidRescue
         private const string LegacyV19RuntimeHash = "53A4E919F9206198F58A57B4226BA4923CD8DC47014E7CF10F0CCBBA561F3F37";
         private const string LegacyV19GuiHash = "D184762572ABD58C8A9AC6658A668D9472E16BDF589B1E4980B7911A02ED9823";
         private const string LegacyV19LocalizationHash = "0911771BEBACB9EBCC4E01E17F8552169D5DA183C8F7ACB3F4C692B0F686BA55";
+        private const string LegacyV23RuntimeHash = "EC1535FD868520D7C15F4B2FA6EB275274CF631DBAE994BB2EE663D68A8B2126";
         internal const string PartUuid = "bc7576a7-f226-459a-883c-e8460e955d63";
         internal const string VerifiedSteamBuildId = "24529696";
         internal const string VerifiedGameVersion = "1.0.5.876";
@@ -166,7 +167,7 @@ namespace RaidRescue
                         state.AllKnownClean ? PatchCompatibilityState.KnownInstalled : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "Update the Network Storage Chest to use the original pipe-connected chest and inventory icon."
+                            ? "Update the Network Storage Chest to withdraw finished items from connected Mini Refinebots."
                             : "The Network Storage Chest part, recipe, runtime, localization, and icon are intact.");
                     return result;
                 }
@@ -218,9 +219,9 @@ namespace RaidRescue
                     result.Success = true;
                     result.Installed = true;
                     result.NeedsUpdate = false;
-                    result.Changes.Add("Added independent To Local and To Wireless stack controls without changing the atomic transfer path.");
+                    result.Changes.Add("Connected Mini Refinebots now supply finished items to storage terminals. Deposits still go to storage containers.");
                     AdaptivePatchSupport.FillResult(result, build, PatchCompatibilityState.AdaptiveInstalled,
-                        !state.AllKnownClean, true, "Network Storage Chest was updated and verified with the original chest model.");
+                        !state.AllKnownClean, true, "Network Storage Chest was updated and verified. Mini Refinebot outputs are available for withdrawal.");
                     SecretModBackupRetention.Prune(backupRoot, ModKey, result.BackupPath, result);
                     return result;
                 }
@@ -317,7 +318,7 @@ namespace RaidRescue
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog, iconXml.Document.OriginalHash);
             state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
             state.AtlasClean = !state.AtlasInstalled;
             state.AtlasReceipt = ScrapLabIconAtlasCoordinator.LoadReceipt(AdaptivePatchSupport.GetSharedStatePath("ScrapLab-Icon-Pack.json"));
@@ -537,7 +538,8 @@ namespace RaidRescue
                     String.Equals(hash, LegacyV16RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV17RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV18RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
-                    String.Equals(hash, LegacyV19RuntimeHash, StringComparison.OrdinalIgnoreCase);
+                    String.Equals(hash, LegacyV19RuntimeHash, StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(hash, LegacyV23RuntimeHash, StringComparison.OrdinalIgnoreCase);
             if (String.Equals(file, "NetworkInventoryIndex.lua", StringComparison.OrdinalIgnoreCase))
                 return String.Equals(hash, LegacyV1IndexHash, StringComparison.OrdinalIgnoreCase) ||
                     String.Equals(hash, LegacyV9IndexHash, StringComparison.OrdinalIgnoreCase);
@@ -681,7 +683,7 @@ namespace RaidRescue
         private static byte[] GetResource(string name) { using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) { if (stream == null) throw new InvalidOperationException("The embedded Network Storage Chest asset is missing: " + name); using (MemoryStream output = new MemoryStream()) { stream.CopyTo(output); return output.ToArray(); } } }
         private static bool IsTrustedExistingOutput(string relative, string hash)
         {
-            string[] keys = { "AerodynamicWings", "BetterCrafting", "RaidDetector", "WirelessVacuumPipe", "TreeSaplings", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" };
+            string[] keys = { "AerodynamicWings", "PortableProduction", "BetterCrafting", "RaidDetector", "WirelessVacuumPipe", "TreeSaplings", "BetterPlasmaDrills", "FullSpeedCarrying", "BetterFreezerBeehive", "BetterEngines", "ResourceLocator", "ChemicalFertilizerSplash", "DualFluidCannon", "DeveloperCommands", "RevivalBuffRecovery" };
             foreach (string key in keys) { AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(AdaptivePatchSupport.LoadReceipt(key), relative); if (file != null && String.Equals(file.OutputHash, hash, StringComparison.OrdinalIgnoreCase)) return true; }
             return false;
         }

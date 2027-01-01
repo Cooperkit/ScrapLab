@@ -1,0 +1,14 @@
+{
+    "name": "ScrapLabWingSides",
+    "prop": true,
+    "rotation": [
+        { "east": "Z",  "south": "-Y" },
+        { "east": "-Z", "south": "-Y" },
+        { "east": "Z",  "south": "-X" },
+        { "east": "-Z", "south": "-X" },
+        { "east": "Z",  "south": "Y" },
+        { "east": "-Z", "south": "Y" },
+        { "east": "Z",  "south": "X" },
+        { "east": "-Z", "south": "X" }
+    ]
+}

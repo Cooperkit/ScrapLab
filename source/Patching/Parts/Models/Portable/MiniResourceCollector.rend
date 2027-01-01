@@ -1,0 +1,37 @@
+{
+  "lodList": [
+    {
+      "subMeshMap": {
+        "Housing": {
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_nor.tga"
+          ],
+          "material": "DifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        }
+      },
+      "minViewSize": 65,
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniResourceCollector.fbx"
+    },
+    {
+      "subMeshMap": {
+        "Housing": {
+          "textureList": [
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_dif.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_asg.tga",
+            "$SURVIVAL_DATA/Objects/Textures/ScrapLab/slab_Portable_nor.tga"
+          ],
+          "material": "DifAsgNor_Metal",
+          "custom": {
+            "metalProfile": "DifAsgNor_Painted"
+          }
+        }
+      },
+      "mesh": "$SURVIVAL_DATA/Objects/Mesh/ScrapLab/slab_MiniResourceCollector_lod.fbx"
+    }
+  ]
+}

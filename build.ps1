@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $root "source"
 $output = Join-Path $root "dist"
-$version = "2.16.1"
+$version = "2.17.0"
 
 function Get-SourcePath([string]$RelativePath) {
     $path = Join-Path $source $RelativePath
@@ -293,6 +293,9 @@ $patchSources = @(
     "Patching\NetworkStorageChestPatchService.cs",
     "Patching\AerodynamicWingsCatalog.cs",
     "Patching\AerodynamicWingsPatchService.cs",
+    "Patching\PortableProductionCatalog.cs",
+    "Patching\PortableConnectorTextures.cs",
+    "Patching\PortableProductionPatchService.cs",
     "Patching\BetterCraftingPatchService.cs",
     "Patching\BetterCraftingRecycling.cs",
     "Patching\TreeSaplingsPatchService.cs",
@@ -341,22 +344,29 @@ $wingFolder = Join-Path $source "Patching\Parts\AerodynamicWings"
 $wingFiles = @(Get-ChildItem -LiteralPath $wingFolder -File | Where-Object {
     $_.Extension -in '.lua', '.json', '.shapeset', '.png'
 } | Sort-Object Name)
-if ($wingFiles.Count -ne 15) { throw "Incomplete wing catalog, script, languages or icons." }
+if ($wingFiles.Count -ne 22) { throw "Incomplete wing catalog, rotations, prior definitions, script, languages or icons." }
 foreach ($file in $wingFiles) {
     $modelResources += "/resource:$($file.FullName),RaidRescue.Parts.AerodynamicWings.$($file.Name)"
+}
+foreach ($name in @('PortableProduction.shapeset','PortableProduction.localization.json',
+                   'SidePort.shapeset','SidePort.localization.json','SidePortMiniResourceCollector.png','SidePortMiniRefinebot.png',
+    'MiniResourceCollector.lua','MiniRefinebot.lua','PortablePort.lua',
+    'MiniResourceCollector.png','MiniRefinebot.png')) {
+    $path = Get-SourcePath "Patching\Parts\PortableProduction\$name"
+    $modelResources += "/resource:$path,RaidRescue.Parts.PortableProduction.$name"
 }
 $priorIcons = @(Get-ChildItem -LiteralPath (Join-Path $source "Patching\Parts\Previous\Icons") -File -Filter '*Icon.png' | Sort-Object Name)
 if ($priorIcons.Count -ne 11) { throw "Incomplete prior inventory icon set." }
 foreach ($file in $priorIcons) {
     $modelResources += "/resource:$($file.FullName),RaidRescue.Parts.Previous.$($file.Name)"
 }
-foreach ($family in @('Radar', 'Grove', 'Aero', 'Previous')) {
+foreach ($family in @('Radar', 'Grove', 'Aero', 'Portable', 'Previous')) {
     $relative = if ($family -eq 'Previous') { 'Previous' } else { "Models\$family" }
     $folder = Join-Path $source "Patching\Parts\$relative"
     $modelFiles = @(Get-ChildItem -LiteralPath $folder -File | Where-Object {
         $_.Extension -in '.rend', '.fbx', '.tga', '.dae', '.shapeset'
     } | Sort-Object Name)
-    $expected = @{ Radar = 10; Grove = 43; Aero = 39; Previous = 5 }
+    $expected = @{ Radar = 10; Grove = 43; Aero = 48; Portable = 15; Previous = 6 }
     if ($modelFiles.Count -ne $expected[$family]) { throw "Incomplete model package: $family" }
     foreach ($file in $modelFiles) {
         $modelResources += "/resource:$($file.FullName),RaidRescue.Models.$family.$($file.Name)"

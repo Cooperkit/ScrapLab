@@ -29,6 +29,7 @@ namespace RaidRescue
         internal const string NetworkStorageChest = "network-storage-chest";
         internal const string TreeSaplings = "tree-saplings";
         internal const string AerodynamicWings = "aerodynamic-wings";
+        internal const string PortableProduction = "portable-production";
         internal const string BetterCrafting = "better-crafting";
         internal const string ChemicalFertilizer = "chemical-fertilizer";
         internal const string DualFluidCannon = "dual-fluid-cannon";
@@ -51,6 +52,7 @@ namespace RaidRescue
                 String.Equals(action, NetworkStorageChest, StringComparison.Ordinal) ||
                 String.Equals(action, TreeSaplings, StringComparison.Ordinal) ||
                 String.Equals(action, AerodynamicWings, StringComparison.Ordinal) ||
+                String.Equals(action, PortableProduction, StringComparison.Ordinal) ||
                 String.Equals(action, BetterCrafting, StringComparison.Ordinal) ||
                 String.Equals(action, ChemicalFertilizer, StringComparison.Ordinal) ||
                 String.Equals(action, DualFluidCannon, StringComparison.Ordinal) ||

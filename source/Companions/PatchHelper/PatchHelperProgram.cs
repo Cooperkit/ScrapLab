@@ -153,6 +153,8 @@ namespace RaidRescue
                     return TreeSaplingsPatchService.SetEnabled(request.Enabled);
                 case PatchHelperProtocol.AerodynamicWings:
                     return AerodynamicWingsPatchService.SetEnabled(request.Enabled, request.Mode);
+                case PatchHelperProtocol.PortableProduction:
+                    return PortableProductionPatchService.SetEnabled(request.Enabled);
                 case PatchHelperProtocol.BetterCrafting:
                     return BetterCraftingPatchService.SetEnabled(request.Enabled);
                 case PatchHelperProtocol.ChemicalFertilizer:
@@ -203,6 +205,8 @@ namespace RaidRescue
                     return TreeSaplingsPatchService.GetStatus();
                 case PatchHelperProtocol.AerodynamicWings:
                     return AerodynamicWingsPatchService.GetStatus();
+                case PatchHelperProtocol.PortableProduction:
+                    return PortableProductionPatchService.GetStatus();
                 case PatchHelperProtocol.BetterCrafting:
                     return BetterCraftingPatchService.GetStatus();
                 case PatchHelperProtocol.ChemicalFertilizer:

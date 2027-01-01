@@ -2,155 +2,199 @@
   "English": {
     "Standard": {
       "Title": "Standard Wing",
-      "Description": "Generates lift as you move forward. Point the arrow in the direction of flight."
+      "Description": "3°. Generates lift as you move forward. Point the arrow in the direction of flight."
     },
     "HighLift": {
       "Title": "High-Lift Wing",
-      "Description": "More lift and drag at low speeds. Point the double chevron forward."
+      "Description": "6°. More lift and drag at low speeds. Point the double chevron forward."
     },
     "Symmetric": {
       "Title": "Symmetric Wing",
-      "Description": "Neutral when level. Mount on a bearing for pitch or roll, or turn upright for a rudder. Point the arrow forward."
+      "Description": "0°. Neutral when level. Mount on a bearing for pitch or roll, or turn upright for a rudder. Point the arrow forward."
+    },
+    "Angled": {
+      "Title": "Angled Wing",
+      "Description": "Fixed pitch. Mount with the arrow on top pointing forward. A steeper angle gives more lift and braking in level flight."
     }
   },
   "Brazilian": {
     "Standard": {
       "Title": "Asa padrão",
-      "Description": "Gera sustentação ao avançar. Aponte a seta na direção do voo."
+      "Description": "3°. Gera sustentação ao avançar. Aponte a seta na direção do voo."
     },
     "HighLift": {
       "Title": "Asa de alta sustentação",
-      "Description": "Mais sustentação e arrasto em baixa velocidade. Aponte a seta dupla para a frente."
+      "Description": "6°. Mais sustentação e arrasto em baixa velocidade. Aponte a seta dupla para a frente."
     },
     "Symmetric": {
       "Title": "Asa simétrica",
-      "Description": "Neutra quando nivelada. Monte em um rolamento para subir ou rolar, ou na vertical como leme. Seta para a frente."
+      "Description": "0°. Neutra quando nivelada. Monte em um rolamento para subir ou rolar, ou na vertical como leme. Seta para a frente."
+    },
+    "Angled": {
+      "Title": "Asa inclinada",
+      "Description": "Inclinação fixa. Monte com a seta em cima apontando para a frente. Em voo nivelado, um ângulo maior gera mais sustentação e frenagem."
     }
   },
   "Chinese": {
     "Standard": {
       "Title": "标准机翼",
-      "Description": "向前移动时产生升力。将箭头对准飞行方向。"
+      "Description": "3°. 向前移动时产生升力。将箭头对准飞行方向。"
     },
     "HighLift": {
       "Title": "高升力机翼",
-      "Description": "低速时升力和阻力更大。将双箭头朝前。"
+      "Description": "6°. 低速时升力和阻力更大。将双箭头朝前。"
     },
     "Symmetric": {
       "Title": "对称机翼",
-      "Description": "水平时不产生升力。装在轴承上可控制俯仰或横滚，竖装可用作方向舵。箭头朝前。"
+      "Description": "0°. 水平时不产生升力。装在轴承上可控制俯仰或横滚，竖装可用作方向舵。箭头朝前。"
+    },
+    "Angled": {
+      "Title": "倾斜机翼",
+      "Description": "角度固定。安装时让箭头朝上并指向前方。平飞时，角度越大，升力和阻力越大。"
     }
   },
   "French": {
     "Standard": {
       "Title": "Aile standard",
-      "Description": "Génère de la portance en avançant. Orientez la flèche dans le sens du vol."
+      "Description": "3°. Génère de la portance en avançant. Orientez la flèche dans le sens du vol."
     },
     "HighLift": {
       "Title": "Aile à forte portance",
-      "Description": "Plus de portance et de traînée à basse vitesse. Orientez la double flèche vers l’avant."
+      "Description": "6°. Plus de portance et de traînée à basse vitesse. Orientez la double flèche vers l’avant."
     },
     "Symmetric": {
       "Title": "Aile symétrique",
-      "Description": "Neutre à plat. Montez-la sur un roulement pour contrôler le tangage ou le roulis, ou à la verticale pour la direction. Flèche vers l’avant."
+      "Description": "0°. Neutre à plat. Montez-la sur un roulement pour contrôler le tangage ou le roulis, ou à la verticale pour la direction. Flèche vers l’avant."
+    },
+    "Angled": {
+      "Title": "Aile inclinée",
+      "Description": "Inclinaison fixe. Placez la flèche sur le dessus, dirigée vers l’avant. En vol horizontal, un angle plus marqué augmente la portance et le freinage."
     }
   },
   "German": {
     "Standard": {
       "Title": "Standardflügel",
-      "Description": "Erzeugt Auftrieb bei Vorwärtsbewegung. Der Pfeil zeigt in Flugrichtung."
+      "Description": "3°. Erzeugt Auftrieb bei Vorwärtsbewegung. Der Pfeil zeigt in Flugrichtung."
     },
     "HighLift": {
       "Title": "Hochauftriebsflügel",
-      "Description": "Mehr Auftrieb und Widerstand bei geringem Tempo. Der Doppelpfeil zeigt nach vorn."
+      "Description": "6°. Mehr Auftrieb und Widerstand bei geringem Tempo. Der Doppelpfeil zeigt nach vorn."
     },
     "Symmetric": {
       "Title": "Symmetrischer Flügel",
-      "Description": "Waagerecht neutral. Mit einem Lager als Höhen- oder Querruder, senkrecht als Seitenruder montieren. Pfeil nach vorn."
+      "Description": "0°. Waagerecht neutral. Mit einem Lager als Höhen- oder Querruder, senkrecht als Seitenruder montieren. Pfeil nach vorn."
+    },
+    "Angled": {
+      "Title": "Geneigter Flügel",
+      "Description": "Fester Anstellwinkel. Montiere den Flügel mit dem Pfeil oben in Flugrichtung. Im Geradeausflug sorgt ein größerer Winkel für mehr Auftrieb und stärkere Bremswirkung."
     }
   },
   "Italian": {
     "Standard": {
       "Title": "Ala standard",
-      "Description": "Genera portanza avanzando. Punta la freccia nella direzione del volo."
+      "Description": "3°. Genera portanza avanzando. Punta la freccia nella direzione del volo."
     },
     "HighLift": {
       "Title": "Ala ad alta portanza",
-      "Description": "Maggiore portanza e resistenza a bassa velocità. Punta la doppia freccia in avanti."
+      "Description": "6°. Maggiore portanza e resistenza a bassa velocità. Punta la doppia freccia in avanti."
     },
     "Symmetric": {
       "Title": "Ala simmetrica",
-      "Description": "Neutra in piano. Montala su un cuscinetto per controllare beccheggio o rollio, oppure in verticale come timone. Freccia in avanti."
+      "Description": "0°. Neutra in piano. Montala su un cuscinetto per controllare beccheggio o rollio, oppure in verticale come timone. Freccia in avanti."
+    },
+    "Angled": {
+      "Title": "Ala inclinata",
+      "Description": "Inclinazione fissa. Monta l’ala con la freccia in alto rivolta in avanti. In volo orizzontale, un angolo maggiore aumenta la portanza e la frenata."
     }
   },
   "Japanese": {
     "Standard": {
       "Title": "標準翼",
-      "Description": "前進すると揚力が発生します。矢印を飛行方向に向けてください。"
+      "Description": "3°. 前進すると揚力が発生します。矢印を飛行方向に向けてください。"
     },
     "HighLift": {
       "Title": "高揚力翼",
-      "Description": "低速でも大きな揚力と抗力が発生します。二重矢印を前に向けてください。"
+      "Description": "6°. 低速でも大きな揚力と抗力が発生します。二重矢印を前に向けてください。"
     },
     "Symmetric": {
       "Title": "対称翼",
-      "Description": "水平時の揚力はゼロ。ベアリングに取り付けて昇降舵や補助翼に、垂直に取り付けて方向舵に。矢印は前向き。"
+      "Description": "0°. 水平時の揚力はゼロ。ベアリングに取り付けて昇降舵や補助翼に、垂直に取り付けて方向舵に。矢印は前向き。"
+    },
+    "Angled": {
+      "Title": "傾斜翼",
+      "Description": "角度は固定。矢印のある面を上にして、矢印が前を向くように取り付けます。水平飛行では角度が大きいほど揚力と抵抗が増します。"
     }
   },
   "Korean": {
     "Standard": {
       "Title": "표준 날개",
-      "Description": "앞으로 움직이면 양력이 생깁니다. 화살표가 비행 방향을 향하게 하세요."
+      "Description": "3°. 앞으로 움직이면 양력이 생깁니다. 화살표가 비행 방향을 향하게 하세요."
     },
     "HighLift": {
       "Title": "고양력 날개",
-      "Description": "저속에서 양력과 항력이 더 큽니다. 이중 화살표를 앞쪽으로 향하게 하세요."
+      "Description": "6°. 저속에서 양력과 항력이 더 큽니다. 이중 화살표를 앞쪽으로 향하게 하세요."
     },
     "Symmetric": {
       "Title": "대칭 날개",
-      "Description": "수평일 때는 양력이 없습니다. 베어링에 연결해 피치와 롤을 제어하거나 수직으로 장착해 방향타로 사용하세요. 화살표는 앞쪽을 향해야 합니다."
+      "Description": "0°. 수평일 때는 양력이 없습니다. 베어링에 연결해 피치와 롤을 제어하거나 수직으로 장착해 방향타로 사용하세요. 화살표는 앞쪽을 향해야 합니다."
+    },
+    "Angled": {
+      "Title": "경사 날개",
+      "Description": "각도가 고정되어 있습니다. 화살표가 있는 면을 위로 두고 화살표가 앞을 향하도록 설치하세요. 수평 비행 시 각도가 클수록 양력과 저항이 커집니다."
     }
   },
   "Polish": {
     "Standard": {
       "Title": "Skrzydło standardowe",
-      "Description": "Wytwarza siłę nośną podczas ruchu do przodu. Ustaw strzałkę w kierunku lotu."
+      "Description": "3°. Wytwarza siłę nośną podczas ruchu do przodu. Ustaw strzałkę w kierunku lotu."
     },
     "HighLift": {
       "Title": "Skrzydło o dużej sile nośnej",
-      "Description": "Większa siła nośna i opór przy małej prędkości. Podwójna strzałka wskazuje przód."
+      "Description": "6°. Większa siła nośna i opór przy małej prędkości. Podwójna strzałka wskazuje przód."
     },
     "Symmetric": {
       "Title": "Skrzydło symetryczne",
-      "Description": "Neutralne w poziomie. Na łożysku działa jako ster wysokości lub lotka, a w pionie jako ster kierunku. Skieruj strzałkę do przodu."
+      "Description": "0°. Neutralne w poziomie. Na łożysku działa jako ster wysokości lub lotka, a w pionie jako ster kierunku. Skieruj strzałkę do przodu."
+    },
+    "Angled": {
+      "Title": "Skrzydło nachylone",
+      "Description": "Stałe nachylenie. Zamontuj strzałką na górze, skierowaną do przodu. Większy kąt zwiększa siłę nośną i opór w locie poziomym."
     }
   },
   "Russian": {
     "Standard": {
       "Title": "Стандартное крыло",
-      "Description": "Создаёт подъёмную силу при движении вперёд. Направьте стрелку по ходу полёта."
+      "Description": "3°. Создаёт подъёмную силу при движении вперёд. Направьте стрелку по ходу полёта."
     },
     "HighLift": {
       "Title": "Крыло повышенной подъёмной силы",
-      "Description": "Больше подъёмной силы и сопротивления на малой скорости. Направьте двойную стрелку вперёд."
+      "Description": "6°. Больше подъёмной силы и сопротивления на малой скорости. Направьте двойную стрелку вперёд."
     },
     "Symmetric": {
       "Title": "Симметричное крыло",
-      "Description": "В горизонтальном положении нейтрально. Установите на подшипнике как руль высоты или элерон, а по вертикали как руль направления. Стрелкой вперёд."
+      "Description": "0°. В горизонтальном положении нейтрально. Установите на подшипнике как руль высоты или элерон, а по вертикали как руль направления. Стрелкой вперёд."
+    },
+    "Angled": {
+      "Title": "Наклонное крыло",
+      "Description": "Угол наклона фиксирован. Установите крыло стрелкой сверху по направлению полёта. В горизонтальном полёте больший угол даёт больше подъёмной силы и сопротивления."
     }
   },
   "Spanish": {
     "Standard": {
       "Title": "Ala estándar",
-      "Description": "Genera sustentación al avanzar. Apunta la flecha en la dirección del vuelo."
+      "Description": "3°. Genera sustentación al avanzar. Apunta la flecha en la dirección del vuelo."
     },
     "HighLift": {
       "Title": "Ala de alta sustentación",
-      "Description": "Más sustentación y resistencia a baja velocidad. Apunta la flecha doble hacia delante."
+      "Description": "6°. Más sustentación y resistencia a baja velocidad. Apunta la flecha doble hacia delante."
     },
     "Symmetric": {
       "Title": "Ala simétrica",
-      "Description": "Neutra en posición horizontal. Móntala sobre un rodamiento como elevador o alerón, o en vertical como timón. Flecha hacia delante."
+      "Description": "0°. Neutra en posición horizontal. Móntala sobre un rodamiento como elevador o alerón, o en vertical como timón. Flecha hacia delante."
+    },
+    "Angled": {
+      "Title": "Ala inclinada",
+      "Description": "Ángulo fijo. Coloca el ala con la flecha en la cara superior apuntando hacia delante. En vuelo horizontal, un ángulo mayor aumenta la sustentación y el frenado."
     }
   }
 }

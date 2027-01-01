@@ -224,7 +224,7 @@ namespace RaidRescue
             // merely finding another mod's marker is not proof of ownership.
             foreach (string key in new[] {
                 "TreeSaplings", "RaidDetector", "WirelessVacuumPipe",
-                "NetworkStorageChest", "AerodynamicWings", "BetterCrafting" })
+                "NetworkStorageChest", "AerodynamicWings", "PortableProduction", "BetterCrafting" })
             {
                 AdaptivePatchReceipt receipt = LoadReceipt(key);
                 if (receipt == null || !String.Equals(receipt.SteamBuildId,

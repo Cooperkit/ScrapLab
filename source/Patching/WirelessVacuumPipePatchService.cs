@@ -35,7 +35,7 @@ namespace RaidRescue
         }
 
         private const string ModKey = "WirelessVacuumPipe";
-        private const string DefinitionVersion = "21";
+        private const string DefinitionVersion = "22";
         internal const string PartUuid =
             "a34d9af0-4ba0-431d-b647-2d5435ecf138";
         internal const string ManagerUuid =
@@ -475,7 +475,7 @@ namespace RaidRescue
                             : PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
                         state.DefinitionUpdateAvailable
-                            ? "Add Auto Send to Link mode. Turn it off at a pump to keep its output local."
+                            ? "Update wireless routing to collect Mini Refinebot output and keep refiner inventories free of incoming items."
                             : "Wireless Vacuum Pipe registrations, runtime, recipes, languages, and icon are intact.");
                     return result;
                 }
@@ -558,11 +558,11 @@ namespace RaidRescue
                     result.Installed = true;
                     result.NeedsUpdate = false;
                     result.Changes.Add(
-                        "Added per-pipe Auto Send in Link mode. Existing links keep sending until you turn it off.");
+                        "Wireless pipes can draw finished items from the Mini Refinebot. Existing channels and Auto Send settings are unchanged.");
                     AdaptivePatchSupport.FillResult(result, build,
                         PatchCompatibilityState.AdaptiveInstalled,
                         !state.AllKnownClean, true,
-                        "Wireless Vacuum Pipe was updated and verified. Configure Auto Send on the machine side of a Link.");
+                        "Wireless Vacuum Pipe was updated and verified for Mini Refinebot output.");
                     SecretModBackupRetention.Prune(
                         backupRoot, ModKey, result.BackupPath, result);
                     return result;
@@ -776,7 +776,7 @@ namespace RaidRescue
                 state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog, iconXml.Document.OriginalHash);
             state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
             state.AtlasClean = !state.AtlasInstalled;
             state.AtlasReceipt =
@@ -1106,7 +1106,8 @@ namespace RaidRescue
                     "2A39C08AF944066EEBDA11BD1701E31A0C3ADDD1D94E7447DDF4C3A1137482DC",
                     "200F172E937893A7EA3AB4FEB20BB6B57BF775F5F755B0C0F1591B58975036A8",
                     "18E3E8A087507C0B01782A89BA8B095B6C2119CAF9C933B7E809D5BC348B768C",
-                    "5FB398940A9E887D561119946046A6EA3B027DCACD551F3B8B563C2CBF119243"
+                    "5FB398940A9E887D561119946046A6EA3B027DCACD551F3B8B563C2CBF119243",
+                    "7CFD48A1E262DD678F823537F7F149FD6F2CD4F60DF0839A48978B356F0E8018"
                 };
             else if (String.Equals(file, "WirelessPipeTransfer.lua",
                 StringComparison.OrdinalIgnoreCase))
@@ -1115,7 +1116,8 @@ namespace RaidRescue
                     "ED9507FEFFA91C280C5B6AAEC720EE773993B6E9E56A47F7CE274606AFC680BA",
                     "CC64EEFFFA602B4A6CC670A15ECF9DE99805C3AC394C4D46149FFEA00CE6B561",
                     "DDE109885C46B246FC6037BDC96DB7C6FF825499E31B8D196C1CA0DF6C680DD4",
-                    "3315FB9AB06474C7DF25E6246F47E36EF72C7798ABB2F6BAE97C99019125551A"
+                    "3315FB9AB06474C7DF25E6246F47E36EF72C7798ABB2F6BAE97C99019125551A",
+                    "C8354E085D000F5E0C647D3AC3E2A540B7D541E2F98CEBE3DAA9D386D0D42F8C"
                 };
             else if (String.Equals(file, "WirelessVacuumPipe.lua",
                 StringComparison.OrdinalIgnoreCase))
@@ -1169,10 +1171,20 @@ namespace RaidRescue
         {
             AdaptivePatchReceipt receipt =
                 AdaptivePatchSupport.LoadReceipt(ModKey);
-            if (receipt == null)
+            if (receipt == null || receipt.Files == null)
                 throw new InvalidOperationException(
                     "The Wireless Vacuum Pipe installation receipt is missing or unreadable. " +
                     "The definition update was not applied so the original uninstall backups remain protected.");
+            // These scripts belong exclusively to Wireless Vacuum Pipe. A
+            // recognized older script must also match this installation.
+            foreach (AtomicCustomPartFilePlan plan in plans)
+            {
+                if (!plan.RelativePath.StartsWith(@"Survival\Scripts\ScrapLab\PipeSystem\",
+                    StringComparison.OrdinalIgnoreCase)) continue;
+                AdaptivePatchReceiptFile file = AdaptivePatchSupport.FindReceiptFile(receipt, plan.RelativePath);
+                if (file == null || !String.Equals(file.OutputHash, plan.SourceHash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(plan.DisplayName + " no longer matches its verified install receipt.");
+            }
             AtomicCustomPartPatchSupport.Upgrade(ModKey, "Wireless Vacuum Pipe", DefinitionVersion,
                 plans, result, gamePath, backupRoot, build, ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath));
         }
@@ -2230,7 +2242,7 @@ namespace RaidRescue
                 "BetterEngines", "ResourceLocator",
                 "ChemicalFertilizerSplash", "DualFluidCannon",
                 "DeveloperCommands", "RevivalBuffRecovery",
-                "NetworkStorageChest", "TreeSaplings", "AerodynamicWings", "BetterCrafting"
+                "NetworkStorageChest", "TreeSaplings", "AerodynamicWings", "PortableProduction", "BetterCrafting"
             };
             foreach (string modKey in modKeys)
             {

@@ -14,6 +14,7 @@ NetworkStorageChest.colorNormal = sm.color.new( 0x777777ff )
 NetworkStorageChest.colorHighlight = sm.color.new( 0xeeeeeeff )
 
 local PART_UUID = "bc7576a7-f226-459a-883c-e8460e955d63"
+local MINI_REFINEBOT_UUID = "d5a17982-28cf-4301-90d3-38dd02095e8d"
 local EXPECTED_BUFFER_SIZE = 3
 local LEGACY_BUFFER_SIZE = 5
 local PHASE1_PREFIX = "[ScrapLab Storage Phase 1] "
@@ -72,7 +73,8 @@ local SPECIALIZED_DEPOSIT_UUIDS = {
 }
 
 local BLOCKED_DEPOSIT_UUIDS = {
-	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = true -- refinery output is machine-owned
+	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = true, -- refinery output is machine-owned
+	[MINI_REFINEBOT_UUID] = true
 }
 
 -- Mirrors the vanilla ContainerUuids registry. The terminal is deliberately
@@ -88,6 +90,7 @@ local LOCAL_STORAGE_UUIDS = {
 	["e9efc008-8fae-4391-9ad1-6a62dbab5760"] = true, -- Looting Chest
 	["be29592a-ef58-4b1d-b18c-895023abd27f"] = true, -- Chemical Container
 	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = true, -- Refinery output
+	[MINI_REFINEBOT_UUID] = true,
 	["9601f2ca-9552-48b0-afc1-b0f200461114"] = true, -- XXL Chest
 	["4c474cff-3f6a-4306-93d1-c4c74578afd2"] = true  -- Piped Small Chest
 }
@@ -103,6 +106,7 @@ local DIRECTIONAL_PIPE_BOUNDARIES = {
 	["0a0cc4ee-bdd7-41b1-b5cb-f34a0e6de46e"] = true, -- Saw table
 	["b46c3271-6288-4b74-a6b1-9ea946cf072b"] = true, -- Prospector
 	["5cb15c93-4fa9-48da-9974-2e95ca6c9e1c"] = true, -- Refinery
+	[MINI_REFINEBOT_UUID] = true,
 	["b593a935-802a-4715-b27f-739a091a8977"] = true, -- Ore crusher
 	["6c450f8e-7fe5-43ad-9391-c429e83310d2"] = true  -- Garage chest
 }

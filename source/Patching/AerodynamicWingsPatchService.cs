@@ -10,7 +10,11 @@ namespace RaidRescue
 {
     internal static partial class AerodynamicWingsPatchService
     {
-        private const string Version = "2";
+        private const string Version = "4";
+        // Published 2.16.1 script bytes. The previous script need not ship
+        // in this app, but both modes must remain upgradable after Steam Verify.
+        private const string PreviousFlying = "D3007027BAE52AAA914E3E3D896D3AAF508D9890E7920B46B9CF2379506469DB";
+        private const string PreviousParked = "8EE74049F11F4E5142B697B1ED63E53D60DE5474D795FB1F25B4CD02D7A66641";
 
         private sealed class Registration
         {
@@ -27,7 +31,7 @@ namespace RaidRescue
             internal Registration Index;
             internal byte[] AtlasBytes, CurrentScript, CurrentShapes;
             internal SteamBuildInfo Build;
-            internal bool Installed, Repair, NeedsUpdate, Paused, CanApply, Refresh, Verified;
+            internal bool Installed, Repair, NeedsUpdate, Paused, CanApply, Refresh, Verified, UpgradeMounts;
             internal string Reason;
         }
 
@@ -106,7 +110,6 @@ namespace RaidRescue
                 }
 
                 var plans = new List<AtomicCustomPartFilePlan>();
-                Transaction.PrepareSharedAtlasState(game, backupRoot, state.Icons);
                 if (modeChange)
                 {
                     // Upgrade only our script. Never replace the original shared
@@ -117,17 +120,28 @@ namespace RaidRescue
                 }
                 else
                 {
+                    Transaction.PrepareSharedAtlasState(game, backupRoot, state.Icons);
                     if (enabled && !state.Installed && !state.Repair)
                         Patch.RetireVerifiedSupersededReceipt(Key, "Steam restored the original wing registrations.");
                     List<Atlas.IconAsset> remaining = Plan(state, game, enabled, plans);
-                    Transaction.Apply(Key, Title, Version, plans, result, game, backupRoot, state.Build, enabled, remaining);
+                    if (enabled && state.Installed && state.UpgradeMounts)
+                    {
+                        // Keep the original uninstall baselines for all shared
+                        // catalogs and recipes when adding the new rotation set.
+                        plans.RemoveAll(plan => plan.SourceHash == plan.OutputHash);
+                        Transaction.Upgrade(Key, Title, Version, plans, result, game, backupRoot, state.Build, remaining);
+                    }
+                    else
+                        Transaction.Apply(Key, Title, Version, plans, result, game, backupRoot, state.Build, enabled, remaining);
                 }
                 state.NeedsUpdate = false;
                 state.Refresh = false;
-                string message = !enabled ? "Removed all 12 wings, their recipes and flight simulation." :
-                    paused ? "Flight paused. Wing parts and Craftbot recipes remain installed." :
+                string message = !enabled ? "Removed the wings, their recipes and flight simulation." :
+                    state.UpgradeMounts && state.Installed ? "Updated all 15 wing hulls and side mounts." +
+                        (paused ? " Flight stays paused." : "") :
+                    paused ? "Flight paused. All 15 wing parts and Craftbot recipes remain installed." :
                     modeChange ? "Resumed lift and drag on installed wing panels." :
-                    "Installed all 12 wings and their Craftbot recipes. Point the markings forward.";
+                    "Installed all 15 wings and their Craftbot recipes. Point the markings forward.";
                 Result(result, state, enabled, message);
                 result.Changes.Add(message);
                 Patch.QueueBuildActivation(result, Key, enabled);
@@ -149,28 +163,45 @@ namespace RaidRescue
             string xmlPath = Path.Combine(game, Xml);
             string atlasPath = Path.Combine(game, Png);
             LuaTextDocument xml = Patch.ReadLua(xmlPath);
-            RequireCompatibleFootprint(game, xml.NormalizedText);
             state.AtlasBytes = File.ReadAllBytes(atlasPath);
-            state.Icons = Atlas.BuildCatalog(true);
-            state.Pack = Atlas.EnsureCatalog(xml.NormalizedText, state.AtlasBytes, state.Icons);
+            state.Icons = Atlas.GameCatalog(game, xml.NormalizedText, Key);
+            state.Pack = Atlas.EnsureCatalog(xml.NormalizedText, state.AtlasBytes, state.Icons, xml.OriginalHash);
 
             List<string> unknown = new List<string>();
             SteamUpdateRepair repair = new SteamUpdateRepair(Key, state.Build);
+            AdaptivePatchReceipt prior = Patch.LoadReceipt(Key);
             var paths = new List<string>(Data.Value.Blocks.Keys) { Xml };
             int installed = 0;
+            bool upgrade = false;
+            bool legacyRotations = false;
             foreach (string relative in paths)
             {
                 string path = Path.Combine(game, relative);
                 LuaTextDocument doc = relative == Xml ? xml : Patch.ReadLua(path);
                 Patch.RequireAdaptiveFormat(doc, Path.GetFileName(relative));
-                string clean = RemoveSharedContribution(relative, doc.NormalizedText, null);
+                bool previous;
+                string clean = StripRegistration(relative, doc.NormalizedText, out previous);
+                upgrade |= previous;
                 bool present = clean != doc.NormalizedText;
                 string on = Insert(relative, clean, state.Pack);
+                if (relative == Rotations && present && on != doc.NormalizedText)
+                    throw new InvalidDataException("The installed wing rotations were edited.");
                 var shared = new Registration { Path = relative, Document = doc,
-                    Installed = present, Clean = clean, Enabled = present ? doc.NormalizedText : on };
+                    Installed = present, Clean = clean, Enabled = present && !previous ? doc.NormalizedText : on };
                 state.Shared.Add(shared);
                 if (relative == Xml) state.Index = shared;
                 if (present) installed++;
+                // Definitions 2 and 3 never touched Survival's rotation
+                // registry. Its verified absence is an update, not a
+                // partial Steam restore or an extra file we already own.
+                if (relative == Rotations && !present && prior != null && prior.Files != null &&
+                    (prior.DefinitionVersion == "2" || prior.DefinitionVersion == "3") &&
+                    Patch.FindReceiptFile(prior, Rotations) == null &&
+                    SteamUpdateRepair.IsVerifiedNative(Rotations, doc.OriginalHash))
+                {
+                    legacyRotations = true;
+                    continue;
+                }
                 repair.Check(relative, doc.OriginalHash, !present, present);
                 if (!present && !SteamUpdateRepair.IsVerifiedNative(relative, doc.OriginalHash) &&
                     !Patch.IsTrustedSharedPartOutput(relative, doc.OriginalHash, state.Build) &&
@@ -187,29 +218,39 @@ namespace RaidRescue
             if (state.CurrentScript != null)
             {
                 string hash = Patch.Sha256(state.CurrentScript);
-                state.Paused = hash == Patch.Sha256(Data.Value.Parked);
-                if (!state.Paused && hash != Patch.Sha256(Data.Value.Flying))
+                bool previous = hash == PreviousFlying || hash == PreviousParked;
+                upgrade |= previous;
+                state.Paused = hash == PreviousParked || hash == Patch.Sha256(Data.Value.Parked);
+                if (!state.Paused && !previous && hash != Patch.Sha256(Data.Value.Flying))
                     throw new InvalidDataException("ScrapLabWing.lua was edited. The file has been left intact.");
             }
             if (state.CurrentShapes != null && !StackSizeModifierPatchService.IsKnownOwnedShapeVariant(
                 Shapes, Data.Value.ShapeBytes, state.CurrentShapes))
-                throw new InvalidDataException("The installed wing shapes differ from the protected catalog.");
+            {
+                // Old box shapes can be either the twelve- or fifteen-part
+                // release. Accept only byte-exact stock or stack-scaled forms.
+                if (!StackSizeModifierPatchService.IsKnownOwnedShapeVariant(Shapes, BoxShapes.Value, state.CurrentShapes) &&
+                    !StackSizeModifierPatchService.IsKnownOwnedShapeVariant(Shapes, Previous.Value.ShapeBytes, state.CurrentShapes))
+                    throw new InvalidDataException("The installed wing shapes differ from the protected catalog.");
+                upgrade = true;
+            }
             bool missingModel = CustomPartModels.NeedsUpdate(game, Key);
             bool hasOwned = state.CurrentScript != null && state.CurrentShapes != null;
             bool recorded = Patch.HasReceiptOrSupersededState(Key);
             if (recorded && state.CurrentScript == null)
             {
-                AdaptivePatchReceipt prior = Patch.LoadReceipt(Key);
                 if (prior != null && prior.Files != null)
                 {
                     AdaptivePatchReceiptFile file = Patch.FindReceiptFile(prior, Script);
-                    state.Paused = file != null && String.Equals(file.OutputHash,
-                        Patch.Sha256(Data.Value.Parked), StringComparison.OrdinalIgnoreCase);
+                    state.Paused = file != null &&
+                        (String.Equals(file.OutputHash, PreviousParked, StringComparison.OrdinalIgnoreCase) ||
+                         String.Equals(file.OutputHash, Patch.Sha256(Data.Value.Parked), StringComparison.OrdinalIgnoreCase));
                 }
             }
-            bool complete = installed == state.Shared.Count;
+            bool complete = installed == state.Shared.Count - (legacyRotations ? 1 : 0);
             state.Installed = complete && hasOwned;
-            state.NeedsUpdate = state.Installed && (missingModel || state.Pack.IconUpdates.Contains(Key));
+            state.UpgradeMounts = legacyRotations && prior.DefinitionVersion == "3";
+            state.NeedsUpdate = state.Installed && (legacyRotations || upgrade || missingModel || state.Pack.IconUpdates.Contains(Key));
             state.Refresh = state.Installed && Patch.RequiresBuildRefresh(Key, state.Build);
             // An unrecognized partial block never reaches here. Every supplied
             // fragment was matched exactly and every missing one must have a
@@ -224,11 +265,14 @@ namespace RaidRescue
                 return state;
             state.Verified = unknown.Count == 0;
             state.CanApply = true;
-            state.Reason = state.Refresh ? "Refresh the wing scripts for this Steam build." : state.NeedsUpdate ? "Restore missing wing assets." :
-                state.Installed ? (state.Paused ? "Flight is paused. All 12 parts stay registered." :
-                "All 12 wings are installed. Lift and drag are active.") :
+            state.Reason = state.Installed && (legacyRotations || upgrade) ?
+                "Update wing hitboxes and side mounting. Existing wings keep their IDs and grid sizes." +
+                    (state.Paused ? " Flight stays paused." : "") :
+                state.Refresh ? "Refresh the wing scripts for this Steam build." : state.NeedsUpdate ? "Restore missing wing assets." :
+                state.Installed ? (state.Paused ? "Flight is paused. All 15 parts stay registered." :
+                "All 15 wings are installed. Lift and drag are active.") :
                 recorded ? "Reinstall the wings before loading saves that contain them." :
-                "Craft 12 one-block-wide wings in lengths of 1, 2, 4 and 6 after Thruster Level 1.";
+                "Craft 12 straight and 3 pre-angled wings after Thruster Level 1.";
             return state;
         }
 
@@ -244,20 +288,7 @@ namespace RaidRescue
             List<Atlas.IconAsset> catalog = state.Icons;
             byte[] output = state.Pack.AtlasBytes;
             if (!enabled)
-            {
-                byte[] baseline = Transaction.ReadActiveAtlasBaseline();
-                string clean = state.Index.Clean;
-                if (Atlas.AnyCatalogRegistration(clean, catalog))
-                {
-                    // Release just the optional cells. The older seven-slot
-                    // pack remains available to its other installed owners.
-                    var wings = catalog.FindAll(delegate(Atlas.IconAsset icon) { return icon.ModKey == Key; });
-                    output = Atlas.RemoveCatalogWhenUnused(clean, state.AtlasBytes, wings, baseline);
-                    catalog = Atlas.LoadCatalog();
-                    output = Atlas.EnsureCatalog(clean, output, catalog).AtlasBytes;
-                }
-                else output = Atlas.RemoveCatalogWhenUnused(clean, state.AtlasBytes, catalog, baseline);
-            }
+                output = Atlas.RemoveOptionalPack(Key, state.Index.Clean, state.AtlasBytes, ref catalog);
             if (Patch.Sha256(output) != Patch.Sha256(state.AtlasBytes))
                 Add(plans, game, Png, state.AtlasBytes, output, false).IsAtlas = true;
             Add(plans, game, Shapes, state.CurrentShapes,

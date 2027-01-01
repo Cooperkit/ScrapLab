@@ -28,7 +28,7 @@ namespace RaidRescue
         }
 
         private const string ModKey = "RaidDetector";
-        private const string DefinitionVersion = "8";
+        private const string DefinitionVersion = "9";
         internal const string PartUuid =
             "a638a8aa-6f4f-41c2-9e31-702687066092";
         internal const string VerifiedSteamBuildId = "24529696";
@@ -297,9 +297,9 @@ namespace RaidRescue
                     result.Success = true;
                     result.Installed = true;
                     result.NeedsUpdate = false;
-                    if (state.ModelUpdateAvailable)
+                    if (state.ShapeUpdateAvailable || state.ModelUpdateAvailable)
                         result.Changes.Add(
-                            "Restored the blue signal panel and animated arcs on both Raid Detector models.");
+                            "Fitted the Raid Detector collision to the housing and raised fin. Check high side attachments.");
                     if (state.LogicUpdateAvailable)
                         result.Changes.Add(
                             "Fixed the Raid Detector world lookup so scheduled and active raids drive its logic output.");
@@ -448,7 +448,7 @@ namespace RaidRescue
             state.AtlasHash = AdaptivePatchSupport.Sha256(state.AtlasBytes);
             state.IconCatalog = ScrapLabIconAtlasCoordinator.LoadGameCatalog(gamePath);
             state.CatalogPlan = ScrapLabIconAtlasCoordinator.EnsureCatalog(
-                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog);
+                iconXml.Document.NormalizedText, state.AtlasBytes, state.IconCatalog, iconXml.Document.OriginalHash);
             state.AtlasInstalled = state.CatalogPlan.Registered.Contains(PartUuid);
             state.AtlasClean = !state.AtlasInstalled;
             state.IconUpdateAvailable = state.AtlasInstalled && state.CatalogPlan.IconUpdates.Contains(ModKey);
@@ -785,7 +785,7 @@ namespace RaidRescue
         private static string UpdateReason(ProbeState state)
         {
             if (state.ModelUpdateAvailable || state.ShapeUpdateAvailable)
-                return "Update the Raid Detector to fix the striped display and restore its animated signal arcs.";
+                return "Fit the Raid Detector to a five-block height. Check attachments on the old upper three rows.";
             if (state.LogicUpdateAvailable && state.IconUpdateAvailable)
                 return "The Raid Detector logic update and original icon are ready.";
             if (state.LogicUpdateAvailable)

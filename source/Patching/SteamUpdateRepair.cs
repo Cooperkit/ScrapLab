@@ -27,7 +27,7 @@ namespace RaidRescue
                 receipt.SteamBuildId != build.BuildId;
             if (!eligible) return;
             foreach (string other in new[] { "FullSpeedCarrying", "BetterPlasmaDrills",
-                "RaidDetector", "TreeSaplings", "WirelessVacuumPipe", "NetworkStorageChest", "AerodynamicWings", "BetterCrafting" })
+                "RaidDetector", "TreeSaplings", "WirelessVacuumPipe", "NetworkStorageChest", "AerodynamicWings", "PortableProduction", "BetterCrafting" })
             {
                 if (other == key) continue;
                 AdaptivePatchReceipt peer = AdaptivePatchSupport.LoadReceipt(other);
@@ -116,6 +116,14 @@ namespace RaidRescue
             string text = document.NormalizedText;
             try
             {
+                text = PortableProductionPatchService.RemoveSharedContribution(relative, text);
+                if (relative == @"Survival\Scripts\game\tools\CarryTool.lua")
+                {
+                    if (BetterPlasmaDrillsPatchService.HasIntactCarryPatch(text))
+                        text = BetterPlasmaDrillsPatchService.UnpatchCarryText(text);
+                    if (CarrySprintPatchService.HasIntactCarryPatch(text))
+                        text = CarrySprintPatchService.UnpatchCarryText(text);
+                }
                 text = AerodynamicWingsPatchService.RemoveSharedContribution(relative, text, language);
                 text = BetterCraftingPatchService.RemoveSharedContribution(relative, text);
                 text = WirelessVacuumPipePatchService.RemoveSharedContribution(relative, text, language);
@@ -224,6 +232,7 @@ namespace RaidRescue
             { @"Survival\Objects\Database\ShapeSets\warehouse.shapeset", "5AFB5697998EDA466B4B15C33F54CC1356BD10A8E2BDA885CBFC0864C77850C8" },
             { @"Survival\Objects\Database\ShapeSets\wedges.shapeset", "225A7361501D46753550B46BDB36B2C53887C8C9AD1F18BF21F0727BDFA51E9E" },
             { @"Survival\Objects\Database\ShapeSets\wedges_survivalobject.shapeset", "3FC20D620A2EBC140CC0F64E998EC04EADBEA64D290534BE0DD54C9973323587" },
+            { @"Survival\Objects\Database\rotationsets.json", "37F3EFEC0D30660231EEB2CE4E67AAC4B68C35753E114524F864E21A4145820E" },
             { @"Survival\Objects\Database\shapesets.json", "FF30F988FCDF775604AA54E1AF3E97CBCC4AE45F7EDCAB7B528694933D7E2511" },
             { @"Survival\ScriptableObjects\scriptableObjectSets\sob_managers.sobset", "2CFF5DF5D86ACD101914E0C3D3B1A2A25EB715A37A33AE5AE5F90E72B84C2B04" },
             { @"Survival\Scripts\game\harvestable\TreeTrunk.lua", "1B8F388A568C30E77A5C5C16D3309CC8085CEC94AA3CE01D0C83305A772A6ED8" },
