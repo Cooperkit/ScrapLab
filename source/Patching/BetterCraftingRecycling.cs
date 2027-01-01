@@ -59,11 +59,12 @@ namespace RaidRescue
 
         // Keep the four conversions together immediately after the four statues.
         // The selector survives grids which copy only top-level row properties.
-        private static string RecipeBlock()
+        private static string RecipeBlock(int yieldCount)
         {
             var rows = new StringBuilder();
             foreach (string id in Heads)
-                rows.Append(",\n\t{\n\t\t\"itemId\": \"" + Scrap + "\",\n\t\t\"quantity\": 5," +
+                rows.Append(",\n\t{\n\t\t\"itemId\": \"" + Scrap + "\",\n\t\t\"quantity\": " +
+                    yieldCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + "," +
                     "\n\t\t\"craftTime\": 5,\n\t\t\"scrapLabHead\": \"" + id + "\"," +
                     "\n\t\t\"ingredientList\": [\n\t\t\t{\n\t\t\t\t\"quantity\": 1," +
                     "\n\t\t\t\t\"itemId\": \"" + id + "\"\n\t\t\t}\n\t\t]\n\t}");
@@ -78,12 +79,16 @@ namespace RaidRescue
                     throw new InvalidDataException("Another recipe already produces Scrap Metal Blocks.");
             if (text.Contains("\"scrapLabHead\"")) throw new InvalidDataException("Edited Totebot recipes.");
             int end = ScrapLabCraftbotRecipeOrder.FindRecipeObjectEnd(text, greenStatue);
-            return text.Insert(end + 1, RecipeBlock());
+            return text.Insert(end + 1, RecipeBlock(10));
         }
 
         private static string RemoveRecipes(string text)
         {
-            return ReplaceOne(text, RecipeBlock(), "");
+            // Accept only one complete, unedited block from either generation.
+            string block = RecipeBlock(10);
+            string clean = ReplaceOne(text, text.Contains(block) ? block : RecipeBlock(5), "");
+            if (clean.Contains("\"scrapLabHead\"")) throw new InvalidDataException("Unexpected duplicate Totebot recipes.");
+            return clean;
         }
 
         private static string AddUnlock(string text)
@@ -93,9 +98,9 @@ namespace RaidRescue
             return ReplaceOne(text, UnlockAnchor, UnlockAnchor + Unlock);
         }
 
-        private static string LoadSelector()
+        private static string LoadSelector(string file)
         {
-            const string name = "RaidRescue.Parts.BetterCrafting.TotebotRecycling.lua";
+            string name = "RaidRescue.Parts.BetterCrafting." + file;
             using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
             {
                 if (stream == null) throw new InvalidDataException("Missing Totebot recipe selector.");
@@ -104,7 +109,8 @@ namespace RaidRescue
             }
         }
 
-        private static readonly Lazy<string> Selector = new Lazy<string>(LoadSelector);
+        private static readonly Lazy<string> Selector = new Lazy<string>(() => LoadSelector("TotebotRecycling.lua"));
+        private static readonly Lazy<string> SelectorV2 = new Lazy<string>(() => LoadSelector("TotebotRecyclingV2.lua"));
 
         private static string Edit(string text, string original, string replacement, bool install)
         {
@@ -113,16 +119,36 @@ namespace RaidRescue
 
         private static string ChangeCrafter(string text, bool install)
         {
-            const string refresh = "function Crafter.cl_updateRecipeGrid( self )";
+            const string open = "self.cl.guiInterface:open()";
             const string click = "function Crafter.cl_onRecipeGridItemClickedNew( self, gridName, index, data )";
             const string craft = "function Crafter.cl_onCraft( self, buttonName, index, data )";
             const string server = "function Crafter.sv_n_craft( self, params, player )\n\tlocal recipe = self:getRecipeByUuid( params.itemId )";
             if (install && (text.Contains("scrapLabSelectedHead") || text.Contains("scrapLabRecycleRecipe") ||
-                text.Contains("scrapLabChosenHead") || text.Contains(RecipeMarker)))
+                text.Contains("scrapLabChosenHead") || text.Contains("scrapLabRequestRecycling") || text.Contains(RecipeMarker)))
                 throw new InvalidDataException("Partial Craftbot recycling controls.");
-            text = Edit(text, refresh, refresh + "\n\tself.cl.scrapLabChosenHead = nil", install);
+            if (!install && text.Contains(SelectorV2.Value))
+                return RemoveCrafterV2(text, click, craft, server);
+            // Marking a recipe seen refreshes the grid while the user still has it selected.
+            text = Edit(text, open, "self.cl.scrapLabChosenHead = nil\n\t\t\t" + open, install);
             text = Edit(text, click, Selector.Value + click +
                 "\n\tself.cl.scrapLabChosenHead = scrapLabSelectedHead( self, index, data )", install);
+            text = Edit(text, craft, craft +
+                "\n\tif scrapLabRequestRecycling( self, index, data ) then return end", install);
+            return Edit(text, server, server +
+                "\n\tif self.crafter.recipeSets == CraftbotRecipeSets and tostring( params.itemId ) == scrapLabMetal then" +
+                "\n\t\trecipe = scrapLabRecycleRecipe( self, params, player )" +
+                "\n\t\tif not recipe then return end" +
+                "\n\tend", install);
+        }
+
+        // Exact v2 removal for installed 2.16.1 and 2.17.0 patches, including
+        // when another mod needs to check the shared Crafter.lua baseline.
+        private static string RemoveCrafterV2(string text, string click, string craft, string server)
+        {
+            const string refresh = "function Crafter.cl_updateRecipeGrid( self )";
+            text = Edit(text, refresh, refresh + "\n\tself.cl.scrapLabChosenHead = nil", false);
+            text = Edit(text, click, SelectorV2.Value + click +
+                "\n\tself.cl.scrapLabChosenHead = scrapLabSelectedHead( self, index, data )", false);
             text = Edit(text, craft, craft +
                 "\n\tif data.itemId == scrapLabMetal and self.crafter.recipeSets == CraftbotRecipeSets then" +
                 "\n\t\tlocal head = scrapLabSelectedHead( self, index, data )" +
@@ -131,11 +157,11 @@ namespace RaidRescue
                 "\n\t\t\tself.network:sendToServer( \"sv_n_craft\", { itemId = data.itemId, scrapLabHead = head } )" +
                 "\n\t\tend" +
                 "\n\t\treturn" +
-                "\n\tend", install);
+                "\n\tend", false);
             return Edit(text, server, server +
                 "\n\tif params.itemId == scrapLabMetal and self.crafter.recipeSets == CraftbotRecipeSets then" +
                 "\n\t\trecipe = scrapLabRecycleRecipe( self, params.scrapLabHead )" +
-                "\n\tend", install);
+                "\n\tend", false);
         }
 
         internal static string RemoveSharedContribution(string relative, string text)

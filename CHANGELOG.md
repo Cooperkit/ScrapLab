@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.17.1 - 2027-01-01
+
+- Better Crafting pays 10 Scrap Metal Blocks for a Bass, Percussion, Synth Voice
+  or Blip head. The Craftbot remembers the selected head when its grid refreshes.
+  If the game supplies no selection and multiple types are available, the
+  Craftbot asks you to choose again before it spends anything.
+- All 15 Aerodynamic Wings recipes follow Range Light Large, just before
+  Glass Tile Block. The update keeps your current flight setting.
+- Finish existing recycling jobs. Close the game and choose **Update** on both
+  Patch Bay cards on the host and each client before playing together.
+
 ## 2.17.0 - 2027-01-01
 
 - The Raid Detector now uses a tapered collision hull on a 3 × 5 × 4 grid.

@@ -10,7 +10,7 @@ namespace RaidRescue
 {
     internal static partial class AerodynamicWingsPatchService
     {
-        private const string Version = "4";
+        private const string Version = "5";
         // Published 2.16.1 script bytes. The previous script need not ship
         // in this app, but both modes must remain upgradable after Steam Verify.
         private const string PreviousFlying = "D3007027BAE52AAA914E3E3D896D3AAF508D9890E7920B46B9CF2379506469DB";
@@ -28,7 +28,7 @@ namespace RaidRescue
             internal readonly List<Registration> Shared = new List<Registration>();
             internal List<Atlas.IconAsset> Icons;
             internal Atlas.CatalogPlan Pack;
-            internal Registration Index;
+            internal Registration Index, RecipeMove;
             internal byte[] AtlasBytes, CurrentScript, CurrentShapes;
             internal SteamBuildInfo Build;
             internal bool Installed, Repair, NeedsUpdate, Paused, CanApply, Refresh, Verified, UpgradeMounts;
@@ -118,6 +118,14 @@ namespace RaidRescue
                     Transaction.Upgrade(Key, Title, Version, plans, result, game, backupRoot, state.Build, state.Icons);
                     state.Paused = paused;
                 }
+                else if (enabled && state.RecipeMove != null)
+                {
+                    // A healthy definition 4 needs only a recipe move. Leave
+                    // the flight script, stack settings and other registrations alone.
+                    Registration item = state.RecipeMove;
+                    Add(plans, game, Core, item.Document.OriginalBytes, item.Document.Render(item.Enabled), false);
+                    Transaction.Upgrade(Key, Title, Version, plans, result, game, backupRoot, state.Build, state.Icons);
+                }
                 else
                 {
                     Transaction.PrepareSharedAtlasState(game, backupRoot, state.Icons);
@@ -137,7 +145,9 @@ namespace RaidRescue
                 state.NeedsUpdate = false;
                 state.Refresh = false;
                 string message = !enabled ? "Removed the wings, their recipes and flight simulation." :
-                    state.UpgradeMounts && state.Installed ? "Updated all 15 wing hulls and side mounts." +
+                    state.RecipeMove != null ? "Moved all 15 wing recipes after Range Light Large." +
+                        (paused ? " Flight stays paused." : "") :
+                    state.UpgradeMounts && state.Installed ? "Updated all 15 wing hulls and side mounts. Recipes follow Range Light Large." +
                         (paused ? " Flight stays paused." : "") :
                     paused ? "Flight paused. All 15 wing parts and Craftbot recipes remain installed." :
                     modeChange ? "Resumed lift and drag on installed wing panels." :
@@ -174,6 +184,7 @@ namespace RaidRescue
             int installed = 0;
             bool upgrade = false;
             bool legacyRotations = false;
+            Registration misplacedRecipes = null;
             foreach (string relative in paths)
             {
                 string path = Path.Combine(game, relative);
@@ -186,8 +197,12 @@ namespace RaidRescue
                 string on = Insert(relative, clean, state.Pack);
                 if (relative == Rotations && present && on != doc.NormalizedText)
                     throw new InvalidDataException("The installed wing rotations were edited.");
+                // Definitions 3 and 4 used the same 15 recipes after the thruster.
+                // StripRegistration only accepts the complete, unedited block.
                 var shared = new Registration { Path = relative, Document = doc,
-                    Installed = present, Clean = clean, Enabled = present && !previous ? doc.NormalizedText : on };
+                    Installed = present, Clean = clean, Enabled = present && !previous && relative != Core ? doc.NormalizedText : on };
+                if (relative == Core && present && !previous && on != doc.NormalizedText)
+                    misplacedRecipes = shared;
                 state.Shared.Add(shared);
                 if (relative == Xml) state.Index = shared;
                 if (present) installed++;
@@ -251,6 +266,11 @@ namespace RaidRescue
             state.Installed = complete && hasOwned;
             state.UpgradeMounts = legacyRotations && prior.DefinitionVersion == "3";
             state.NeedsUpdate = state.Installed && (legacyRotations || upgrade || missingModel || state.Pack.IconUpdates.Contains(Key));
+            if (state.Installed && !state.NeedsUpdate && misplacedRecipes != null)
+            {
+                state.RecipeMove = misplacedRecipes;
+                state.NeedsUpdate = true;
+            }
             state.Refresh = state.Installed && Patch.RequiresBuildRefresh(Key, state.Build);
             // An unrecognized partial block never reaches here. Every supplied
             // fragment was matched exactly and every missing one must have a
@@ -266,13 +286,15 @@ namespace RaidRescue
             state.Verified = unknown.Count == 0;
             state.CanApply = true;
             state.Reason = state.Installed && (legacyRotations || upgrade) ?
-                "Update wing hitboxes and side mounting. Existing wings keep their IDs and grid sizes." +
+                "Update wing hitboxes and side mounting. Recipes follow Range Light Large. Existing wings keep their IDs and grid sizes." +
+                    (state.Paused ? " Flight stays paused." : "") :
+                state.RecipeMove != null ? "Move all 15 wing recipes after Range Light Large." +
                     (state.Paused ? " Flight stays paused." : "") :
                 state.Refresh ? "Refresh the wing scripts for this Steam build." : state.NeedsUpdate ? "Restore missing wing assets." :
                 state.Installed ? (state.Paused ? "Flight is paused. All 15 parts stay registered." :
                 "All 15 wings are installed. Lift and drag are active.") :
                 recorded ? "Reinstall the wings before loading saves that contain them." :
-                "Craft 12 straight and 3 pre-angled wings after Thruster Level 1.";
+                "Craft 12 straight and 3 pre-angled wings after Range Light Large.";
             return state;
         }
 

@@ -1,17 +1,17 @@
-# Better Crafting • ScrapLab 2.17.0
+# Better Crafting • ScrapLab 2.17.1
 
-Of the 529 existing recipes in the tested full Craftbot, **61 changed**. 37 use fewer materials per craft and 24 make more pieces for the old cost. The other 468 stayed the same. The comparison includes the two existing logistics recipes. Better Crafting also adds four recycling options. The [15 wing recipes](#aerodynamic-wings) belong to a separate switch.
+Of the 531 existing recipes in the tested full Craftbot, **61 changed**. 37 use fewer materials per craft and 24 make more pieces for the old cost. The other 470 stayed the same. The comparison includes the installed logistics and portable machine recipes. Better Crafting also adds four recycling options. The [15 wing recipes](#aerodynamic-wings) belong to a separate switch.
 
 ## Totebot recycling
 
-Find these four Scrap Metal Block entries together after the Totebot statues in a full Craftbot. Choose the row showing the head you want to spend. Each craft uses just one head. Four heads of any mix yield 20 scrap, enough for one batch of Metal Block Level 1. The Synth and all four statues keep their original recipes.
+Find these four Scrap Metal Block entries together after the Totebot statues in a full Craftbot. Choose the row showing the head you want to spend. Each craft uses just one head. Two heads of any mix yield 20 scrap, enough for one batch of Metal Block Level 1. The Synth and all four statues keep their original recipes.
 
 | Input | Output | Base time |
 | --- | --- | ---: |
-| 1× Totebot Head: Bass | 5× Scrap Metal Block | 5 s |
-| 1× Totebot Head: Percussion | 5× Scrap Metal Block | 5 s |
-| 1× Totebot Head: Synth Voice | 5× Scrap Metal Block | 5 s |
-| 1× Totebot Head: Blip | 5× Scrap Metal Block | 5 s |
+| 1× Totebot Head: Bass | 10× Scrap Metal Block | 5 s |
+| 1× Totebot Head: Percussion | 10× Scrap Metal Block | 5 s |
+| 1× Totebot Head: Synth Voice | 10× Scrap Metal Block | 5 s |
+| 1× Totebot Head: Blip | 10× Scrap Metal Block | 5 s |
 
 ## Decoration changes
 
@@ -138,7 +138,7 @@ Reduce the stone in shallow and small pots. Retain all soil and pigment, with mo
 
 ## Aerodynamic Wings
 
-Enabling Aerodynamic Wings adds these after Thruster Level 1. Each wing is one block wide. The arrow follows its length. Six-block wings come as a pair so the material cost and time per block stay the same across all four sizes within each family. The full Craftbot can craft these without a schematic. Better Crafting can stay off.
+Enabling Aerodynamic Wings adds these after Range Light Large and before Glass Tile Block. Each wing is one block wide. The arrow follows its length. Six-block wings come as a pair so the material cost and time per block stay the same across all four sizes within each family. The full Craftbot can craft these without a schematic. Better Crafting can stay off.
 
 | New part | Cost per craft | Output | Base time |
 | --- | --- | ---: | ---: |

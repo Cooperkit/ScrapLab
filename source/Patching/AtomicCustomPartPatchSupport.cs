@@ -58,11 +58,12 @@ namespace RaidRescue
             if (upgrade && (prior == null || prior.Files == null))
                 throw new InvalidOperationException(displayName +
                     " needs its original installation receipt before upgrading.");
-            // A flight toggle already verified the full catalog in Probe.
+            // A flight toggle or recipe-only reorder already verified the full catalog in Probe.
             // Leave unrelated packs' pending legacy icons and receipts alone.
-            bool flightOnly = upgrade && modKey == "AerodynamicWings" && plans.Count == 1 &&
-                plans[0].RelativePath == AerodynamicWingsPatchService.Script;
-            if (!flightOnly) CustomPartModels.Plan(gamePath, modKey, plans, enabled, result);
+            bool wingDataOnly = upgrade && modKey == "AerodynamicWings" && plans.Count == 1 &&
+                (plans[0].RelativePath == AerodynamicWingsPatchService.Script ||
+                 plans[0].RelativePath == AerodynamicWingsPatchService.Core);
+            if (!wingDataOnly) CustomPartModels.Plan(gamePath, modKey, plans, enabled, result);
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
             string backupPath = Path.Combine(backupRoot,
                 (upgrade ? "Update-" : enabled ? "Install-" : "Remove-") + modKey + "-" + stamp);
@@ -191,7 +192,7 @@ namespace RaidRescue
                     Verify(plan.Path, delete, expectedHash,
                         plan.DisplayName);
                 }
-                if (!flightOnly)
+                if (!wingDataOnly)
                     UpdateSharedAtlasState(gamePath, backupRoot, atlasBaseline, iconCatalog);
                 if (upgrade)
                     SaveUpgradeReceipt(modKey, definitionVersion, plans, build, result);
@@ -216,7 +217,7 @@ namespace RaidRescue
                     Verify(plan.Path, !plan.SourceExists,
                         plan.SourceExists ? plan.SourceHash : "MISSING",
                         plan.DisplayName + " rollback");
-                if (!flightOnly)
+                if (!wingDataOnly)
                 {
                     RestoreSnapshot(sharedStatePath, sharedStateExisted,
                         sharedStateBytes, modKey + "-shared-state-rollback");
@@ -261,7 +262,7 @@ namespace RaidRescue
                     // Wing definition 4 adds one shared, previously untouched
                     // registry. Record only its verified native baseline.
                     bool newRotationSet = modKey == "AerodynamicWings" && receipt.DefinitionVersion == "3" &&
-                        version == "4" && plan.RelativePath == AerodynamicWingsPatchService.Rotations &&
+                        (version == "4" || version == "5") && plan.RelativePath == AerodynamicWingsPatchService.Rotations &&
                         plan.SourceExists && plan.UninstallBytes == null &&
                         SteamUpdateRepair.IsVerifiedNative(plan.RelativePath, plan.SourceHash);
                     if (!plan.ReceiptSourceMissing && !newRotationSet)
@@ -342,6 +343,11 @@ namespace RaidRescue
                 if (file == null || !plan.SourceExists ||
                     !String.Equals(plan.SourceHash, file.OutputHash,
                         StringComparison.OrdinalIgnoreCase)) return false;
+                // Updating a shared recipe file records the new output hash even
+                // when another mod added rows after our original backup.
+                if (plan.UninstallBytes != null && !String.Equals(
+                    AdaptivePatchSupport.Sha256(plan.UninstallBytes), file.SourceHash,
+                    StringComparison.OrdinalIgnoreCase)) return false;
                 if (!String.Equals(file.SourceHash, "MISSING",
                     StringComparison.Ordinal) &&
                     (!File.Exists(file.BackupPath) ||

@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $root "source"
 $output = Join-Path $root "dist"
-$version = "2.17.0"
+$version = "2.17.1"
 
 function Get-SourcePath([string]$RelativePath) {
     $path = Join-Path $source $RelativePath
@@ -340,6 +340,8 @@ $recipeCatalog = Get-SourcePath "Patching\Parts\BetterCrafting\DecorationRecipes
 $modelResources += "/resource:$recipeCatalog,RaidRescue.Parts.BetterCrafting.DecorationRecipes.json"
 $recycling = Get-SourcePath "Patching\Parts\BetterCrafting\TotebotRecycling.lua"
 $modelResources += "/resource:$recycling,RaidRescue.Parts.BetterCrafting.TotebotRecycling.lua"
+$recyclingV2 = Get-SourcePath "Patching\Parts\BetterCrafting\TotebotRecyclingV2.lua"
+$modelResources += "/resource:$recyclingV2,RaidRescue.Parts.BetterCrafting.TotebotRecyclingV2.lua"
 $wingFolder = Join-Path $source "Patching\Parts\AerodynamicWings"
 $wingFiles = @(Get-ChildItem -LiteralPath $wingFolder -File | Where-Object {
     $_.Extension -in '.lua', '.json', '.shapeset', '.png'

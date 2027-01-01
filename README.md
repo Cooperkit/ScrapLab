@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Cooperkit/ScrapLab/releases/latest"><strong>Download the latest release</strong></a>
   ·
-  <a href="docs/SCRAPLAB-2.17.0.md">What's new in 2.17.0</a>
+  <a href="docs/SCRAPLAB-2.17.1.md">What's new in 2.17.1</a>
   ·
   <a href="#quick-start">Quick start</a>
   ·
@@ -55,8 +55,8 @@ selected.
 **Already on 2.15 or later?** Open ScrapLab and choose **Update + Restart**
 when prompted, or use **Help → Check Updates**. With Scrap Mechanic closed,
 check **Patch Bay** on each PC for mod updates. See the
-[2.17.0 upgrade guide](docs/SCRAPLAB-2.17.0.md) for the mini machines,
-wing changes and Raid Detector fix. If you tested the wide wings in 2.16.0,
+[2.17.1 upgrade guide](docs/SCRAPLAB-2.17.1.md) for Totebot recycling and
+the new wing recipe location. If you tested the wide wings in 2.16.0,
 [remove those parts first](docs/AERODYNAMIC-WINGS.md#upgrading-from-the-wide-wings).
 
 1. Open the [latest ScrapLab release](https://github.com/Cooperkit/ScrapLab/releases/latest).
@@ -303,7 +303,7 @@ mod cannot be restored.
 | **Tree Saplings** | Adds plantable Small, Medium Leafy, Pine, and Large native-tree saplings with visible growth. |
 | **[Portable Production](docs/PORTABLE-PRODUCTION.md)** | Adds a nine-stick Mini Resource Collector and a five-slot Mini Refinebot with a vacuum outlet. |
 | **[Aerodynamic Wings](docs/AERODYNAMIC-WINGS.md)** | Adds 15 paintable wings including 15°, 30° and 45° singles. Pause flight to keep all saved parts. |
-| **[Better Crafting](docs/BETTER-CRAFTING-RECIPES.md)** | Adjusts 61 decorative recipes and lets you recycle any one Totebot Head into five Scrap Metal Blocks. |
+| **[Better Crafting](docs/BETTER-CRAFTING-RECIPES.md)** | Adjusts 61 decorative recipes and lets you recycle any one Totebot Head into 10 Scrap Metal Blocks. |
 | **Wireless Vacuum Pipe** | Links same-color pipe systems, including across worlds. |
 | **Network Storage Chest** | Browses local/wireless storage, routes deposits, and sends selected stacks between both sides. |
 | **Revival Buff Recovery** | Restores food buffs after a Revival Baguette revive. |
@@ -344,7 +344,7 @@ new limits.
   Keep the mod enabled until both machines are out of every save and queue.
 - **Aerodynamic Wings** adds Standard, High-Lift and Symmetric panels in
   lengths of 1, 2, 4 and 6 blocks. Each panel stays one block wide and
-  grows along the arrow. Find them after Thruster Level 1 in a full Craftbot.
+  grows along the arrow. Find them after Range Light Large in a full Craftbot.
   Six-block panels come in pairs. Three single-block wings add 15°, 30°
   and 45° of fixed pitch. Try two 15° panels with both arrows forward.
   Attach either narrow side edge. After updating, check existing builds
@@ -442,7 +442,7 @@ new limits.
   Manager generation churn.
 
 The two logistics recipes follow the ordinary Vacuum Pipe in the Craftbot.
-The wings follow Thruster Level 1. Raid Detector and Tree
+The wings follow Range Light Large and precede Glass Tile Block. Raid Detector and Tree
 Saplings remain Hideout trades, and advanced Plasma Drills remain upgrade-only.
 
 All custom icons share the verified **ScrapLab Icon Pack**.
@@ -451,7 +451,7 @@ All custom icons share the verified **ScrapLab Icon Pack**.
 on an earlier installation for recycling. In a full Craftbot, look after
 the Totebot statues for the four Scrap Metal Block recipes. Choose the row
 that shows the head you want to use. Bass, Percussion, Synth Voice and Blip
-each yield five blocks in five seconds at base speed. The
+each yield 10 blocks in five seconds at base speed. The
 [full change list](docs/BETTER-CRAFTING-RECIPES.md) shows old and new
 material costs and outputs. Finish or cancel queued crafts before switching
 so saved jobs do not keep the old counts.
@@ -557,8 +557,8 @@ dist\ScrapLab.PatchHelper.exe
 dist\ScrapLab.Updater.exe
 dist\ScrapLab.bundle.json
 dist\WorldMap\Web\...
-release\ScrapLab-2.17.0.zip
-release\ScrapLab-2.17.0.zip.sha256
+release\ScrapLab-2.17.1.zip
+release\ScrapLab-2.17.1.zip.sha256
 ```
 
 The build uses vendored WebView2 libraries and Three.js; it does not download

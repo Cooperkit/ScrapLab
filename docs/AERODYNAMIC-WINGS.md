@@ -1,4 +1,4 @@
-# Aerodynamic Wings • ScrapLab 2.17.0
+# Aerodynamic Wings • ScrapLab 2.17.1
 
 ![15°, 30° and 45° wings with one, two and three studs](../modeling/preview/angled-wings.png)
 
@@ -14,9 +14,9 @@ All three angled wings fit a **single block**. The angle is built into the model
 
 1. Close Scrap Mechanic and back up the world. Use matching versions and flight settings on the host and each guest PC.
 2. Run `ScrapLab.exe`, click the top-left emblem and arm **Patch Bay**. Enable **Aerodynamic Wings** or select **Update** if you already have it. Apply any requested **Stack Size Modifier** update. Better Crafting is independent.
-3. Open a full Craftbot, level 1–5. Look after **Thruster Level 1**. All [15 recipes](BETTER-CRAFTING-RECIPES.md#aerodynamic-wings) are unlocked by default. Choose one angle per craft. Four Metal Block Level 1, four Wood Block Level 1 and one Glue make **four** matching angled wings in ten seconds before speed bonuses.
+3. Open a full Craftbot, level 1–5. Scroll past Headlight and Range Light. All [15 wing recipes](BETTER-CRAFTING-RECIPES.md#aerodynamic-wings) appear together after **Range Light Large** and before **Glass Tile Block**. They are unlocked by default. Choose one angle per craft. Four Metal Block Level 1, four Wood Block Level 1 and one Glue make **four** matching angled wings in ten seconds before speed bonuses.
 
-**Coming from 2.16.1 or the first 2.17.0 build?** Choose **Update** with the wings still installed. Part IDs, grid dimensions, recipes and the flight setting carry over. The update leaves your saves alone. Inspect existing aircraft on a lift before flying. A wing oriented to compensate for the old mesh may need to be remounted, especially if it was attached by its top, bottom, nose or tail. Players coming from 2.16.1 should also test at low altitude because the pressure model has changed.
+**Coming from 2.16.1 or 2.17.0?** Choose **Update** with the wings still installed. Part IDs, grid dimensions, recipes and the flight setting carry over. The update leaves your saves alone. Inspect existing aircraft on a lift before flying. A wing oriented to compensate for the old mesh may need to be remounted, especially if it was attached by its top, bottom, nose or tail. Players coming from 2.16.1 should also test at low altitude because the pressure model has changed.
 
 ## Mounting a wing
 

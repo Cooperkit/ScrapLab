@@ -1202,7 +1202,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
           <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""portableProductionUpdate"" aria-label=""Update Portable Production"" onclick=""updatePortableProductionMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-switch"" id=""portableProductionSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Portable Production"" onclick=""togglePortableProductionMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""betterCraftingRow"" data-category=""machinery survival"" data-search=""better crafting craftbot costs decoration decorative pipes trims material metal recipe quantities yield batch recycle salvage scrap metal block totebot tote bot heads bass percussion synth voice blip"">
-          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">CRAFTBOT &middot; DECORATION &middot; RECYCLING</span><strong>BETTER CRAFTING</strong><span>Improve 61 decoration recipes. Recycle any one Totebot Head into five Scrap Metal Blocks.</span><em id=""betterCraftingState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""betterCraftingReason""></span></div>
+          <div class=""secret-mod-copy""><span class=""secret-mod-tag"">CRAFTBOT &middot; DECORATION &middot; RECYCLING</span><strong>BETTER CRAFTING</strong><span>Improve 61 decoration recipes. Recycle any one Totebot Head into 10 Scrap Metal Blocks.</span><em id=""betterCraftingState"">NOT INSTALLED</em><span class=""secret-compat-reason"" id=""betterCraftingReason""></span></div>
           <div class=""secret-mod-actions""><button type=""button"" class=""secret-mod-options"" id=""betterCraftingUpdate"" aria-label=""Update Better Crafting"" onclick=""updateBetterCraftingMod()"" style=""display:none"">UPDATE</button><button type=""button"" class=""secret-switch"" id=""betterCraftingSwitch"" role=""switch"" aria-checked=""false"" aria-label=""Toggle Better Crafting"" onclick=""toggleBetterCraftingMod()"" disabled=""disabled""><span class=""secret-switch-track""></span><span class=""secret-switch-knob""></span></button></div>
         </div>
         <div class=""secret-mod-row secret-mod-card locked"" id=""wirelessVacuumPipeRow"" data-category=""logistics automation machinery"" data-search=""wireless vacuum pipe logistics automation link auto send receive pump water overflow cross world overworld underground paint color channel craftbot save sensitive"">
@@ -1720,7 +1720,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
     <div class=""help-section"">
      <div class=""help-section-title"">SUPER SECRET MODS &mdash; AERODYNAMIC WINGS</div>
      <div class=""help-grid"">
-      <div class=""help-item""><b>BUILD A MATCHED PAIR</b><p>Find the wings after Thruster Level 1 in a full Craftbot. Each is one block wide. Lengths run 1, 2, 4 or 6 blocks along the arrow. Attach either side edge to the frame. Rotate until both arrows face forward and the marked faces point up.</p></div>
+      <div class=""help-item""><b>BUILD A MATCHED PAIR</b><p>Find the wings after Range Light Large in a full Craftbot. Each is one block wide. Lengths run 1, 2, 4 or 6 blocks along the arrow. Attach either side edge to the frame. Rotate until both arrows face forward and the marked faces point up.</p></div>
       <div class=""help-item""><b>CHOOSE A PROFILE</b><p>Standard (3&deg;) and High-Lift (6&deg;) give gentle lift. Symmetric (0&deg;) stays neutral when level. Turn it upright for a fin or mount it on a bearing for control.</p></div>
       <div class=""help-item""><b>TRY A FIXED ANGLE</b><p>Try two 15&deg; singles first. The 30&deg; and 45&deg; versions lift harder and slow you down more in level flight. Air moving along the face adds no drag. Submerged sections switch off.</p></div>
       <div class=""help-item""><b>PAUSE OR RESUME</b><p>With the game closed, PAUSE stops lift and drag while preserving all wing items, collisions and recipes. RESUME turns flight back on. Use matching versions and settings on the host and every client.</p></div>
@@ -1731,7 +1731,7 @@ input.creation-field{flex:1;min-width:130px}select.creation-field{min-width:130p
      <div class=""help-section-title"">SUPER SECRET MODS &mdash; BETTER CRAFTING</div>
      <div class=""help-grid"">
       <div class=""help-item""><b>DECORATIVE PARTS</b><p>Check the Craftbot for the new batch sizes and costs on 61 decorative recipes, including small pipe fittings. The same materials are used. Larger and sturdier pieces still cost more.</p></div>
-      <div class=""help-item""><b>RECYCLE TOTEBOT HEADS</b><p>Find four Scrap Metal Block recipes after the Totebot statues in a full Craftbot. Choose the row showing Bass, Percussion, Synth Voice or Blip. One head makes five blocks in five seconds before speed bonuses.</p></div>
+      <div class=""help-item""><b>RECYCLE TOTEBOT HEADS</b><p>Find four Scrap Metal Block recipes after the Totebot statues in a full Craftbot. Choose the row showing Bass, Percussion, Synth Voice or Blip. One head makes 10 blocks in five seconds before speed bonuses.</p></div>
       <div class=""help-item""><b>EXISTING WORLDS</b><p>Finish queued jobs before switching. Use UPDATE on an older Better Crafting install to add recycling. Disabling restores original quantities and removes the four conversions.</p></div>
       <div class=""help-item""><b>KEEP YOUR FAVORITES</b><p>Recycling is optional. You can still use the same heads to craft the Synth and Totebot statues. All existing unlocks and crafting times stay the same.</p></div>
      </div>
@@ -3434,7 +3434,7 @@ function setAerodynamicWingsMod(enabled,mode){
  return runSingleGameModPatch(wingMod.key,enabled,mode||'',wingMod.id,working,'Could not change Aerodynamic Wings.',function(data){
   wingMod.paused=data.Mode==='paused';
   if(updating&&wingMod.installed){showSecretModFeedback(wingMod.paused?'WINGS UPDATED - Flight remains paused. Check existing wing alignment.':'WINGS UPDATED - Check existing wing alignment. Mount new wings by their sides.','good');return;}
-  showSecretModFeedback(!wingMod.installed?'AERODYNAMIC WINGS REMOVED':(wingMod.paused?'FLIGHT PAUSED - Wing parts and Craftbot recipes remain installed.':'FLIGHT ACTIVE - Find all 15 wings after Thruster Level 1 in the Craftbot.'),'good');
+  showSecretModFeedback(!wingMod.installed?'AERODYNAMIC WINGS REMOVED':(wingMod.paused?'FLIGHT PAUSED - Wing parts and Craftbot recipes remain installed.':'FLIGHT ACTIVE - Find all 15 wings after Range Light Large in the Craftbot.'),'good');
  });
 }
 function toggleBetterCraftingMod(){setBetterCraftingMod(craftingMod.update||!craftingMod.installed);}

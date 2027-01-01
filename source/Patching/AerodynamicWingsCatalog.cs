@@ -19,12 +19,15 @@ namespace RaidRescue
         private const string SideRotation = "ScrapLabWingSides";
         private const string Items = @"Survival\Scripts\game\survival_items.lua";
         private const string Manager = @"Survival\Scripts\game\managers\RecipeManager.lua";
-        private const string Core = @"Survival\CraftingRecipes\craftbot\craftbot_core.json";
+        internal const string Core = @"Survival\CraftingRecipes\craftbot\craftbot_core.json";
         private const string Xml = @"Survival\Gui\IconMapSurvival.xml";
         private const string Png = @"Survival\Gui\IconMapSurvival.png";
         internal const string Script = @"Survival\Scripts\ScrapLab\Parts\AerodynamicWings\ScrapLabWing.lua";
         private const string Shapes = @"Survival\Objects\Database\ShapeSets\ScrapLab\Parts\AerodynamicWings.shapeset";
         private const string Thruster = "df8528ed-15ad-4a39-a33a-698880684001";
+        // In craftbot_core the Headlight is followed by two Range Lights.
+        // The large one ends the interactive group, just before Glass Tile Block.
+        private const string LargeRangeLight = "13ce3374-841a-4ad2-a6c3-ad0dabc1963d";
 
         private sealed class ShapeSet { public Part[] partList { get; set; } }
         private sealed class Part
@@ -339,7 +342,7 @@ namespace RaidRescue
                 case Items: anchor = "\tobj_interactive_thruster_01 = sm.uuid.new( \"" + Thruster + "\" ),"; break;
             }
             int index = anchor != null ? Unique(clean, anchor) + anchor.Length :
-                relative == Core ? ScrapLabCraftbotRecipeOrder.FindRecipeObjectEnd(clean, Thruster) + 1 :
+                relative == Core ? ScrapLabCraftbotRecipeOrder.FindRecipeObjectEnd(clean, LargeRangeLight) + 1 :
                 clean.LastIndexOf("\n}", StringComparison.Ordinal);
             if (index < 0) throw new InvalidDataException("Unexpected inventory catalog layout.");
             return clean.Insert(index, Data.Value.Blocks[relative]);

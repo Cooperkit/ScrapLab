@@ -100,9 +100,9 @@ namespace RaidRescue
             int count = seen.Count - files.Count;
             if (count != 61 || files.Count != 8) throw new InvalidDataException("Incomplete Better Crafting catalog.");
             AddRecycling(files);
-            string detail = "Adjusted " + count + " decorative recipes and added four Craftbot recipes that recycle one Totebot Head into five Scrap Metal Blocks.";
+            string detail = "Adjusted " + count + " decorative recipes and added four Craftbot recipes that recycle one Totebot Head into 10 Scrap Metal Blocks.";
             return new AdaptiveMultiFileModDefinition {
-                ModKey = "BetterCrafting", DisplayName = "Better Crafting", DefinitionVersion = "2",
+                ModKey = "BetterCrafting", DisplayName = "Better Crafting", DefinitionVersion = "3",
                 PreviousVersion = "1", PreviousFileCount = 8,
                 Files = files, InstalledReason = detail, RemovedReason = "Original Craftbot recipes restored.",
                 InstallChanges = new List<string> { detail },

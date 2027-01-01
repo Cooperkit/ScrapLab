@@ -73,11 +73,11 @@ creation and crafting queue before disabling this mod. Save and close the game.
 AERODYNAMIC WINGS
 Close Scrap Mechanic and back up your save. Click the ScrapLab emblem at
 the top left, arm Patch Bay and enable Aerodynamic Wings. Use matching
-parts and settings on every PC. Look after Thruster Level 1 in a full
+parts and settings on every PC. Look after Range Light Large in a full
 Craftbot. Each wing is one block wide. Lengths are 1, 2, 4 and 6 blocks
 along the arrow. Six-block wings come as a matched pair per craft.
 
-Already using 2.16.1 or earlier 2.17.0 wings? Choose UPDATE on Aerodynamic
+Already using 2.16.1 or 2.17.0 wings? Choose UPDATE on Aerodynamic
 Wings. Update Stack Size Modifier if its card requests it. Inspect existing
 aircraft on a lift. The corrected models now follow their grid cells.
 Reattach any wings that relied on the old orientation or mounting faces.
@@ -115,7 +115,7 @@ pieces. Existing recipes keep the same ingredients, unlocks and times.
 Use UPDATE if you have the earlier Better Crafting. Find four Scrap Metal
 Block recipes after the Totebot statues in the full Craftbot. Select the
 row showing the head you want to spend. One Bass, Percussion, Synth Voice
-or Blip head yields five blocks in five seconds before speed bonuses.
+or Blip head yields 10 blocks in five seconds before speed bonuses.
 Finish or cancel queued jobs before switching. Disabling Better Crafting
 restores the original recipes.
 
